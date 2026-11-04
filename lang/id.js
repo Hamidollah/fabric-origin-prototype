@@ -88,10 +88,166 @@ FOC.lang.id = {
     close: 'Tutup',
     back: 'Kembali',
     save: 'Simpan',
-    loading: 'Memuat…'
+    loading: 'Memuat…',
+    selectOption: 'Pilih…'
   },
 
   placeholder: {
     comingSoon: 'Layar ini akan dibangun pada tahap prototipe berikutnya.'
+  },
+
+  dashboard: {
+    colStyle: 'Style',
+    colProducer: 'Produsen',
+    colRuleResult: 'Hasil aturan',
+    colDocStatus: 'Dokumen',
+    colDeadline: 'Tenggat berikutnya',
+    newStyle: 'Style baru',
+    empty: 'Belum ada style. Buat style pertama Anda untuk memulai.',
+    noDeadline: 'Belum diminta'
+  },
+
+  newStyle: {
+    title: 'Style baru',
+    sectionIdentity: 'Style',
+    styleId: 'Nomor style',
+    styleName: 'Nama style',
+    styleNamePlaceholder: 'misalnya Kaos rajut dasar',
+    sectionGarment: 'Pakaian',
+    garmentType: 'Jenis pakaian',
+    hsHeading: 'Pos HS',
+    hsHint: 'Saran untuk jenis ini: {{code}}. Anda dapat mengubahnya.',
+    sectionMaterials: 'Bahan',
+    materials: 'Bahan',
+    materialsPlaceholder: 'misalnya 100% katun single jersey, 180 g/m²',
+    plannedOrderQty: 'Jumlah pesanan yang direncanakan',
+    sectionProduction: 'Tahap produksi',
+    stepFabric: 'Pembuatan kain (rajut atau tenun)',
+    stepCutSew: 'Pembuatan pakaian (potong dan jahit)',
+    country: 'Negara',
+    region: 'Wilayah',
+    regionPlaceholder: 'misalnya Jawa Barat',
+    sectionProducer: 'Produsen',
+    producerHint: 'Hanya satu produsen yang disiapkan dalam demo ini.',
+    submit: 'Buat style',
+    errorRequired: 'Mohon isi kolom ini.',
+    errorQty: 'Masukkan jumlah minimal 1.',
+    errorDuplicateId: 'Style dengan nomor ini sudah ada.',
+    createdToast: 'Style {{id}} dibuat.'
+  },
+
+  garmentType: {
+    knitTshirt: 'Kaos, rajut',
+    knitPolo: 'Kaos polo, rajut',
+    wovenShirt: 'Kemeja, tenun',
+    wovenDress: 'Gaun, tenun'
+  },
+
+  country: {
+    indonesia: 'Indonesia',
+    eu: 'Uni Eropa',
+    other: 'Negara lain'
+  },
+
+  productionStep: {
+    knitting: 'perajutan',
+    weaving: 'penenunan',
+    cuttingSewing: 'pemotongan dan penjahitan'
+  },
+
+  styleFile: {
+    overview: 'Ringkasan',
+    productionSteps: 'Tahap produksi:',
+    ruleSelfCheck: 'Pemeriksaan mandiri aturan',
+    evidenceChecklist: 'Daftar periksa bukti',
+    history: 'Riwayat',
+    notFound: 'Style ini tidak ditemukan.',
+    requestEvidence: 'Minta bukti',
+    createEvidencePack: 'Buat paket bukti',
+    learnMore: 'Pelajari lebih lanjut tentang aturan ini'
+  },
+
+  rule: {
+    result: {
+      meets: 'Memenuhi aturan',
+      unclear: 'Belum jelas',
+      fail: 'Tidak memenuhi aturan'
+    },
+    reason: {
+      unclear: 'Belum jelas karena {{missing}}.',
+      missingBoth: 'lokasi perajutan dan lokasi pemotongan serta penjahitan belum dikonfirmasi dengan bukti',
+      missingFabric: 'lokasi perajutan belum dikonfirmasi dengan bukti',
+      missingCutSew: 'lokasi pemotongan dan penjahitan belum dikonfirmasi dengan bukti',
+      meets: 'Memenuhi aturan karena kain dibuat di {{fabricCountry}} dan pakaian dipotong serta dijahit di {{cutSewCountry}}.',
+      fail: 'Tidak memenuhi aturan karena {{step}} dilakukan di {{country}}, di luar Indonesia dan Uni Eropa.'
+    },
+    selfCheckNote: 'Pemeriksaan mandiri, bukan keputusan hukum',
+    seeAlternatives: 'Lihat alternatif'
+  },
+
+  docStatus: {
+    complete: 'Lengkap',
+    partial: '{{confirmed}} dari {{total}} lengkap',
+    itemComplete: 'Dikonfirmasi',
+    itemNeeded: 'Dokumen masih diperlukan'
+  },
+
+  evidence: {
+    productionRecord: 'Catatan produksi',
+    fabricInvoice: 'Faktur kain',
+    millStatement: 'Pernyataan mill',
+    responsible: 'Penanggung jawab',
+    dueOn: 'tenggat {{date}}'
+  },
+
+  visibility: {
+    labelAndBroker: 'Juga label dan agen kepabeanannya',
+    producerExporterOnly: 'Hanya produsen dan eksportir (label hanya melihat status)'
+  },
+
+  requestEvidence: {
+    title: 'Minta bukti',
+    dueDate: 'Tanggal jatuh tempo',
+    message: 'Pesan untuk produsen',
+    messageTemplate: 'Kepada tim {{producer}}, untuk melengkapi pemeriksaan asal barang untuk style ini, kami mohon Anda menyediakan bukti yang tercantum di bawah ini. Terima kasih atas kerja samanya.',
+    responsibleCompany: 'Perusahaan penanggung jawab',
+    send: 'Kirim permintaan',
+    sentToast: 'Bukti telah diminta.'
+  },
+
+  evidencePack: {
+    title: 'Paket bukti',
+    dutyClaimCheckbox: 'Saya memutuskan untuk menggunakan bukti ini untuk klaim bea masuk. Pemeriksaan mandiri ini bukan keputusan hukum.',
+    feeInfo: 'Hanya informasi: biaya 1% dari nilai faktur, maksimum €1.500 (di sini {{fee}}).',
+    printButton: 'Cetak atau simpan sebagai PDF',
+    copyLinkButton: 'Salin tautan berbagi (demo)',
+    coverPage: 'Halaman sampul',
+    invoiceValue: 'Nilai faktur',
+    index: 'Daftar isi',
+    includedDocuments: 'Dokumen yang disertakan',
+    noneIncluded: 'Tidak ada dokumen yang dibagikan ke label untuk pengiriman ini.',
+    restrictedDocuments: 'Dokumen terbatas',
+    heldByExporter: 'Disimpan oleh eksportir',
+    noneRestricted: 'Tidak ada',
+    noneEligible: 'Belum ada paket bukti yang siap. Style harus memenuhi aturan dengan dokumen lengkap terlebih dahulu.',
+    notEligible: 'Paket bukti ini tersedia setelah pemeriksaan mandiri aturan memenuhi aturan dan semua dokumen lengkap.',
+    linkCopiedToast: 'Tautan disalin (demo).',
+    copyFallbackHint: 'Penyalinan diblokir pada pratinjau ini. Pilih dan salin tautan di bawah:'
+  },
+
+  history: {
+    styleCreated: 'membuat style',
+    evidenceRequested: 'meminta bukti'
+  },
+
+  company: {
+    identityConfidential: 'identitas rahasia',
+    vatChecked: 'NPWP/VAT diperiksa ({{vatId}})',
+    team: 'Tim'
+  },
+
+  deadline: {
+    jakarta: 'Jakarta',
+    berlin: 'Berlin'
   }
 };

@@ -86,10 +86,166 @@ FOC.lang.en = {
     close: 'Close',
     back: 'Back',
     save: 'Save',
-    loading: 'Loading…'
+    loading: 'Loading…',
+    selectOption: 'Select…'
   },
 
   placeholder: {
     comingSoon: 'This screen is built in a later stage of the prototype.'
+  },
+
+  dashboard: {
+    colStyle: 'Style',
+    colProducer: 'Producer',
+    colRuleResult: 'Rule result',
+    colDocStatus: 'Documents',
+    colDeadline: 'Next deadline',
+    newStyle: 'New style',
+    empty: 'No styles yet. Create your first style to get started.',
+    noDeadline: 'Not requested yet'
+  },
+
+  newStyle: {
+    title: 'New style',
+    sectionIdentity: 'Style',
+    styleId: 'Style number',
+    styleName: 'Style name',
+    styleNamePlaceholder: 'e.g. Basic knit T-shirt',
+    sectionGarment: 'Garment',
+    garmentType: 'Garment type',
+    hsHeading: 'HS heading',
+    hsHint: 'Suggested for this garment type: {{code}}. You can change it.',
+    sectionMaterials: 'Materials',
+    materials: 'Materials',
+    materialsPlaceholder: 'e.g. 100% cotton single jersey, 180 g/m²',
+    plannedOrderQty: 'Planned order quantity',
+    sectionProduction: 'Production steps',
+    stepFabric: 'Fabric made (knitted or woven)',
+    stepCutSew: 'Garment made up (cut and sewn)',
+    country: 'Country',
+    region: 'Region',
+    regionPlaceholder: 'e.g. West Java',
+    sectionProducer: 'Producer',
+    producerHint: 'Only one producer is set up in this demo.',
+    submit: 'Create style',
+    errorRequired: 'Please fill in this field.',
+    errorQty: 'Enter a quantity of at least 1.',
+    errorDuplicateId: 'A style with this number already exists.',
+    createdToast: 'Style {{id}} created.'
+  },
+
+  garmentType: {
+    knitTshirt: 'T-shirt, knitted',
+    knitPolo: 'Polo shirt, knitted',
+    wovenShirt: 'Shirt, woven',
+    wovenDress: 'Dress, woven'
+  },
+
+  country: {
+    indonesia: 'Indonesia',
+    eu: 'European Union',
+    other: 'Other country'
+  },
+
+  productionStep: {
+    knitting: 'knitting',
+    weaving: 'weaving',
+    cuttingSewing: 'cutting and sewing'
+  },
+
+  styleFile: {
+    overview: 'Overview',
+    productionSteps: 'Production steps:',
+    ruleSelfCheck: 'Rule self-check',
+    evidenceChecklist: 'Evidence checklist',
+    history: 'History',
+    notFound: 'This style could not be found.',
+    requestEvidence: 'Request evidence',
+    createEvidencePack: 'Create evidence pack',
+    learnMore: 'Learn more about this rule'
+  },
+
+  rule: {
+    result: {
+      meets: 'Meets the rule',
+      unclear: 'Unclear',
+      fail: 'Does not meet the rule'
+    },
+    reason: {
+      unclear: 'Unclear because {{missing}}.',
+      missingBoth: 'the knitting location and the cutting and sewing location are not yet confirmed by evidence',
+      missingFabric: 'the knitting location is not yet confirmed by evidence',
+      missingCutSew: 'the cutting and sewing location is not yet confirmed by evidence',
+      meets: 'Meets the rule because the fabric is made in {{fabricCountry}} and the garment is cut and sewn in {{cutSewCountry}}.',
+      fail: 'Does not meet the rule because the {{step}} happens in {{country}}, outside Indonesia and the EU.'
+    },
+    selfCheckNote: 'Self-check, not a legal decision',
+    seeAlternatives: 'See alternatives'
+  },
+
+  docStatus: {
+    complete: 'Complete',
+    partial: '{{confirmed}} of {{total}} complete',
+    itemComplete: 'Confirmed',
+    itemNeeded: 'Document still needed'
+  },
+
+  evidence: {
+    productionRecord: 'Production record',
+    fabricInvoice: 'Fabric invoice',
+    millStatement: 'Mill statement',
+    responsible: 'Responsible',
+    dueOn: 'due {{date}}'
+  },
+
+  visibility: {
+    labelAndBroker: 'Also the label and its customs broker',
+    producerExporterOnly: 'Producer and exporter only (the label sees only the status)'
+  },
+
+  requestEvidence: {
+    title: 'Request evidence',
+    dueDate: 'Due date',
+    message: 'Message to the producer',
+    messageTemplate: 'Dear {{producer}} team, to complete the origin check for this style we kindly ask you to provide the evidence listed below. Thank you for your support.',
+    responsibleCompany: 'Responsible company',
+    send: 'Send request',
+    sentToast: 'Evidence requested.'
+  },
+
+  evidencePack: {
+    title: 'Evidence pack',
+    dutyClaimCheckbox: 'I decide to use this evidence for a duty claim. The self-check is not a legal decision.',
+    feeInfo: 'Fee information only: 1% of the invoice value, at most €1,500 (here {{fee}}).',
+    printButton: 'Print or save as PDF',
+    copyLinkButton: 'Copy share link (demo)',
+    coverPage: 'Cover page',
+    invoiceValue: 'Invoice value',
+    index: 'Index',
+    includedDocuments: 'Included documents',
+    noneIncluded: 'No documents are shared with the label for this shipment.',
+    restrictedDocuments: 'Restricted documents',
+    heldByExporter: 'Held by the exporter',
+    noneRestricted: 'None',
+    noneEligible: 'No evidence pack is ready yet. A style needs to meet the rule with complete documents first.',
+    notEligible: 'This evidence pack is available once the rule self-check meets the rule and all documents are complete.',
+    linkCopiedToast: 'Link copied (demo).',
+    copyFallbackHint: 'Copying is blocked in this preview. Select and copy the link below:'
+  },
+
+  history: {
+    styleCreated: 'created the style',
+    evidenceRequested: 'requested evidence'
+  },
+
+  company: {
+    identityConfidential: 'identity confidential',
+    vatChecked: 'VAT ID checked ({{vatId}})',
+    team: 'Team'
+  },
+
+  deadline: {
+    jakarta: 'Jakarta',
+    berlin: 'Berlin'
   }
 };

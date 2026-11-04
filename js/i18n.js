@@ -102,6 +102,88 @@ FOC.i18n = {
     return text.replace(/\{\{(\w+)\}\}/g, function (match, name) {
       return Object.prototype.hasOwnProperty.call(vars, name) ? vars[name] : match;
     });
+  },
+
+  /** Current locale tag for Intl (de-DE, id-ID, en-GB), per spec section 8. */
+  locale: function () {
+    return FOC.i18n.intlLocale[FOC.i18n.current];
+  }
+};
+
+/*
+ * Locale-aware formatting (spec section 8): de-DE (31.12.2027), id-ID
+ * (31/12/2027), en-GB (31/12/2027), plus currency and plain numbers.
+ * Everything here uses the Intl API that ships in every browser - no
+ * date/number library needed.
+ */
+FOC.i18n.format = {
+  date: function (date) {
+    return new Intl.DateTimeFormat(FOC.i18n.locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }).format(
+      date
+    );
+  },
+
+  dateLong: function (date) {
+    return new Intl.DateTimeFormat(FOC.i18n.locale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(
+      date
+    );
+  },
+
+  currency: function (amount, currencyCode) {
+    return new Intl.NumberFormat(FOC.i18n.locale(), { style: 'currency', currency: currencyCode }).format(amount);
+  },
+
+  number: function (n) {
+    return new Intl.NumberFormat(FOC.i18n.locale()).format(n);
+  },
+
+  /**
+   * True if the given UTC-anchored date falls within EU summer time
+   * (last Sunday of March 01:00 UTC to last Sunday of October 01:00
+   * UTC). Used instead of Intl's time zone name, which spec section 8
+   * says not to rely on for the WIB/CET labels - different browsers
+   * render it inconsistently (e.g. "GMT+1" instead of "CET").
+   */
+  _isEuropeSummerTime: function (utcDate) {
+    function lastSundayUtc(year, monthIndex) {
+      var d = new Date(Date.UTC(year, monthIndex + 1, 0, 1, 0, 0)); // last day of month, 01:00 UTC
+      d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+      return d;
+    }
+    var year = utcDate.getUTCFullYear();
+    var start = lastSundayUtc(year, 2); // March
+    var end = lastSundayUtc(year, 9); // October
+    return utcDate >= start && utcDate < end;
+  },
+
+  /**
+   * Formats a due date as both Jakarta and Berlin local time, each
+   * labelled with its zone abbreviation, viewer's own zone first (spec
+   * section 8). Every evidence deadline uses one fixed business-hours
+   * anchor: 17:00 WIB (Jakarta has no daylight saving).
+   * @param {string} isoDate - "YYYY-MM-DD"
+   * @param {string} viewerZone - "jakarta" or "berlin"
+   */
+  dualDeadline: function (isoDate, viewerZone) {
+    var deadlineUtc = new Date(isoDate + 'T10:00:00Z'); // 17:00 WIB (UTC+7) == 10:00 UTC
+    var berlinOffsetHours = FOC.i18n.format._isEuropeSummerTime(deadlineUtc) ? 2 : 1;
+    var berlinHour = (10 + berlinOffsetHours) % 24;
+    var berlinZone = berlinOffsetHours === 2 ? 'CEST' : 'CET';
+
+    var jakarta = { time: '17:00', zone: 'WIB', city: t('deadline.jakarta') };
+    var berlin = { time: pad2(berlinHour) + ':00', zone: berlinZone, city: t('deadline.berlin') };
+
+    var first = viewerZone === 'berlin' ? berlin : jakarta;
+    var second = viewerZone === 'berlin' ? jakarta : berlin;
+
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    return (
+      first.time + ' ' + first.city + ' (' + first.zone + ') · ' + second.time + ' ' + second.city + ' (' +
+      second.zone + ')'
+    );
   }
 };
 

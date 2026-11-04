@@ -89,6 +89,16 @@ p {
   margin: 0 0 var(--space-3) 0;
 }
 
+h2,
+h3 {
+  margin-top: var(--space-4);
+}
+
+h2:first-child,
+h3:first-child {
+  margin-top: 0;
+}
+
 h1 {
   font-size: 1.75rem;
   line-height: 1.2;
@@ -554,6 +564,347 @@ textarea:focus-visible,
   padding-left: var(--space-4);
 }
 
+/* ---------- App shell (sidebar + main) ---------- */
+
+.app-shell {
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#app-sidebar:empty {
+  display: none;
+}
+
+.sidebar-nav {
+  display: flex;
+  overflow-x: auto;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3) 0;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-small);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.sidebar-link:hover {
+  background: var(--color-bg);
+}
+
+.sidebar-link[aria-current='page'] {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-dark);
+}
+
+/* ---------- Screen header (title + primary action) ---------- */
+
+.screen-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.screen-header h1,
+.screen-header h2 {
+  margin-bottom: 0;
+}
+
+/* ---------- Data table / card list (L1 dashboard and similar lists) ---------- */
+
+.desktop-only {
+  display: none;
+}
+
+.mobile-only {
+  display: block;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.data-table th {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.data-row {
+  cursor: pointer;
+}
+
+.data-row:hover {
+  background: var(--color-brand-tint);
+}
+
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.data-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: flex-start;
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+}
+
+.data-card-title {
+  font-size: 1.0625rem;
+}
+
+.data-card-sub {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.data-card-badges {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* ---------- Forms (L2 New style, request evidence dialog) ---------- */
+
+.form-screen {
+  max-width: 640px;
+}
+
+.form-section {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  margin: 0 0 var(--space-3) 0;
+}
+
+.form-section legend {
+  font-weight: 700;
+  padding: 0 var(--space-1);
+}
+
+.production-step {
+  border: none;
+  padding: var(--space-2) 0;
+  margin: 0 0 var(--space-2) 0;
+}
+
+.production-step legend {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+}
+
+.field {
+  margin-bottom: var(--space-3);
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.required-mark {
+  color: var(--color-fail);
+}
+
+.field input[type='text'],
+.field input[type='number'],
+.field input[type='date'],
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.field textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.field-invalid {
+  border-color: var(--color-fail);
+}
+
+.field-error {
+  color: var(--color-fail);
+  font-size: 0.875rem;
+  margin: var(--space-1) 0 0;
+  min-height: 1.2em;
+}
+
+.field-hint {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin: var(--space-1) 0 0;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-weight: 400;
+}
+
+.checkbox-label input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+
+.copy-fallback-input {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  font: inherit;
+  margin-top: var(--space-2);
+}
+
+/* ---------- Panels (L3 Style file, L6 Company) ---------- */
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.panel-rule .rule-version {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.legal-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-3) 0;
+}
+
+.overview-grid dt {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.overview-grid dd {
+  margin: 0 0 var(--space-2) 0;
+}
+
+.plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.evidence-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.evidence-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.evidence-row:last-child {
+  border-bottom: none;
+}
+
+.history-date {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.verification-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+/* ---------- Evidence pack preview ---------- */
+
+.pack-preview {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+
 /* ---------- Responsive ---------- */
 
 @media (min-width: 768px) {
@@ -564,11 +915,48 @@ textarea:focus-visible,
   .moderator-task-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .overview-grid {
+    grid-template-columns: max-content 1fr;
+  }
 }
 
 @media (min-width: 1024px) {
   .role-card-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+
+  .app-shell {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  /* Without this, #app-main has no flex-grow and only shrink-wraps its
+     content - fine on wide pages (a table happens to fill the space),
+     but it leaves a dead gap next to the sidebar on narrower content. */
+  #app-main {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  #app-sidebar:not(:empty) {
+    width: 220px;
+    flex-shrink: 0;
+    position: sticky;
+    top: calc(var(--header-height, 0px) + var(--space-3));
+  }
+
+  .sidebar-nav {
+    flex-direction: column;
+    padding: var(--space-3);
+  }
+
+  .desktop-only {
+    display: table;
+  }
+
+  .mobile-only {
+    display: none;
   }
 }
 
@@ -578,5 +966,36 @@ textarea:focus-visible,
   * {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* ---------- Print (L5 Evidence pack: "Print or save as PDF") ---------- */
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  #app-header,
+  #app-sidebar,
+  #app-bottomnav,
+  #toast-region,
+  #dialog-root,
+  .skip-link,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-shell,
+  #app-main {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+
+  .pack-preview {
+    border: none;
+    box-shadow: none;
+    padding: 0;
   }
 }

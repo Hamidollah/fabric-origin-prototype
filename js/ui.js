@@ -173,8 +173,13 @@ FOC.ui = (function () {
       }
     });
     document.getElementById('dialog-confirm').addEventListener('click', function () {
-      close();
-      opts.onConfirm();
+      // onConfirm runs first (while the dialog's fields are still in the
+      // DOM, so it can read them) and may return false to keep the
+      // dialog open, e.g. when inline validation fails.
+      var result = opts.onConfirm();
+      if (result !== false) {
+        close();
+      }
     });
     document.getElementById('dialog-confirm').focus();
   }
