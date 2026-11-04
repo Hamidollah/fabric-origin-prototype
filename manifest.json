@@ -1,0 +1,18 @@
+{
+  "name": "Fabric Origin Check & Learning Circles",
+  "short_name": "Origin Check",
+  "description": "Prototype: evidence and rule self-check for CEPA origin, plus learning circles. Demo data only.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f7",
+  "theme_color": "#11726d",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

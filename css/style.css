@@ -1,0 +1,582 @@
+/*
+ * css/style.css
+ *
+ * Mobile-first styles, single stylesheet (spec section 11: no build step).
+ * Breakpoints at 768px (tablet / small laptop) and 1024px (laptop).
+ *
+ * Color and spacing decisions are documented with hex values and
+ * contrast ratios in docs/design-guidelines.md (written in the polish
+ * stage). Quick summary: one brand teal plus neutral greys, chosen so
+ * every text/background pairing below meets WCAG AA (4.5:1) on white.
+ */
+
+/* ---------- Design tokens ---------- */
+
+:root {
+  /* Brand */
+  --color-brand: #11726d;
+  --color-brand-dark: #0b4f4c;
+  --color-brand-tint: #e3f1f0;
+
+  /* Neutrals */
+  --color-text: #1c2024;
+  --color-text-secondary: #3f4650;
+  --color-text-muted: #5b6573;
+  --color-border: #d8dee2;
+  --color-surface: #ffffff;
+  --color-bg: #f4f6f7;
+
+  /* Status: color + icon + text always together, color is never the only signal */
+  --color-success: #1a7f37;
+  --color-success-tint: #e7f6ea;
+  --color-unclear: #4a5b66;
+  --color-unclear-tint: #eaeef0;
+  --color-fail: #c4291c;
+  --color-fail-tint: #fbe9e7;
+  --color-needed: #b4560a;
+  --color-needed-tint: #fcefe2;
+  --color-waiting: #1d5fb8;
+  --color-waiting-tint: #e8f0fc;
+  --color-returned: #8a5a00;
+  --color-returned-tint: #fbf1dc;
+
+  /* 8px spacing grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  --radius: 12px;
+  --radius-small: 8px;
+  --shadow-soft: 0 2px 8px rgba(28, 32, 36, 0.08);
+  --shadow-medium: 0 8px 24px rgba(28, 32, 36, 0.14);
+
+  --max-content-width: 1120px;
+}
+
+/* ---------- Reset ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The hidden attribute must always win, even over a later display rule. */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font: 100%/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 16px;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 var(--space-3) 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+h2 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+/* ---------- Focus visibility (WCAG) ---------- */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* ---------- Skip link (keyboard accessibility) ---------- */
+
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -100px;
+  background: var(--color-brand-dark);
+  color: #ffffff;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-small);
+  z-index: 100;
+  transition: top 150ms ease-out;
+}
+
+.skip-link:focus {
+  top: var(--space-3);
+}
+
+/* ---------- Layout shell ---------- */
+
+#app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px) saturate(160%);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-bar {
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.header-appname {
+  font-weight: 700;
+  font-size: 1.0625rem;
+  color: var(--color-brand-dark);
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.header-viewing {
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+}
+
+.demo-banner {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-dark);
+  text-align: center;
+  font-size: 0.875rem;
+  padding: var(--space-1) var(--space-3);
+}
+
+.lang-switch {
+  position: relative;
+}
+
+.lang-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-1));
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  box-shadow: var(--shadow-medium);
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  overflow: hidden;
+}
+
+.lang-option {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: none;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.lang-option:hover,
+.lang-option[aria-current='true'] {
+  background: var(--color-brand-tint);
+}
+
+#app-main {
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3) var(--space-6);
+  /* Keeps focus-triggered scrolling (see js/router.js) from hiding content
+     under the sticky header; js/ui.js keeps this in sync with its height. */
+  scroll-margin-top: var(--header-height, 0px);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-small);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  transition: transform 100ms ease-out, background-color 150ms ease-out;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--color-brand);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--color-brand-dark);
+}
+
+.btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.btn-secondary:hover {
+  background: var(--color-bg);
+}
+
+.btn-danger {
+  background: var(--color-fail);
+  color: #ffffff;
+}
+
+.btn-small {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.875rem;
+}
+
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+}
+
+.icon-small {
+  width: 1em;
+  height: 1em;
+}
+
+/* ---------- Notices ---------- */
+
+.notice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-small);
+  font-size: 0.9375rem;
+}
+
+.notice-info {
+  background: var(--color-brand-tint);
+  color: var(--color-brand-dark);
+}
+
+.notice-warning {
+  background: var(--color-needed-tint);
+  color: var(--color-needed);
+}
+
+/* ---------- Status badges ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.badge-complete {
+  background: var(--color-success-tint);
+  color: var(--color-success);
+}
+
+.badge-unclear {
+  background: var(--color-unclear-tint);
+  color: var(--color-unclear);
+}
+
+.badge-fail {
+  background: var(--color-fail-tint);
+  color: var(--color-fail);
+}
+
+.badge-needed {
+  background: var(--color-needed-tint);
+  color: var(--color-needed);
+}
+
+.badge-waiting {
+  background: var(--color-waiting-tint);
+  color: var(--color-waiting);
+}
+
+.badge-returned {
+  background: var(--color-returned-tint);
+  color: var(--color-returned);
+}
+
+/* ---------- Start screen ---------- */
+
+.start-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.start-tagline {
+  color: var(--color-text-secondary);
+  font-size: 1.0625rem;
+  max-width: 60ch;
+}
+
+.role-card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.role-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+  min-height: 44px;
+}
+
+.role-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-medium);
+}
+
+.role-card-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--color-brand);
+}
+
+.role-card-title {
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.role-card-desc {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.moderator-panel {
+  margin-top: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  background: var(--color-surface);
+}
+
+.moderator-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.moderator-panel-body {
+  padding-top: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.moderator-task-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+.moderator-task-btn {
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  height: auto;
+  padding: var(--space-2) var(--space-3);
+}
+
+.moderator-task-desc {
+  font-weight: 400;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.moderator-tools {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* ---------- Empty states ---------- */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.empty-state-icon {
+  width: 40px;
+  height: 40px;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Toasts ---------- */
+
+#toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  z-index: 50;
+  width: min(92vw, 420px);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  background: var(--color-text);
+  color: #ffffff;
+  padding: var(--space-3);
+  border-radius: var(--radius-small);
+  box-shadow: var(--shadow-medium);
+}
+
+.toast-undo {
+  background: none;
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+}
+
+/* ---------- Dialogs ---------- */
+
+.dialog-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 32, 36, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+  z-index: 60;
+}
+
+.dialog {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-medium);
+  padding: var(--space-4);
+  max-width: 480px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.translation-check-list {
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 0.875rem;
+  padding-left: var(--space-4);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (min-width: 768px) {
+  .role-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .moderator-task-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .role-card-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
