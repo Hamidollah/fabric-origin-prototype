@@ -200,7 +200,10 @@ FOC.lang.en = {
 
   visibility: {
     labelAndBroker: 'Also the label and its customs broker',
-    producerExporterOnly: 'Producer and exporter only (the label sees only the status)'
+    producerExporterOnly: 'Producer and exporter only (the label sees only the status)',
+    title: 'Who may see this document',
+    customsNote: 'Lawful customs checks remain possible either way.',
+    submit: 'Submit'
   },
 
   requestEvidence: {
@@ -235,7 +238,11 @@ FOC.lang.en = {
 
   history: {
     styleCreated: 'created the style',
-    evidenceRequested: 'requested evidence'
+    evidenceRequested: 'requested evidence',
+    evidenceUploaded: 'uploaded a document',
+    approved: 'approved and shared',
+    returned: 'returned a document with a comment',
+    fieldCorrectedDetail: 'corrected {{field}} from "{{from}}" to "{{to}}"'
   },
 
   company: {
@@ -247,5 +254,87 @@ FOC.lang.en = {
   deadline: {
     jakarta: 'Jakarta',
     berlin: 'Berlin'
+  },
+
+  tasks: {
+    title: 'My tasks',
+    empty: 'No open requests right now.',
+    nextStep: 'Next step',
+    viewDetails: 'View details',
+    showFullChecklist: 'Show full checklist'
+  },
+
+  request: {
+    why: {
+      productionRecord: 'We need proof of where the garment was cut and sewn.',
+      fabricInvoice: 'We need the fabric invoice to confirm the fabric purchase.',
+      millStatement: 'We need a statement from the mill on where the fabric was knitted.'
+    },
+    learnLink: 'Learn more about this rule',
+    dueDate: 'Due date',
+    notRequestedYet: 'This has not been requested yet.',
+    machineTranslation: 'Machine translation',
+    original: 'Original ({{lang}})',
+    start: 'Start',
+    waitingApproval: 'Waiting for owner approval',
+    shared: 'Shared',
+    returnedBadge: 'Returned with comment',
+    returnedComment: 'Comment from the owner',
+    uploadNewVersion: 'Upload new version',
+    submittedSummary: 'Submitted {{date}}',
+    fileLabel: 'File',
+    notFound: 'This request could not be found.'
+  },
+
+  upload: {
+    title: 'Upload',
+    takePhoto: 'Take photo',
+    chooseFile: 'Choose file',
+    useSample: 'Use sample document',
+    deviceNote: 'The file never leaves this device.',
+    progress: 'Uploading…',
+    offline: 'Waiting for connection. Your upload continues automatically.'
+  },
+
+  checkFields: {
+    title: 'Check fields',
+    aiUnconfirmed: 'AI · unconfirmed',
+    pleaseCheck: 'Please check',
+    tapToEnlarge: 'Tap to enlarge',
+    confirmCheckbox: 'I compared all fields with the original document',
+    confirmButton: 'Confirm and continue'
+  },
+
+  aiField: {
+    cutSewLocation: 'Cutting and sewing location',
+    productionDate: 'Production date',
+    invoiceAmount: 'Invoice amount (IDR)',
+    invoiceDate: 'Invoice date',
+    knitLocation: 'Knitting location',
+    fabricWeight: 'Fabric weight',
+    knitDate: 'Knitting date'
+  },
+
+  approvals: {
+    title: 'Approvals',
+    empty: 'No approvals waiting right now.',
+    summary: 'Summary',
+    approveShare: 'Approve and share',
+    returnComment: 'Return with comment',
+    approvedToast: 'Approved and shared.',
+    returnDialogTitle: 'Return with comment',
+    returnPlaceholder: 'Add a short, polite comment…',
+    returnSend: 'Send',
+    returnedToast: 'Returned to the merchandiser.',
+    uploadedBy: 'Submitted by',
+    chip1: 'Please use the sample document template.',
+    chip2: 'The photo is a little blurry - could you retake it?',
+    chip3: 'Please double-check the date on this document.'
+  },
+
+  profile: {
+    nibChecked: 'NIB checked by the community manager ({{nib}})',
+    ownerApprovalSwitch: 'Owner approves before sharing',
+    language: 'Language'
   }
 };

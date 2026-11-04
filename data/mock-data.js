@@ -105,41 +105,63 @@ window.FOC = window.FOC || {};
 
   // ---------- Evidence checklist template (spec section 4: same 3 items for every style) ----------
 
+  function freshEvidenceItemBase(id, type, responsibleCompanyId, visibility) {
+    return {
+      id: id,
+      type: type,
+      responsibleCompanyId: responsibleCompanyId,
+      status: 'needed',
+      requestedDate: null,
+      dueDate: null,
+      uploadedDate: null,
+      confirmedDate: null,
+      visibility: visibility,
+      fileName: null,
+      sampleUsed: false,
+      aiFields: null,
+      returnComment: null
+    };
+  }
+
   function freshEvidenceChecklist(responsibleCompanyId) {
     return [
-      {
-        id: 'production-record',
-        type: 'productionRecord',
-        responsibleCompanyId: responsibleCompanyId,
-        status: 'needed',
-        requestedDate: null,
-        dueDate: null,
-        confirmedDate: null,
-        visibility: 'labelAndBroker'
-      },
-      {
-        id: 'fabric-invoice',
-        type: 'fabricInvoice',
-        responsibleCompanyId: responsibleCompanyId,
-        status: 'needed',
-        requestedDate: null,
-        dueDate: null,
-        confirmedDate: null,
-        visibility: 'producerExporterOnly',
-        currency: 'IDR'
-      },
-      {
-        id: 'mill-statement',
-        type: 'millStatement',
-        responsibleCompanyId: 'company-mill',
-        routedViaCompanyId: responsibleCompanyId,
-        status: 'needed',
-        requestedDate: null,
-        dueDate: null,
-        confirmedDate: null,
-        visibility: 'producerExporterOnly'
-      }
+      Object.assign(freshEvidenceItemBase('production-record', 'productionRecord', responsibleCompanyId, 'labelAndBroker'), {}),
+      Object.assign(
+        freshEvidenceItemBase('fabric-invoice', 'fabricInvoice', responsibleCompanyId, 'producerExporterOnly'),
+        { currency: 'IDR' }
+      ),
+      Object.assign(freshEvidenceItemBase('mill-statement', 'millStatement', 'company-mill', 'producerExporterOnly'), {
+        routedViaCompanyId: responsibleCompanyId
+      })
     ];
+  }
+
+  /**
+   * Simulated AI-read fields per evidence type (spec section 4 and P4):
+   * every field is editable and starts as "AI - unconfirmed". The mill
+   * statement's weight field is the spec's fixed low-confidence example
+   * (real value 180 g/m², AI misreads "108").
+   */
+  function aiFieldsTemplate(type) {
+    var templates = {
+      productionRecord: [
+        { key: 'cutSewLocation', labelKey: 'aiField.cutSewLocation', value: 'Central Java, Indonesia', confidence: 'high' },
+        { key: 'productionDate', labelKey: 'aiField.productionDate', value: isoDate(addDays(today(), -2)), confidence: 'high' }
+      ],
+      fabricInvoice: [
+        { key: 'invoiceAmount', labelKey: 'aiField.invoiceAmount', value: '184000000', confidence: 'high' },
+        { key: 'invoiceDate', labelKey: 'aiField.invoiceDate', value: isoDate(addDays(today(), -5)), confidence: 'high' }
+      ],
+      millStatement: [
+        { key: 'knitLocation', labelKey: 'aiField.knitLocation', value: 'West Java, Indonesia', confidence: 'high' },
+        { key: 'fabricWeight', labelKey: 'aiField.fabricWeight', value: '108 g/m²', confidence: 'low' },
+        { key: 'knitDate', labelKey: 'aiField.knitDate', value: isoDate(addDays(today(), -7)), confidence: 'high' }
+      ]
+    };
+    // Deep-ish copy so editing one upload's fields never mutates the template.
+    return (templates[type] || []).map(function (f) {
+      return { key: f.key, labelKey: f.labelKey, value: f.value, confidence: f.confidence };
+    });
   }
 
   // ---------- The four demo styles ----------
@@ -243,9 +265,22 @@ window.FOC = window.FOC || {};
   function confirmAll(evidence, confirmedDate) {
     evidence.forEach(function (item) {
       item.status = 'confirmed';
+      item.uploadedDate = isoDate(confirmedDate);
       item.confirmedDate = isoDate(confirmedDate);
+      item.fileName = item.sampleUsed === false ? sampleFileName(item.type) : item.fileName;
+      item.sampleUsed = true;
+      item.aiFields = aiFieldsTemplate(item.type);
     });
     return evidence;
+  }
+
+  function sampleFileName(type) {
+    var names = {
+      productionRecord: 'production-record-sample.svg',
+      fabricInvoice: 'fabric-invoice-sample.svg',
+      millStatement: 'mill-statement-sample.svg'
+    };
+    return names[type] || 'sample.svg';
   }
 
   // ---------- Demo rule engine (spec section 4) ----------
@@ -351,9 +386,15 @@ window.FOC = window.FOC || {};
     countryOptions: countryOptions,
 
     freshEvidenceChecklist: freshEvidenceChecklist,
+    aiFieldsTemplate: aiFieldsTemplate,
     computeRuleResult: computeRuleResult,
     computeDocumentStatus: computeDocumentStatus,
     nextDeadline: nextDeadline,
+
+    /** Which company a given role belongs to - producer and owner share one company. */
+    companyIdForRole: function (role) {
+      return role === 'mill' ? 'company-mill' : 'company-producer';
+    },
 
     /** Writes the initial demo data into FOC.state, once, on first load. */
     seed: function () {
@@ -388,23 +429,37 @@ window.FOC = window.FOC || {};
       style.evidence.forEach(function (item) {
         item.requestedDate = isoDate(today());
         item.dueDate = isoDate(addDays(today(), 7));
+        item.requestMessageOriginal = t('requestEvidence.messageTemplate', { producer: companies.producer.name });
+        item.requestMessageLang = FOC.i18n.current;
       });
       style.history.push({ dateIso: isoDate(today()), actorPersonId: 'person-sourcing', eventKey: 'evidenceRequested' });
       return style;
     },
 
     /**
-     * Task 3 preset: evidence already uploaded and confirmed by the
-     * merchandiser, as if ready for the owner's approval. Stage 2 does
-     * not yet model a separate "waiting for owner" evidence state (that
-     * lands with the owner screens in stage 3) - this preset will be
-     * refined then so the owner sees a pending approval instead of an
-     * already-complete style.
+     * Task 3 preset: evidence uploaded by the merchandiser, waiting for
+     * the owner's approval. The mill statement bypasses owner approval
+     * (the mill's own "owner approves before sharing" switch is off),
+     * same as it would via the real upload flow.
      */
     buildTaskPresetKT01PendingApproval: function () {
       var style = buildKT01();
-      confirmAll(style.evidence, addDays(today(), -1));
-      style.history.push({ dateIso: isoDate(addDays(today(), -1)), actorPersonId: 'person-merchandiser', eventKey: 'evidenceRequested' });
+      var uploadedIso = isoDate(addDays(today(), -1));
+      style.evidence.forEach(function (item) {
+        item.requestedDate = isoDate(addDays(today(), -4));
+        item.dueDate = isoDate(addDays(today(), 3));
+        item.uploadedDate = uploadedIso;
+        item.fileName = sampleFileName(item.type);
+        item.sampleUsed = true;
+        item.aiFields = aiFieldsTemplate(item.type);
+        if (item.responsibleCompanyId === 'company-mill') {
+          item.status = 'confirmed';
+          item.confirmedDate = uploadedIso;
+        } else {
+          item.status = 'uploaded';
+        }
+      });
+      style.history.push({ dateIso: uploadedIso, actorPersonId: 'person-merchandiser', eventKey: 'evidenceUploaded' });
       return style;
     },
 

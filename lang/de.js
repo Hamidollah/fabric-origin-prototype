@@ -202,7 +202,10 @@ FOC.lang.de = {
 
   visibility: {
     labelAndBroker: 'Auch das Label und sein Zollagent',
-    producerExporterOnly: 'Nur Hersteller und Exporteur (das Label sieht nur den Status)'
+    producerExporterOnly: 'Nur Hersteller und Exporteur (das Label sieht nur den Status)',
+    title: 'Wer darf dieses Dokument sehen',
+    customsNote: 'Rechtmäßige Zollkontrollen bleiben in jedem Fall möglich.',
+    submit: 'Absenden'
   },
 
   requestEvidence: {
@@ -237,7 +240,11 @@ FOC.lang.de = {
 
   history: {
     styleCreated: 'hat den Style angelegt',
-    evidenceRequested: 'hat Nachweise angefordert'
+    evidenceRequested: 'hat Nachweise angefordert',
+    evidenceUploaded: 'hat ein Dokument hochgeladen',
+    approved: 'hat genehmigt und freigegeben',
+    returned: 'hat ein Dokument mit Kommentar zurückgegeben',
+    fieldCorrectedDetail: 'hat {{field}} von „{{from}}" auf „{{to}}" korrigiert'
   },
 
   company: {
@@ -249,5 +256,87 @@ FOC.lang.de = {
   deadline: {
     jakarta: 'Jakarta',
     berlin: 'Berlin'
+  },
+
+  tasks: {
+    title: 'Meine Aufgaben',
+    empty: 'Gerade keine offenen Anfragen.',
+    nextStep: 'Nächster Schritt',
+    viewDetails: 'Details ansehen',
+    showFullChecklist: 'Vollständige Checkliste anzeigen'
+  },
+
+  request: {
+    why: {
+      productionRecord: 'Wir benötigen einen Nachweis, wo das Kleidungsstück zugeschnitten und genäht wurde.',
+      fabricInvoice: 'Wir benötigen die Stoffrechnung zur Bestätigung des Stoffkaufs.',
+      millStatement: 'Wir benötigen eine Erklärung der Mill, wo der Stoff gestrickt wurde.'
+    },
+    learnLink: 'Mehr zu dieser Regel erfahren',
+    dueDate: 'Fälligkeitsdatum',
+    notRequestedYet: 'Dies wurde noch nicht angefordert.',
+    machineTranslation: 'Maschinelle Übersetzung',
+    original: 'Original ({{lang}})',
+    start: 'Starten',
+    waitingApproval: 'Wartet auf Genehmigung des Inhabers',
+    shared: 'Freigegeben',
+    returnedBadge: 'Mit Kommentar zurückgegeben',
+    returnedComment: 'Kommentar des Inhabers',
+    uploadNewVersion: 'Neue Version hochladen',
+    submittedSummary: 'Eingereicht am {{date}}',
+    fileLabel: 'Datei',
+    notFound: 'Diese Anfrage wurde nicht gefunden.'
+  },
+
+  upload: {
+    title: 'Hochladen',
+    takePhoto: 'Foto aufnehmen',
+    chooseFile: 'Datei auswählen',
+    useSample: 'Beispieldokument verwenden',
+    deviceNote: 'Die Datei verlässt dieses Gerät nicht.',
+    progress: 'Wird hochgeladen…',
+    offline: 'Warte auf Verbindung. Ihr Upload wird automatisch fortgesetzt.'
+  },
+
+  checkFields: {
+    title: 'Felder prüfen',
+    aiUnconfirmed: 'KI · unbestätigt',
+    pleaseCheck: 'Bitte prüfen',
+    tapToEnlarge: 'Zum Vergrößern antippen',
+    confirmCheckbox: 'Ich habe alle Felder mit dem Originaldokument verglichen',
+    confirmButton: 'Bestätigen und weiter'
+  },
+
+  aiField: {
+    cutSewLocation: 'Ort von Zuschnitt und Naht',
+    productionDate: 'Produktionsdatum',
+    invoiceAmount: 'Rechnungsbetrag (IDR)',
+    invoiceDate: 'Rechnungsdatum',
+    knitLocation: 'Strickort',
+    fabricWeight: 'Stoffgewicht',
+    knitDate: 'Strickdatum'
+  },
+
+  approvals: {
+    title: 'Genehmigungen',
+    empty: 'Gerade keine wartenden Genehmigungen.',
+    summary: 'Zusammenfassung',
+    approveShare: 'Genehmigen und freigeben',
+    returnComment: 'Mit Kommentar zurückgeben',
+    approvedToast: 'Genehmigt und freigegeben.',
+    returnDialogTitle: 'Mit Kommentar zurückgeben',
+    returnPlaceholder: 'Kurzen, freundlichen Kommentar hinzufügen…',
+    returnSend: 'Senden',
+    returnedToast: 'An die Merchandiserin zurückgegeben.',
+    uploadedBy: 'Eingereicht von',
+    chip1: 'Bitte verwenden Sie die Beispieldokument-Vorlage.',
+    chip2: 'Das Foto ist etwas unscharf - könnten Sie es erneut aufnehmen?',
+    chip3: 'Bitte prüfen Sie das Datum auf diesem Dokument noch einmal.'
+  },
+
+  profile: {
+    nibChecked: 'NIB geprüft von der Community-Managerin ({{nib}})',
+    ownerApprovalSwitch: 'Inhaber genehmigt vor Freigabe',
+    language: 'Sprache'
   }
 };

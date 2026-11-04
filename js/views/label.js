@@ -21,6 +21,9 @@ FOC.views.label = (function () {
   ];
 
   function renderSidebar(activeKey) {
+    document.getElementById('app-bottomnav').innerHTML = '';
+    document.documentElement.style.setProperty('--bottomnav-height', '0px');
+
     var el = document.getElementById('app-sidebar');
     if (!el) {
       return;
@@ -562,10 +565,11 @@ FOC.views.label = (function () {
             return p.id === h.actorPersonId;
           })[0];
         var actorName = actor ? actor.name : h.actorPersonId;
+        var description = h.detailText || t('history.' + h.eventKey);
         return (
           '<li>' +
           '<span class="history-date">' + formatDeadline(h.dateIso) + '</span> — ' +
-          '<strong>' + actorName + '</strong>: ' + t('history.' + h.eventKey) +
+          '<strong>' + actorName + '</strong>: ' + description +
           '</li>'
         );
       })
@@ -615,6 +619,7 @@ FOC.views.label = (function () {
       confirmLabel: t('requestEvidence.send'),
       onConfirm: function () {
         var dueIso = document.getElementById('request-due-date').value || defaultDueIso;
+        var messageText = document.getElementById('request-message').value;
         var requestedIso = new Date().toISOString().slice(0, 10);
 
         var updated = JSON.parse(JSON.stringify(style));
@@ -623,6 +628,8 @@ FOC.views.label = (function () {
           if (item.status !== 'confirmed') {
             item.requestedDate = requestedIso;
             item.dueDate = dueIso;
+            item.requestMessageOriginal = messageText;
+            item.requestMessageLang = FOC.i18n.current;
             touchedAny = true;
           }
         });

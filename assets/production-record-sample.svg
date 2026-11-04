@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Sample production record, demo document">
+  <rect width="600" height="800" fill="#ffffff" />
+  <rect x="8" y="8" width="584" height="784" fill="none" stroke="#d8dee2" stroke-width="2" />
+  <text x="40" y="60" font-family="sans-serif" font-size="22" font-weight="700" fill="#1c2024">Production Record</text>
+  <text x="40" y="86" font-family="sans-serif" font-size="13" fill="#5b6573">Cahaya Mitra Garment — Central Java, Indonesia</text>
+  <line x1="40" y1="104" x2="560" y2="104" stroke="#d8dee2" stroke-width="1" />
+
+  <text x="40" y="150" font-family="sans-serif" font-size="13" fill="#5b6573">Style</text>
+  <text x="40" y="172" font-family="sans-serif" font-size="16" fill="#1c2024">KT-01 — Basic knit T-shirt</text>
+
+  <text x="40" y="220" font-family="sans-serif" font-size="13" fill="#5b6573">Cutting and sewing location</text>
+  <text x="40" y="242" font-family="sans-serif" font-size="16" fill="#1c2024">Central Java, Indonesia</text>
+
+  <text x="40" y="290" font-family="sans-serif" font-size="13" fill="#5b6573">Production date</text>
+  <text x="40" y="312" font-family="sans-serif" font-size="16" fill="#1c2024">See record date</text>
+
+  <text x="40" y="360" font-family="sans-serif" font-size="13" fill="#5b6573">Quantity produced</text>
+  <text x="40" y="382" font-family="sans-serif" font-size="16" fill="#1c2024">3,000 pieces</text>
+
+  <rect x="40" y="430" width="520" height="1" fill="#d8dee2" />
+  <text x="40" y="460" font-family="sans-serif" font-size="12" fill="#5b6573">Signed on behalf of Cahaya Mitra Garment</text>
+
+  <g transform="translate(300,460) rotate(-28)">
+    <text x="0" y="0" font-family="sans-serif" font-size="64" font-weight="700" fill="#c4291c" fill-opacity="0.18" text-anchor="middle">DEMO</text>
+  </g>
+</svg>

@@ -23,9 +23,14 @@ FOC.state = (function () {
       language: detectBrowserLanguage(),
       currentRole: null,
       moderatorPanelOpen: false,
+      // "Owner approves before sharing" (spec P7): on for the producer,
+      // off for the mill, each editable on that company's own profile.
+      companyProfiles: {
+        producer: { ownerApprovalRequired: true },
+        mill: { ownerApprovalRequired: false }
+      },
       // Populated by data/mock-data.js on first load (see FOC.mockData.seed).
       styles: [],
-      requests: [],
       posts: [],
       history: []
     };

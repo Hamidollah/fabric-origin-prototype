@@ -110,6 +110,21 @@ FOC.i18n = {
   }
 };
 
+/**
+ * Translates a key in a SPECIFIC language, ignoring the active one.
+ * Used to simulate machine translation: the label's request message is
+ * stored in whatever language it was written in, and this renders the
+ * same template in Bahasa Indonesia as the simulated MT output (spec:
+ * translation is simulated with prepared data, never a real service).
+ */
+FOC.i18n.tIn = function (langCode, key, vars) {
+  var text = FOC.i18n._lookup(langCode, key);
+  if (text === undefined) {
+    text = FOC.i18n._lookup('en', key);
+  }
+  return text === undefined ? key : FOC.i18n._interpolate(text, vars);
+};
+
 /*
  * Locale-aware formatting (spec section 8): de-DE (31.12.2027), id-ID
  * (31/12/2027), en-GB (31/12/2027), plus currency and plain numbers.

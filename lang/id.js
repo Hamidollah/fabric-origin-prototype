@@ -202,7 +202,10 @@ FOC.lang.id = {
 
   visibility: {
     labelAndBroker: 'Juga label dan agen kepabeanannya',
-    producerExporterOnly: 'Hanya produsen dan eksportir (label hanya melihat status)'
+    producerExporterOnly: 'Hanya produsen dan eksportir (label hanya melihat status)',
+    title: 'Siapa yang boleh melihat dokumen ini',
+    customsNote: 'Pemeriksaan kepabeanan yang sah tetap dimungkinkan dalam kedua pilihan.',
+    submit: 'Kirim'
   },
 
   requestEvidence: {
@@ -237,7 +240,11 @@ FOC.lang.id = {
 
   history: {
     styleCreated: 'membuat style',
-    evidenceRequested: 'meminta bukti'
+    evidenceRequested: 'meminta bukti',
+    evidenceUploaded: 'mengunggah dokumen',
+    approved: 'menyetujui dan membagikan',
+    returned: 'mengembalikan dokumen dengan komentar',
+    fieldCorrectedDetail: 'mengoreksi {{field}} dari "{{from}}" menjadi "{{to}}"'
   },
 
   company: {
@@ -249,5 +256,87 @@ FOC.lang.id = {
   deadline: {
     jakarta: 'Jakarta',
     berlin: 'Berlin'
+  },
+
+  tasks: {
+    title: 'Tugas saya',
+    empty: 'Tidak ada permintaan terbuka saat ini.',
+    nextStep: 'Langkah berikutnya',
+    viewDetails: 'Lihat detail',
+    showFullChecklist: 'Tampilkan daftar periksa lengkap'
+  },
+
+  request: {
+    why: {
+      productionRecord: 'Kami memerlukan bukti tempat pakaian dipotong dan dijahit.',
+      fabricInvoice: 'Kami memerlukan faktur kain untuk mengonfirmasi pembelian kain.',
+      millStatement: 'Kami memerlukan pernyataan dari mill tentang tempat kain dirajut.'
+    },
+    learnLink: 'Pelajari lebih lanjut tentang aturan ini',
+    dueDate: 'Tanggal jatuh tempo',
+    notRequestedYet: 'Ini belum diminta.',
+    machineTranslation: 'Terjemahan mesin',
+    original: 'Asli ({{lang}})',
+    start: 'Mulai',
+    waitingApproval: 'Menunggu persetujuan pemilik',
+    shared: 'Dibagikan',
+    returnedBadge: 'Dikembalikan dengan komentar',
+    returnedComment: 'Komentar dari pemilik',
+    uploadNewVersion: 'Unggah versi baru',
+    submittedSummary: 'Dikirim {{date}}',
+    fileLabel: 'Berkas',
+    notFound: 'Permintaan ini tidak ditemukan.'
+  },
+
+  upload: {
+    title: 'Unggah',
+    takePhoto: 'Ambil foto',
+    chooseFile: 'Pilih berkas',
+    useSample: 'Gunakan dokumen contoh',
+    deviceNote: 'Berkas tidak meninggalkan perangkat ini.',
+    progress: 'Mengunggah…',
+    offline: 'Menunggu koneksi. Unggahan Anda akan dilanjutkan secara otomatis.'
+  },
+
+  checkFields: {
+    title: 'Periksa kolom',
+    aiUnconfirmed: 'AI · belum dikonfirmasi',
+    pleaseCheck: 'Mohon periksa',
+    tapToEnlarge: 'Ketuk untuk memperbesar',
+    confirmCheckbox: 'Saya telah membandingkan semua kolom dengan dokumen asli',
+    confirmButton: 'Konfirmasi dan lanjutkan'
+  },
+
+  aiField: {
+    cutSewLocation: 'Lokasi pemotongan dan penjahitan',
+    productionDate: 'Tanggal produksi',
+    invoiceAmount: 'Jumlah faktur (IDR)',
+    invoiceDate: 'Tanggal faktur',
+    knitLocation: 'Lokasi perajutan',
+    fabricWeight: 'Berat kain',
+    knitDate: 'Tanggal perajutan'
+  },
+
+  approvals: {
+    title: 'Persetujuan',
+    empty: 'Tidak ada persetujuan yang menunggu saat ini.',
+    summary: 'Ringkasan',
+    approveShare: 'Setujui dan bagikan',
+    returnComment: 'Kembalikan dengan komentar',
+    approvedToast: 'Disetujui dan dibagikan.',
+    returnDialogTitle: 'Kembalikan dengan komentar',
+    returnPlaceholder: 'Tambahkan komentar singkat yang sopan…',
+    returnSend: 'Kirim',
+    returnedToast: 'Dikembalikan ke merchandiser.',
+    uploadedBy: 'Dikirim oleh',
+    chip1: 'Mohon gunakan templat dokumen contoh.',
+    chip2: 'Fotonya sedikit buram - bisakah diambil ulang?',
+    chip3: 'Mohon periksa kembali tanggal pada dokumen ini.'
+  },
+
+  profile: {
+    nibChecked: 'NIB diperiksa oleh community manager ({{nib}})',
+    ownerApprovalSwitch: 'Pemilik menyetujui sebelum dibagikan',
+    language: 'Bahasa'
   }
 };
