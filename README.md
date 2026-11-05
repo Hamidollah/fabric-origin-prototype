@@ -166,6 +166,20 @@ translation check.
 | Colours, spacing, type | the `:root` block in `css/style.css` |
 | Feedback link, timings, language coverage | `js/config.js` |
 
+## The team brief
+
+`brief/` holds the team's own brief (spec version 1.4), copied in so
+that everybody has it after a clone — above all the Indonesian members,
+who own `spec/09` and cannot fill it in if they never receive it.
+
+It is reference material, not a build instruction: `brief/CLAUDE.md`
+carries a note saying so, and it deliberately does **not** sit in the
+repository root, where Claude Code would read it automatically and
+start building against a file structure this repository does not use.
+
+Where the brief and this build disagree about data, rules or texts, the
+brief wins — that is what the last round of changes was about.
+
 ## Open points for the team
 
 ### The Indonesian side
