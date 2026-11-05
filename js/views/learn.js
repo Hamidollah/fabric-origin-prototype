@@ -259,6 +259,7 @@ FOC.views.learn = (function () {
       '<h2>' + t('circles.writeTitle') + '</h2>' +
       '<p class="field-hint">' + t('circles.postingAs', { name: currentPersonName() }) + '</p>' +
       '<div class="field">' +
+      '<label for="new-post-text" class="visually-hidden">' + t('circles.writeTitle') + '</label>' +
       '<textarea id="new-post-text" rows="3" placeholder="' + t('circles.placeholder') + '"></textarea>' +
       '</div>' +
       '<p class="field-hint">' + t('circles.localOnly') + '</p>' +

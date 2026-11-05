@@ -56,6 +56,8 @@ FOC.ui = (function () {
       FOC.icon('languages', 'icon-small') + '<span>' + t('lang.' + langCode) + '</span></button>' +
       '<div class="lang-menu" id="lang-menu" hidden>' + langOptions + '</div>' +
       '</div>' +
+      '<a class="btn btn-secondary btn-small" href="' + FOC.config.feedbackUrl + '" target="_blank" rel="noopener">' +
+      FOC.icon('externalLink', 'icon-small') + '<span>' + t('header.feedback') + '</span></a>' +
       '</div>' +
       '</div>' +
       '<div class="demo-banner">' + t('app.demoBanner') + '</div>';
@@ -216,11 +218,20 @@ FOC.ui = (function () {
     );
   }
 
+  /** A "Give feedback" link for a task's success screen (spec section 5). */
+  function feedbackLink() {
+    return (
+      '<p><a href="' + FOC.config.feedbackUrl + '" target="_blank" rel="noopener">' +
+      FOC.icon('externalLink', 'icon-small') + '<span>' + t('header.feedback') + '</span></a></p>'
+    );
+  }
+
   return {
     renderHeader: renderHeader,
     toast: toast,
     confirmDialog: confirmDialog,
     badge: badge,
-    emptyState: emptyState
+    emptyState: emptyState,
+    feedbackLink: feedbackLink
   };
 })();

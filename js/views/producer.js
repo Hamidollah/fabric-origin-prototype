@@ -294,7 +294,8 @@ FOC.views.producer = (function () {
       FOC.ui.badge(kind, statusText) +
       '<p class="field-hint">' + t('request.fileLabel') + ': ' + (item.fileName || '') + '</p>' +
       '<p class="field-hint">' + t('request.submittedSummary', { date: formatDate(item.uploadedDate) }) + '</p>' +
-      '</div>'
+      '</div>' +
+      FOC.ui.feedbackLink()
     );
   }
 
@@ -615,7 +616,11 @@ FOC.views.producer = (function () {
     });
 
     if (pending.length === 0) {
-      main.innerHTML = '<section class="phone-screen"><h1>' + t('approvals.title') + '</h1>' + FOC.ui.emptyState('circleCheck', t('approvals.empty')) + '</section>';
+      main.innerHTML =
+        '<section class="phone-screen"><h1>' + t('approvals.title') + '</h1>' +
+        FOC.ui.emptyState('circleCheck', t('approvals.empty')) +
+        FOC.ui.feedbackLink() +
+        '</section>';
       return;
     }
 
@@ -636,6 +641,7 @@ FOC.views.producer = (function () {
         })
         .join('') +
       '</ul>' +
+      FOC.ui.feedbackLink() +
       '</section>';
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-request-id]'), function (el) {
@@ -721,7 +727,8 @@ FOC.views.producer = (function () {
       title: t('approvals.returnDialogTitle'),
       message:
         '<div class="chip-row">' + chips + '</div>' +
-        '<div class="field"><textarea id="return-comment-text" rows="4" placeholder="' + t('approvals.returnPlaceholder') + '"></textarea></div>',
+        '<div class="field"><label for="return-comment-text" class="visually-hidden">' + t('approvals.returnDialogTitle') + '</label>' +
+          '<textarea id="return-comment-text" rows="4" placeholder="' + t('approvals.returnPlaceholder') + '"></textarea></div>',
       confirmLabel: t('approvals.returnSend'),
       onConfirm: function () {
         var text = document.getElementById('return-comment-text').value.trim();

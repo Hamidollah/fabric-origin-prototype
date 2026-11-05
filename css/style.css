@@ -27,13 +27,13 @@
   --color-bg: #f4f6f7;
 
   /* Status: color + icon + text always together, color is never the only signal */
-  --color-success: #1a7f37;
+  --color-success: #17732f;
   --color-success-tint: #e7f6ea;
   --color-unclear: #4a5b66;
   --color-unclear-tint: #eaeef0;
   --color-fail: #c4291c;
   --color-fail-tint: #fbe9e7;
-  --color-needed: #b4560a;
+  --color-needed: #a34f09;
   --color-needed-tint: #fcefe2;
   --color-waiting: #1d5fb8;
   --color-waiting-tint: #e8f0fc;
@@ -132,6 +132,20 @@ textarea:focus-visible,
 [tabindex]:focus-visible {
   outline: 3px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+/* ---------- Visually hidden (screen-reader-only) text ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ---------- Skip link (keyboard accessibility) ---------- */

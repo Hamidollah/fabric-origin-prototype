@@ -539,6 +539,9 @@ FOC.views.label = (function () {
       .join('');
 
     var allConfirmed = docStatus.complete;
+    var anyRequested = style.evidence.some(function (e) {
+      return e.requestedDate;
+    });
     var actionButton = allConfirmed
       ? '<button type="button" class="btn btn-primary" id="btn-evidence-pack">' + FOC.icon('package', 'icon-small') + '<span>' + t('styleFile.createEvidencePack') + '</span></button>'
       : '<button type="button" class="btn btn-primary" id="btn-request-evidence">' + FOC.icon('send', 'icon-small') + '<span>' + t('styleFile.requestEvidence') + '</span></button>';
@@ -548,6 +551,7 @@ FOC.views.label = (function () {
       '<div class="screen-header"><h2>' + t('styleFile.evidenceChecklist') + '</h2>' + docStatusBadge(docStatus) + '</div>' +
       '<ul class="evidence-list">' + rows + '</ul>' +
       '<div class="form-actions">' + actionButton + '</div>' +
+      (anyRequested && !allConfirmed ? FOC.ui.feedbackLink() : '') +
       '</div>'
     );
   }
@@ -739,6 +743,7 @@ FOC.views.label = (function () {
       '<button type="button" class="btn btn-secondary" id="btn-copy-link" disabled>' +
       FOC.icon('link2', 'icon-small') + '<span>' + t('evidencePack.copyLinkButton') + '</span></button>' +
       '</div>' +
+      FOC.ui.feedbackLink() +
       '</div>' +
       '<div class="pack-preview">' +
       '<h2>' + t('evidencePack.coverPage') + '</h2>' +
@@ -810,7 +815,7 @@ FOC.views.label = (function () {
   function showCopyFallback(text) {
     FOC.ui.confirmDialog({
       title: t('evidencePack.copyLinkButton'),
-      message: '<p>' + t('evidencePack.copyFallbackHint') + '</p><input type="text" readonly value="' + text + '" class="copy-fallback-input" id="copy-fallback-input" />',
+      message: '<p id="copy-fallback-hint">' + t('evidencePack.copyFallbackHint') + '</p><input type="text" readonly value="' + text + '" class="copy-fallback-input" id="copy-fallback-input" aria-labelledby="copy-fallback-hint" />',
       confirmLabel: t('common.close'),
       hideCancel: true,
       onConfirm: function () {}
