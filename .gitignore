@@ -1,4 +1,6 @@
 .DS_Store
 
-# Local tooling for this session, not part of the prototype.
-.claude/launch.json
+# Claude Code's own working folder. It holds session data and git
+# worktrees (a repository inside the repository), so it must never be
+# committed.
+.claude/
