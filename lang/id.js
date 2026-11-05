@@ -338,5 +338,30 @@ FOC.lang.id = {
     nibChecked: 'NIB diperiksa oleh community manager ({{nib}})',
     ownerApprovalSwitch: 'Pemilik menyetujui sebelum dibagikan',
     language: 'Bahasa'
+  },
+
+  learn: {
+    glossaryLink: 'Glosarium',
+    casesLink: 'Pustaka kasus',
+    searchLabel: 'Cari',
+    glossaryEmpty: 'Tidak ada istilah yang cocok.',
+    notFound: 'Ini tidak ditemukan.'
+  },
+
+  cases: {
+    filterLabel: 'Saring berdasarkan hasil',
+    filterAll: 'Semua hasil',
+    empty: 'Tidak ada kasus yang cocok.'
+  },
+
+  circles: {
+    writeTitle: 'Tulis postingan',
+    postingAs: 'Memposting sebagai {{name}}',
+    placeholder: 'Bagikan pertanyaan atau tips dengan circle…',
+    localOnly: 'Hanya disimpan di perangkat ini.',
+    postButton: 'Posting',
+    postedToast: 'Diposting.',
+    anonymous: 'Anonim',
+    turnedIntoCase: 'Menjadi sebuah kasus'
   }
 };

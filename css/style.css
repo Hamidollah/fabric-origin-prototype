@@ -254,6 +254,7 @@ textarea:focus-visible,
   cursor: pointer;
   font-weight: 600;
   font-size: 0.9375rem;
+  text-decoration: none;
   transition: transform 100ms ease-out, background-color 150ms ease-out;
 }
 
@@ -1188,6 +1189,37 @@ textarea:focus-visible,
 
 .chip:hover {
   background: var(--color-brand-tint);
+}
+
+/* ---------- Learn, glossary, cases, circles (K1-K4) ---------- */
+
+.learn-quicklinks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.glossary-list dt {
+  font-weight: 700;
+  margin-top: var(--space-3);
+}
+
+.glossary-list dt:first-child {
+  margin-top: 0;
+}
+
+.glossary-list dd {
+  margin: var(--space-1) 0 0 0;
+  color: var(--color-text-secondary);
+}
+
+.circle-posts {
+  margin-bottom: var(--space-4);
+}
+
+.circle-post {
+  margin-bottom: var(--space-3);
 }
 
 /* ---------- Reduced motion ---------- */

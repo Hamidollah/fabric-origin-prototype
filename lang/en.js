@@ -336,5 +336,30 @@ FOC.lang.en = {
     nibChecked: 'NIB checked by the community manager ({{nib}})',
     ownerApprovalSwitch: 'Owner approves before sharing',
     language: 'Language'
+  },
+
+  learn: {
+    glossaryLink: 'Glossary',
+    casesLink: 'Case library',
+    searchLabel: 'Search',
+    glossaryEmpty: 'No terms match your search.',
+    notFound: 'This could not be found.'
+  },
+
+  cases: {
+    filterLabel: 'Filter by result',
+    filterAll: 'All results',
+    empty: 'No cases match your search.'
+  },
+
+  circles: {
+    writeTitle: 'Write a post',
+    postingAs: 'Posting as {{name}}',
+    placeholder: 'Share a question or tip with the circle…',
+    localOnly: 'Saved on this device only.',
+    postButton: 'Post',
+    postedToast: 'Posted.',
+    anonymous: 'Anonymous',
+    turnedIntoCase: 'Turned into a case'
   }
 };

@@ -338,5 +338,30 @@ FOC.lang.de = {
     nibChecked: 'NIB geprüft von der Community-Managerin ({{nib}})',
     ownerApprovalSwitch: 'Inhaber genehmigt vor Freigabe',
     language: 'Sprache'
+  },
+
+  learn: {
+    glossaryLink: 'Glossar',
+    casesLink: 'Fallbibliothek',
+    searchLabel: 'Suche',
+    glossaryEmpty: 'Keine Begriffe gefunden.',
+    notFound: 'Dies wurde nicht gefunden.'
+  },
+
+  cases: {
+    filterLabel: 'Nach Ergebnis filtern',
+    filterAll: 'Alle Ergebnisse',
+    empty: 'Keine Fälle gefunden.'
+  },
+
+  circles: {
+    writeTitle: 'Beitrag schreiben',
+    postingAs: 'Veröffentlichen als {{name}}',
+    placeholder: 'Teilen Sie eine Frage oder einen Tipp mit dem Circle…',
+    localOnly: 'Nur auf diesem Gerät gespeichert.',
+    postButton: 'Veröffentlichen',
+    postedToast: 'Veröffentlicht.',
+    anonymous: 'Anonym',
+    turnedIntoCase: 'Zu einem Fall geworden'
   }
 };
