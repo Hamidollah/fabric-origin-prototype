@@ -1,3 +1,21 @@
+> **Note added after the team brief arrived.**
+>
+> This file is the original brief this prototype was first built from.
+> The team's own brief — `07_Prototype`, spec version 1.4 of 4 November
+> 2026 — is now the single source of truth, and the build follows it
+> wherever the two differ: the companies and people, the demo style and
+> its numbers, the exact CEPA rule and statement texts, the six start
+> points A–F, the shipment phase (E4/E5), the consistency check, the
+> claim date and the design tokens all come from there.
+>
+> What this file still contributes and the team brief does not: the
+> instruction to use the `apple-design` skill, the PWA basics, and the
+> three documentation files under `docs/`.
+>
+> Sections below that describe a different demo world (KT-01, Mill A,
+> the 180 g/m² reading error, the four moderator task presets) have been
+> superseded. See `README.md` for what the build actually does.
+
 # Prototype specification: Fabric Origin Check & Learning Circles
 
 You are building a clickable web prototype for a student team in the COIL course "Global Information and Knowledge Management" (Hochschule Ruhr West, Germany, and Telkom University, Indonesia). Read this whole file before you start. Keep the code simple and well commented, because the students must be able to explain every part of it in an oral exam.

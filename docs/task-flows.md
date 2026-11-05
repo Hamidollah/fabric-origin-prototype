@@ -1,141 +1,201 @@
 # Task flows
 
-The four flows from spec section 5, step by step, with the screen each
-step happens on. These are also the flows used for the usability test
-(the moderator panel's "Start task 1" - "4" buttons jump straight to
-each flow's starting state).
+The flows the prototype supports, in the order the demo story runs them.
+Screen IDs follow the team brief (`07_Prototype`, spec/03 and spec/04).
 
-## Task 1 - Label: create KT-01, see Unclear, request evidence
+Every flow can be reached in one click from the prototype control panel
+(the dark bar at the top → **Controls** → **Start point**), so none of
+them has to be reached by replaying the earlier ones.
 
-1. **S1 Start** - choose the "German label" role.
-2. **L1 Dashboard** - click "New style".
-3. **L2 New style** - fill in the style number, name, garment type (HS
-   heading auto-suggested), materials, and the two production steps
-   with country and region. Inline validation catches anything
-   missing before it submits.
-4. On submit, land on **L3 Style file**: the rule self-check already
-   shows **Unclear**, with the one-sentence reason ("the knitting
-   location and the cutting and sewing location are not yet confirmed
-   by evidence"), the rule version, and the legal note.
-5. Click "Request evidence" to open **L4 Request evidence**: review
-   the prefilled message, pick a due date, send it.
-6. A confirmation toast appears with **Undo** (about 6 seconds). The
-   style file now shows each evidence item as "Document still needed"
-   with its due date, and a "Give feedback" link.
+| Start point | Demo today | Opens |
+|---|---|---|
+| A | Mon 04.09.2028 | the label's dashboard, before the style file exists |
+| B | Mon 04.09.2028 | the producer, request just received |
+| C | Wed 13.09.2028 | the owner, two documents waiting |
+| D | Fri 03.11.2028 | the exporter at the shipment |
+| E | Fri 03.11.2028 | the label, ready to build the evidence pack |
+| F | Mon 06.11.2028 | the label, pack created, claim date open |
+
+## The chain across all four roles
 
 ```mermaid
 flowchart TD
-    A[S1 Start: pick German label] --> B[L1 Dashboard]
-    B -->|New style| C[L2 New style form]
-    C -->|Submit, validated| D[L3 Style file: Unclear]
-    D -->|Request evidence| E[L4 Request evidence dialog]
-    E -->|Send request| F[Toast: Evidence requested + Undo]
-    F --> G[L3 Style file: due dates set, Give feedback]
+  A["Label: create style file, choose fabric plan"] --> B{"Self-check"}
+  B -- "does not meet" --> C["Label: change fabric plan (or no duty claim)"]
+  C --> B
+  B -- "unclear" --> D["Label: send request (plan locked)"]
+  D --> E["Producer: planned production data E0"]
+  E --> F{"Self-check"}
+  F -- "does not meet" --> G["Producer corrects E0, or label decides: no duty claim"]
+  F -- "meets" --> H["Producer: upload E1 and E3, ask mill for E2"]
+  H --> I["Mill: upload E2 (visible only to producer)"]
+  H --> J{"Owner approval on?"}
+  J -- "yes" --> K{"Owner decides"}
+  K -- "return" --> L["Producer: check fields again, resubmit"]
+  L --> K
+  K -- "approve" --> M["E1 and E3 complete"]
+  J -- "no" --> M
+  I --> N{"All documents complete and consistent?"}
+  M --> N
+  N -- "no" --> O["Unclear (R6): producer checks fields"]
+  O --> N
+  N -- "yes" --> P["Shipment registered (demo clock jumps to 03.11.2028)"]
+  P --> Q["Exporter: confirm actual production E4, statement data, upload invoice E5"]
+  Q --> R{"Label: export check"}
+  R -- "blockers" --> S["Wait for the exporter"]
+  S --> R
+  R -- "ok" --> T["Label: confirm duty-claim use, fee, evidence pack to customs broker"]
+  T --> U["Broker: import declaration with the claim in ATLAS"]
+  U --> V["Label: record claim date, retention shown"]
 ```
 
-## Task 2 - Merchandiser (and mill, same pattern): upload and confirm evidence
+## Flow 1 — Label checks a new style
 
-1. **S1 Start** - choose "Indonesian producer" (merchandiser) or
-   "Fabric mill" (staff).
-2. **P1 My tasks** - the next outstanding item shows as one big card
-   with a one-sentence reason why it's needed.
-3. **P2 Request** - read the reason, the learn-card link, the due date
-   in both Jakarta and Berlin time, and the label's message (shown as
-   a simulated machine translation, original collapsed below). Tap
-   "Start".
-4. **P3 Upload** - take a photo, choose a file, or use the sample
-   document. A progress bar simulates the upload; if the device goes
-   offline mid-upload it pauses with a message and resumes
-   automatically.
-5. **P4 Check fields** - every AI-read field is labelled "AI -
-   unconfirmed"; the mill statement's weight field is additionally
-   highlighted "Please check" (the spec's fixed example: AI reads
-   "108 g/m2", the real value is 180 g/m2). Fields are editable. The
-   confirm button stays disabled until "I compared all fields with the
-   original document" is checked.
-6. **P5 Who may see this document** - choose "Producer and exporter
-   only" or "Also the label and its customs broker" (each item's
-   spec-mandated default is pre-selected). Submit.
-7. Land on the status screen: **"Waiting for owner approval"** (if that
-   company's "owner approves before sharing" switch is on - the
-   producer's default) or **"Shared"** (if it's off - the mill's
-   default, so the mill's own upload skips straight to confirmed).
-   "Give feedback" is shown here.
+Start point **A**, persona Anna Becker.
 
 ```mermaid
-flowchart TD
-    A[S1 Start: pick producer or mill] --> B[P1 My tasks: next-step card]
-    B -->|View details| C[P2 Request: why, dual time zone, MT message]
-    C -->|Start| D[P3 Upload: photo / file / sample]
-    D -->|Simulated progress| E[P4 Check fields: AI badges, Please check on low confidence]
-    E -->|Confirm checkbox + submit| F[P5 Who may see this document]
-    F -->|Submit| G{Owner approval required?}
-    G -->|Yes - producer default| H[P6: Waiting for owner approval]
-    G -->|No - mill default| I[P6: Shared]
+flowchart LR
+  L1["L-01 Dashboard"] --> L2["L-02 New style file"]
+  L2 --> L3a["L-03 Style file<br/>does not meet the rule"]
+  L3a --> LC2["Learn card LC2"]
+  L3a --> CH["Change fabric plan"]
+  CH --> L3b["L-03 Style file<br/>unclear"]
 ```
 
-## Task 3 - Owner: approve or return
+1. **L-01** Dashboard: three read-only styles, counters, the note that
+   the importer is responsible for the claim.
+2. **L-02** New style file: everything fixed except the fabric plan,
+   prefilled "imported knitted fabric / China". The case fee of €150 is
+   stated before the click, not after.
+3. **L-03** Style file: **does not meet the rule**, with the reason and
+   the exact CEPA rule text. A box offers the learn card and the way out.
+4. Change the fabric plan to "knitted in Indonesia" → **unclear**: the
+   production data are still needed.
 
-1. **S1 Start** - choose "Producer owner". The bottom nav's first item
-   is **Approvals** instead of Tasks.
-2. **O1 Approvals** - a list of everything waiting on the owner (only
-   items the producer's own merchandiser uploaded - the mill's uploads
-   bypass approval per its own profile switch).
-3. Tap an item to open its detail: a short summary of the submitted
-   fields, who submitted it, and the visibility choice.
-4. Either:
-   - **Approve and share** - confirms the item immediately, with
-     **Undo** available for about 6 seconds; or
-   - **Return with comment** - pick one of three polite suggestion
-     chips or write a custom comment, then send.
-5. Back on the approvals list (now with one less pending item, and a
-   "Give feedback" link). If returned, the merchandiser's next visit to
-   that item shows the owner's exact comment and an "Upload new
-   version" button that re-enters the Task 2 flow from step 4.
+What the flow is meant to show: the decision that settles origin is the
+fabric decision, and it happens months before shipment.
+
+## Flow 2 — Label requests the evidence
+
+Start point **A** or **B**, persona Anna Becker.
+
+1. **L-03** → **L-04** request dialog.
+2. The four required items are shown ticked and **cannot** be unticked:
+   they follow from the rule, not from a preference.
+3. The deadline is typed as a date and a time and is always read as
+   Jakarta time; the preview shows both zones.
+4. The message is prefilled in English or German and is sent with its
+   language, so Dewi sees a machine translation **and** the original.
+5. On send: the fabric plan locks, and an Undo stays available for a few
+   seconds.
+
+## Flow 3 — Producer answers the request
+
+Start point **B**, persona Dewi Lestari.
 
 ```mermaid
-flowchart TD
-    A[S1 Start: pick owner] --> B[O1 Approvals list]
-    B -->|Tap item| C[O1 Approval detail: summary]
-    C -->|Approve and share| D[Toast: Approved + Undo]
-    C -->|Return with comment| E[Dialog: suggestion chips + comment]
-    E -->|Send| F[Toast: Returned to the merchandiser]
-    D --> B
-    F --> B
-    F -.->|merchandiser's next visit| G[P2/P6: shows owner's comment, Upload new version]
+flowchart LR
+  P1["P-01 Tasks<br/>Next step"] --> P2["P-02 Request"]
+  P2 --> P3["P-03 Production data E0"]
+  P3 --> P4["P-04 Choose document"]
+  P4 --> P5["P-05 Confirm fields"]
+  P5 --> P6["P-06 Who can see it"]
+  P6 --> P2
+  P2 --> P7["P-07 Ask the mill E2"]
 ```
 
-## Task 4 - Label: evidence pack and duty claim
+1. **P-01** opens on one card: the next step. "All tasks" is one tap
+   away.
+2. **P-03** Two questions (where knitted, where cut and sewn) and the
+   note that the label sees the countries, not the mill's name. Saving
+   re-runs the self-check → **meets the rule**.
+3. **P-04 / P-05 / P-06** Upload the fabric invoice: the demo document,
+   a simulated read, then every field with an "AI-read · not confirmed"
+   badge.
+   **The invoice date is read wrongly on purpose** (17/09 instead of
+   11/09) and nothing points at it. Whether a real person catches it is
+   the question the test is there to answer.
+4. **P-06** The producer chooses who sees the document. The invoice
+   stays with the producer by default; the production order is shared.
+5. **P-07** Ask the mill for the knitting record, with the deadline in
+   both zones and the note that the mill's document stays between the
+   two Indonesian companies.
 
-1. **S1 Start** - choose "German label" (or stay there from task 1).
-2. **L1 Dashboard** - once the owner has approved every item (task 3),
-   KT-01's rule result updates to **Meets the rule** and its document
-   status to **Complete** - two independent badges, exactly as spec
-   section 4 requires.
-3. **L3 Style file** - the evidence checklist button changes from
-   "Request evidence" to "Create evidence pack".
-4. **L5 Evidence pack** - review the shipment data (invoice value) and
-   check "I decide to use this evidence for a duty claim. The
-   self-check is not a legal decision." - this gates the next two
-   actions. The fee information (1% of invoice value, capped at
-   EUR1,500) is shown for information only.
-5. Preview the pack: cover page, index, included documents, and
-   restricted documents listed as "Held by the exporter" (so the label
-   can see that evidence exists without being able to open it, which
-   is what producer/exporter-only visibility actually means in
-   practice).
-6. "Print or save as PDF" opens the browser's print dialog with a
-   print stylesheet that hides all app chrome; "Copy share link
-   (demo)" copies a placeholder link (or shows it in a dialog to copy
-   by hand, since the Clipboard API needs a secure context that
-   `file://` doesn't provide). "Give feedback" is shown next to both.
+Nothing is stored until Submit: leaving the flow or switching persona
+discards the draft and leaves the item exactly as it was.
+
+## Flow 4 — Owner decides
+
+Start point **C**, persona Budi Santoso.
+
+1. **O-01** Approvals, with "Only you see this list".
+2. **O-02** Detail: the document, the confirmed fields with corrections
+   marked, who will see it, and what it is used for.
+3. **Approve**, or **Return with a comment** — with polite suggestion
+   chips, because the comment is read by a colleague.
+4. A return clears every confirmation on that document and sends it back
+   to Dewi, who sees the comment as her next step.
+
+## Flow 5 — Mill uploads
+
+Start point **C**, persona Rina Wulandari.
+
+**M-01** → **M-02** → **M-03**. The mill sees the request from Dewi as a
+machine translation with the Indonesian original, uploads the knitting
+record, and is done. Visibility is fixed to the two Indonesian
+companies. The mill never sees the rule result or anything of the
+label's.
+
+## Flow 6 — Exporter at the shipment
+
+Start point **D**, persona Dewi Lestari.
+
+1. **P-09** Shipment SH-2028-031.
+2. **E4** Confirm that cutting and sewing really happened as planned.
+   From here the planned production data are locked.
+3. The prepared data and the **statement on origin** (CEPA Annex 3-C) in
+   a grey box labelled as a draft, with the footnote about the exporter
+   reference number, and a "Copy text" button.
+4. **E5** Upload the commercial invoice carrying the signed statement.
+   Visibility is fixed to the producer and the label.
+
+The gate: this screen offers nothing unless the self-check says "meets
+the rule" **and** the documents are complete. If either changes later,
+it closes again on its own.
+
+## Flow 7 — Label prepares the duty claim
+
+Start points **D** (blocked) and **E** (ready), persona Anna Becker.
 
 ```mermaid
-flowchart TD
-    A[S1 Start: label role] --> B[L1 Dashboard: Meets the rule, Complete]
-    B --> C[L3 Style file]
-    C -->|Create evidence pack| D[L5 Evidence pack preview]
-    D -->|Check duty-claim box| E{Print or Copy link}
-    E -->|Print or save as PDF| F[Browser print dialog, print stylesheet]
-    E -->|Copy share link| G[Clipboard, or dialog fallback on file://]
+flowchart LR
+  L5["L-05 Shipments"] --> L6a["L-06 Check"]
+  L6a -- "blockers" --> L5
+  L6a -- "ok" --> L6b["L-06 Confirm + fee"]
+  L6b --> L7["L-07 Evidence pack"]
+  L7 --> CD["Record claim date"]
 ```
+
+1. **L-05** Shipments: the current one and the earlier polo shipment as
+   a summary row.
+2. **L-06** step 1, the check. Anything not yet true is listed as a
+   blocker in neutral words, and Continue stays disabled. From start
+   point D this is where the label sees that the exporter still has work.
+3. **L-06** step 2: the fee (1 % of €38,400.00 = €384.00, capped at
+   €1,500) and a required confirmation that the evidence will be used
+   for a duty claim and that the importer is responsible for it.
+4. **L-07** The evidence pack, laid out for printing: cover, product and
+   rule, the commercial invoice with the statement, the evidence index,
+   the history, and the retention note. Documents the producer kept to
+   itself are listed as held by the exporter, never hidden.
+5. **Record claim date** → the retention date appears (3 years from the
+   claim for the importer, 4 years from the statement for the exporter).
+
+## What a test might ask afterwards
+
+From the brief's own list of comprehension questions:
+
+- What is the difference between the two results?
+- Who makes out the statement on origin?
+- Who can see the fabric invoice?
+- Does "complete" mean that customs will accept the claim?

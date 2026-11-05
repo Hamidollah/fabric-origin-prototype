@@ -1,32 +1,49 @@
 /*
  * js/i18n.js
  *
- * Minimal translation engine. Each language file (lang/en.js, lang/de.js,
- * lang/id.js) sets window.FOC.lang.<code> to a nested object of strings.
- * Keys are dot paths, for example t("dashboard.title").
+ * Translation engine. Each language file sets FOC.lang.<code> to a
+ * nested object of strings; keys are dot paths, e.g. t('label.dashboard.title').
  *
- * English is the fallback: a key missing in the active language is read
- * from lang.en instead, and recorded in FOC.i18n.missingKeys so the
- * start screen's "Translation check" can list it (spec section 13).
+ * Rules from the team brief (spec/06 section 4):
+ *  - English is the master and is always complete.
+ *  - A key missing in the active language falls back to English AND is
+ *    recorded, so the control panel's translation check can list it.
+ *  - One sentence per key, with {placeholders} - never built by joining
+ *    fragments, because word order differs between languages.
+ *  - The pseudo-locale "xx" stretches English by 40 % and wraps it in
+ *    brackets, to check that no layout breaks on longer text (NFR05).
  */
 
 window.FOC = window.FOC || {};
 
 FOC.i18n = {
   current: 'en',
+
+  /** The three real languages. "xx" is a test locale, not a language. */
   supported: ['en', 'de', 'id'],
 
-  /** Locale tags used for Intl formatting (spec section 8). */
+  /** Locale tags for Intl. The pseudo-locale formats like en-GB. */
   intlLocale: {
     en: 'en-GB',
     de: 'de-DE',
-    id: 'id-ID'
+    id: 'id-ID',
+    xx: 'en-GB'
   },
 
-  /** Keys that fell back to English, as "lang:key" strings. */
+  /** Keys that fell back to English during this session, as "lang:key". */
   missingKeys: [],
 
-  /** Flattens a nested string dictionary into dot-path keys, e.g. {a:{b:"x"}} -> ["a.b"]. */
+  /**
+   * Which key prefixes must exist in which language (brief spec/06 §4).
+   * The translation check only reports gaps inside this coverage, so it
+   * does not flag the mobile strings as "missing in German" when the
+   * brief says the label side is the German side.
+   */
+  coverage: {
+    de: ['label.', 'shared.', 'common.', 'rule.', 'pack.', 'doc.', 'item.', 'field.', 'result.', 'start.'],
+    id: ['mobile.', 'shared.', 'common.', 'rule.', 'pack.', 'start.']
+  },
+
   _flattenKeys: function (obj, prefix) {
     var keys = [];
     for (var k in obj) {
@@ -43,19 +60,6 @@ FOC.i18n = {
     return keys;
   },
 
-  /**
-   * Full static audit: every key present in lang.en but missing from the
-   * given language. This is what the "Translation check" moderator tool
-   * runs, so it finds gaps even on screens nobody has visited yet.
-   */
-  findMissingKeys: function (langCode) {
-    var enKeys = FOC.i18n._flattenKeys(FOC.lang.en, '');
-    var target = FOC.lang[langCode] || {};
-    return enKeys.filter(function (key) {
-      return FOC.i18n._lookupIn(target, key) === undefined;
-    });
-  },
-
   _lookupIn: function (dict, key) {
     var parts = key.split('.');
     var node = dict;
@@ -68,54 +72,134 @@ FOC.i18n = {
     return typeof node === 'string' ? node : undefined;
   },
 
+  _lookup: function (langCode, key) {
+    var dict = FOC.lang[langCode];
+    return dict ? FOC.i18n._lookupIn(dict, key) : undefined;
+  },
+
+  /**
+   * Full audit for the translation check: every key that English has,
+   * that falls inside the language's agreed coverage, and that the
+   * language itself does not define.
+   */
+  findMissingKeys: function (langCode) {
+    var prefixes = FOC.i18n.coverage[langCode];
+    var enKeys = FOC.i18n._flattenKeys(FOC.lang.en, '');
+    var target = FOC.lang[langCode] || {};
+    return enKeys.filter(function (key) {
+      if (prefixes) {
+        var inCoverage = prefixes.some(function (p) {
+          return key.indexOf(p) === 0;
+        });
+        if (!inCoverage) {
+          return false;
+        }
+      }
+      return FOC.i18n._lookupIn(target, key) === undefined;
+    });
+  },
+
+  /**
+   * Counts the content entries still marked for review. The brief says
+   * no // REVIEW mark may remain in a language before the prototype is
+   * shown to anyone outside the team, so the check has to be able to
+   * find them from inside the app.
+   */
+  countReviewMarks: function (langCode) {
+    var count = 0;
+    var md = FOC.mockData;
+    if (!md) {
+      return 0;
+    }
+    if (langCode === 'id') {
+      // Indonesian content in the prototype is entirely supplied by the
+      // brief and awaits the Indonesian team's decision (spec/09).
+      count += md.glossary.filter(function (g) {
+        return g.needsIdReview;
+      }).length;
+      count += 1; // the request message proposal
+      count += 1; // the mill request original
+      count += 3; // the three demo threads
+    }
+    if (langCode === 'de') {
+      // German drafts: learn cards, cases and the mill request line.
+      count += md.learnCards.length;
+      count += md.cases.length;
+      count += 1;
+    }
+    return count;
+  },
+
   setLanguage: function (code) {
-    if (FOC.i18n.supported.indexOf(code) === -1) {
+    if (FOC.i18n.supported.indexOf(code) === -1 && code !== FOC.config.pseudoLocale) {
       return;
     }
     FOC.i18n.current = code;
-    document.documentElement.setAttribute('lang', code);
-    FOC.state.set('language', code);
+    // The pseudo-locale is English text, so screen readers get "en".
+    document.documentElement.setAttribute('lang', code === 'xx' ? 'en' : code);
+    FOC.state.set('lang', code);
   },
 
-  /** Looks up a dot-path key in the given language object. Returns undefined if absent. */
-  _lookup: function (langCode, key) {
-    var dict = FOC.lang[langCode];
-    if (!dict) {
-      return undefined;
-    }
-    var parts = key.split('.');
-    var node = dict;
-    for (var i = 0; i < parts.length; i++) {
-      if (node == null || typeof node !== 'object') {
-        return undefined;
-      }
-      node = node[parts[i]];
-    }
-    return typeof node === 'string' ? node : undefined;
+  /** The languages the current persona may switch between. */
+  languagesForPersona: function (persona) {
+    return FOC.config.languagesByPersona[persona || 'none'] || FOC.config.languagesByPersona.none;
   },
 
-  /** Replaces {{name}} placeholders in a string with values from vars. */
+  /**
+   * Keeps the language valid when the persona changes: if the new
+   * persona does not offer the current language, fall back to English
+   * (brief spec/07 section 2).
+   */
+  ensureLanguageForPersona: function (persona) {
+    var allowed = FOC.i18n.languagesForPersona(persona);
+    if (FOC.i18n.current === FOC.config.pseudoLocale) {
+      return;
+    }
+    if (allowed.indexOf(FOC.i18n.current) === -1) {
+      FOC.i18n.setLanguage('en');
+    }
+  },
+
   _interpolate: function (text, vars) {
     if (!vars) {
       return text;
     }
-    return text.replace(/\{\{(\w+)\}\}/g, function (match, name) {
+    return text.replace(/\{(\w+)\}/g, function (match, name) {
       return Object.prototype.hasOwnProperty.call(vars, name) ? vars[name] : match;
     });
   },
 
-  /** Current locale tag for Intl (de-DE, id-ID, en-GB), per spec section 8. */
   locale: function () {
-    return FOC.i18n.intlLocale[FOC.i18n.current];
+    return FOC.i18n.intlLocale[FOC.i18n.current] || 'en-GB';
+  },
+
+  /**
+   * Builds the pseudo-locale string: English, about 40 % longer, inside
+   * brackets so a truncation is obvious at a glance. Vowels are doubled
+   * rather than random characters added, so the text stays readable
+   * while taking the space a German or Indonesian sentence would.
+   */
+  pseudo: function (text) {
+    var target = Math.ceil(text.length * FOC.config.pseudoLocaleStretch);
+    var out = '';
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      out += c;
+      // Double vowels until the text has reached the target length.
+      if (out.length < target && 'aeiouAEIOU'.indexOf(c) !== -1) {
+        out += c;
+      }
+    }
+    return '⟦' + out + '⟧';
   }
 };
 
 /**
- * Translates a key in a SPECIFIC language, ignoring the active one.
- * Used to simulate machine translation: the label's request message is
- * stored in whatever language it was written in, and this renders the
- * same template in Bahasa Indonesia as the simulated MT output (spec:
- * translation is simulated with prepared data, never a real service).
+ * Renders a key in a SPECIFIC language, ignoring the active one. This is
+ * how machine translation is simulated: a stored message keeps the
+ * language it was written in, and the reader's language renders the
+ * prepared translation of the same template. No translation service is
+ * ever called.
  */
 FOC.i18n.tIn = function (langCode, key, vars) {
   var text = FOC.i18n._lookup(langCode, key);
@@ -125,90 +209,19 @@ FOC.i18n.tIn = function (langCode, key, vars) {
   return text === undefined ? key : FOC.i18n._interpolate(text, vars);
 };
 
-/*
- * Locale-aware formatting (spec section 8): de-DE (31.12.2027), id-ID
- * (31/12/2027), en-GB (31/12/2027), plus currency and plain numbers.
- * Everything here uses the Intl API that ships in every browser - no
- * date/number library needed.
- */
-FOC.i18n.format = {
-  date: function (date) {
-    return new Intl.DateTimeFormat(FOC.i18n.locale(), { day: '2-digit', month: '2-digit', year: 'numeric' }).format(
-      date
-    );
-  },
-
-  dateLong: function (date) {
-    return new Intl.DateTimeFormat(FOC.i18n.locale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(
-      date
-    );
-  },
-
-  currency: function (amount, currencyCode) {
-    return new Intl.NumberFormat(FOC.i18n.locale(), { style: 'currency', currency: currencyCode }).format(amount);
-  },
-
-  number: function (n) {
-    return new Intl.NumberFormat(FOC.i18n.locale()).format(n);
-  },
-
-  /**
-   * True if the given UTC-anchored date falls within EU summer time
-   * (last Sunday of March 01:00 UTC to last Sunday of October 01:00
-   * UTC). Used instead of Intl's time zone name, which spec section 8
-   * says not to rely on for the WIB/CET labels - different browsers
-   * render it inconsistently (e.g. "GMT+1" instead of "CET").
-   */
-  _isEuropeSummerTime: function (utcDate) {
-    function lastSundayUtc(year, monthIndex) {
-      var d = new Date(Date.UTC(year, monthIndex + 1, 0, 1, 0, 0)); // last day of month, 01:00 UTC
-      d.setUTCDate(d.getUTCDate() - d.getUTCDay());
-      return d;
-    }
-    var year = utcDate.getUTCFullYear();
-    var start = lastSundayUtc(year, 2); // March
-    var end = lastSundayUtc(year, 9); // October
-    return utcDate >= start && utcDate < end;
-  },
-
-  /**
-   * Formats a due date as both Jakarta and Berlin local time, each
-   * labelled with its zone abbreviation, viewer's own zone first (spec
-   * section 8). Every evidence deadline uses one fixed business-hours
-   * anchor: 17:00 WIB (Jakarta has no daylight saving).
-   * @param {string} isoDate - "YYYY-MM-DD"
-   * @param {string} viewerZone - "jakarta" or "berlin"
-   */
-  dualDeadline: function (isoDate, viewerZone) {
-    var deadlineUtc = new Date(isoDate + 'T10:00:00Z'); // 17:00 WIB (UTC+7) == 10:00 UTC
-    var berlinOffsetHours = FOC.i18n.format._isEuropeSummerTime(deadlineUtc) ? 2 : 1;
-    var berlinHour = (10 + berlinOffsetHours) % 24;
-    var berlinZone = berlinOffsetHours === 2 ? 'CEST' : 'CET';
-
-    var jakarta = { time: '17:00', zone: 'WIB', city: t('deadline.jakarta') };
-    var berlin = { time: pad2(berlinHour) + ':00', zone: berlinZone, city: t('deadline.berlin') };
-
-    var first = viewerZone === 'berlin' ? berlin : jakarta;
-    var second = viewerZone === 'berlin' ? jakarta : berlin;
-
-    function pad2(n) {
-      return n < 10 ? '0' + n : String(n);
-    }
-
-    return (
-      first.time + ' ' + first.city + ' (' + first.zone + ') · ' + second.time + ' ' + second.city + ' (' +
-      second.zone + ')'
-    );
-  }
-};
-
 /**
- * Translates a key for the current language, falling back to English,
- * then to the key itself so missing content is still visible during
- * development rather than silently blank.
+ * Translates a key for the current language, falling back to English and
+ * finally to the key itself, so a gap is visible while building rather
+ * than silently blank.
  */
 function t(key, vars) {
   var current = FOC.i18n.current;
+
+  if (current === FOC.config.pseudoLocale) {
+    var base = FOC.i18n._lookup('en', key);
+    return base === undefined ? key : FOC.i18n.pseudo(FOC.i18n._interpolate(base, vars));
+  }
+
   var text = FOC.i18n._lookup(current, key);
 
   if (text === undefined) {
@@ -219,11 +232,7 @@ function t(key, vars) {
     }
   }
 
-  if (text === undefined) {
-    return key;
-  }
-
-  return FOC.i18n._interpolate(text, vars);
+  return text === undefined ? key : FOC.i18n._interpolate(text, vars);
 }
 
 window.t = t;

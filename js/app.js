@@ -1,81 +1,130 @@
 /*
  * js/app.js
  *
- * Entry point. Loaded last (classic script, no bundler - see index.html)
- * so every other FOC.* module already exists by the time this runs.
+ * Entry point. Loaded last (a classic script, no bundler - see
+ * index.html), so every other FOC.* module already exists when this
+ * runs.
+ *
+ * Also handles direct links (team brief spec/07 section 4):
+ *
+ *   index.html?persona=producer&lang=en&preset=B
+ *
+ * The parameters are applied and then REMOVED from the address bar with
+ * history.replaceState, so that reloading the page keeps the progress
+ * made since instead of silently resetting to the preset again.
  */
 
 window.FOC = window.FOC || {};
 
 FOC.app = (function () {
   function registerRoutes() {
-    FOC.router.register('#/start', FOC.views.start.render);
+    FOC.views.start.registerRoutes();
     FOC.views.label.registerRoutes();
-    FOC.views.producer.registerRoutes();
-    FOC.views.learn.registerRoutes();
+    FOC.views.mobile.registerRoutes();
+    FOC.views.shared.registerRoutes();
     FOC.router.registerNotFound(FOC.views.start.render);
   }
 
-  /** Re-renders the header and the current screen, e.g. after a language change. */
+  /** Re-renders chrome and the current screen, e.g. after a language change. */
   function rerender() {
+    FOC.ui.renderProtoBar();
     FOC.ui.renderHeader();
+    FOC.controls.render();
     FOC.router.rerender();
   }
 
-  function replaceKT01(newStyle) {
-    var styles = (FOC.state.get('styles') || []).filter(function (s) {
-      return s.id !== 'KT-01';
-    });
-    if (newStyle) {
-      styles.push(newStyle);
-    }
-    FOC.state.set('styles', styles);
-  }
-
   /**
-   * Moderator shortcuts (spec section 5): each one sets the state the
-   * matching task starts from and jumps to the right role and screen,
-   * so a moderator does not have to replay earlier tasks by hand.
+   * Reads ?persona=, ?lang= and ?preset= once at start-up. A preset is
+   * applied first, because it resets the demo state; the language and
+   * persona are set afterwards so they survive it.
    */
-  function registerTaskPresets() {
-    FOC.taskPresets = {
-      1: function () {
-        replaceKT01(null);
-        FOC.state.set('currentRole', 'label');
-        FOC.router.navigate('#/label/dashboard');
-      },
-      2: function () {
-        replaceKT01(FOC.mockData.buildTaskPresetKT01Requested());
-        FOC.state.set('currentRole', 'producer');
-        FOC.router.navigate('#/app/tasks');
-      },
-      3: function () {
-        replaceKT01(FOC.mockData.buildTaskPresetKT01PendingApproval());
-        FOC.state.set('currentRole', 'owner');
-        FOC.router.navigate('#/app/approvals');
-      },
-      4: function () {
-        replaceKT01(FOC.mockData.buildTaskPresetKT01Complete());
-        FOC.state.set('currentRole', 'label');
-        FOC.router.navigate('#/label/style/KT-01');
-      }
-    };
+  function applyUrlParams() {
+    var search = window.location.search;
+    if (!search || search.length < 2) {
+      return null;
+    }
+
+    var params = {};
+    search
+      .replace(/^\?/, '')
+      .split('&')
+      .forEach(function (pair) {
+        var parts = pair.split('=');
+        if (parts[0]) {
+          params[decodeURIComponent(parts[0])] = decodeURIComponent(parts[1] || '');
+        }
+      });
+
+    var route = null;
+    // A link that already names a screen keeps it: only a link without
+    // one is sent to the preset's or the persona's own start screen.
+    var hashGiven = !!window.location.hash && window.location.hash !== '#/start';
+
+    if (params.preset && FOC.presets.LETTERS.indexOf(params.preset) !== -1) {
+      FOC.state.applyPreset(params.preset);
+      route = FOC.presets.entryPoints[params.preset].route;
+    }
+
+    if (params.lang) {
+      FOC.i18n.setLanguage(params.lang);
+    }
+
+    if (params.persona && ['label', 'producer', 'owner', 'mill'].indexOf(params.persona) !== -1) {
+      FOC.state.set('persona', params.persona);
+      FOC.i18n.ensureLanguageForPersona(params.persona);
+      // An explicit persona wins over the preset's own entry point.
+      route = FOC.controls.homeRoute(params.persona);
+    }
+
+    if (hashGiven) {
+      route = null;
+    }
+
+    // Clear the query string so a reload does not re-apply the preset.
+    try {
+      var clean = window.location.pathname + (route ? '#' + route.replace(/^#/, '') : window.location.hash);
+      window.history.replaceState(null, '', clean);
+    } catch (err) {
+      // file:// in some browsers refuses replaceState; the link still
+      // worked, the parameters just stay visible.
+    }
+
+    return route;
   }
 
   function init() {
-    FOC.i18n.setLanguage(FOC.state.get('language'));
-    FOC.mockData.seed();
+    FOC.i18n.setLanguage(FOC.state.get('lang') || 'en');
+
+    // A fresh state has no history yet: build start point A so the
+    // read-only styles and the demo clock are in place.
+    if (!FOC.state.get('demo.history').length && !FOC.state.get('demo.style')) {
+      FOC.presets.build(FOC.state.get('demo.preset') || 'A');
+      FOC.state.commit();
+    }
+
     registerRoutes();
-    registerTaskPresets();
+    var route = applyUrlParams();
+
+    FOC.ui.renderProtoBar();
     FOC.ui.renderHeader();
+    FOC.controls.bindShortcut();
+    FOC.controls.render();
+
+    if (route) {
+      FOC.router.navigate(route);
+    }
     FOC.router.start();
 
+    // Keep the chrome in step with the state, without re-rendering the
+    // screen itself: a screen re-render mid-interaction would move the
+    // user's focus out from under them.
     FOC.state.subscribe(function () {
+      FOC.ui.renderProtoBar();
       FOC.ui.renderHeader();
     });
   }
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { rerender: rerender };
+  return { rerender: rerender, applyUrlParams: applyUrlParams };
 })();

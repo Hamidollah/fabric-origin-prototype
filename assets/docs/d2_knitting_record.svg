@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 850" width="600" height="850" role="img" aria-label="Knitting record for lot RJ-2028-0906 from PT Contoh Rajut Majalaya (demo document)">
+  <!--
+    Demo document D2 of the prototype "Fabric Origin Check &amp; Learning
+    Circles". Fictional: the company, the numbers and the signature do
+    not exist. Content taken verbatim from the team brief
+    (07_Prototype, spec/02 section 9).
+
+    The "CONTOH / DEMO" watermark is part of the artwork, so the
+    document cannot be mistaken for a real one if it is printed or
+    screenshotted out of context. "Contoh" means "example".
+  -->
+  <defs>
+    <style>
+      .paper { fill: #ffffff; }
+      .edge { fill: none; stroke: #d8dde3; stroke-width: 1; }
+      .h1 { font: bold 15px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; }
+      .h2 { font: bold 13px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; letter-spacing: .5px; }
+      .tx { font: 11px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; }
+      .sm { font: 9.5px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #5a6472; }
+      .mono { font: 11px ui-monospace, Menlo, Consolas, monospace; fill: #1c2430; }
+      .rule { stroke: #1c2430; stroke-width: .75; }
+      .thin { stroke: #d8dde3; stroke-width: .75; }
+      .stamp { fill: none; stroke: #9aa3ad; stroke-width: 1.5; }
+      .stamptx { font: italic 10px system-ui, Arial, sans-serif; fill: #9aa3ad; }
+      .mark { font: bold 58px system-ui, Arial, sans-serif; fill: #1c2430; opacity: .07; }
+    </style>
+  </defs>
+
+  <rect class="paper" x="0" y="0" width="600" height="850" />
+  <rect class="edge" x="0.5" y="0.5" width="599" height="849" />
+  <text class="mark" x="300" y="440" text-anchor="middle" transform="rotate(-28 300 440)">CONTOH / DEMO</text>
+  <text class="h1" x="40" y="60">PT CONTOH RAJUT MAJALAYA</text>
+  <text class="sm" x="40" y="78">Jl. Contoh No. 1, Majalaya, Kabupaten Bandung, Jawa Barat</text>
+  <line class="rule" x1="40" y1="92" x2="560" y2="92" />
+  <text class="h2" x="300" y="122" text-anchor="middle">LAPORAN PRODUKSI RAJUT</text>
+  <text class="sm" x="40" y="165">No. Lot</text>
+  <text class="tx" x="200" y="165">RJ-2028-0906</text>
+  <line class="thin" x1="40" y1="177" x2="560" y2="177" />
+  <text class="sm" x="40" y="205">Pelanggan</text>
+  <text class="tx" x="200" y="205">PT Contoh Garmen Bandung</text>
+  <line class="thin" x1="40" y1="217" x2="560" y2="217" />
+  <text class="sm" x="40" y="245">Periode rajut</text>
+  <text class="tx" x="200" y="245">06/09/2028 – 09/09/2028</text>
+  <line class="thin" x1="40" y1="257" x2="560" y2="257" />
+  <text class="sm" x="40" y="285">Lokasi rajut</text>
+  <text class="tx" x="200" y="285">Majalaya, Kabupaten Bandung, Indonesia</text>
+  <line class="thin" x1="40" y1="297" x2="560" y2="297" />
+  <text class="sm" x="40" y="325">Mesin</text>
+  <text class="tx" x="200" y="325">rajut bundar</text>
+  <line class="thin" x1="40" y1="337" x2="560" y2="337" />
+  <text class="sm" x="40" y="365">Benang</text>
+  <text class="tx" x="200" y="365">katun Ne 30/1 (impor)</text>
+  <line class="thin" x1="40" y1="377" x2="560" y2="377" />
+  <text class="sm" x="40" y="405">Hasil</text>
+  <text class="tx" x="200" y="405">kain single jersey 160 g/m², 1.250 kg</text>
+  <line class="thin" x1="40" y1="417" x2="560" y2="417" />
+  <text class="tx" x="40" y="475">Disetujui:</text>
+  <rect class="stamp" x="40" y="493" width="150" height="70" rx="6" />
+  <text class="stamptx" x="115" y="523" text-anchor="middle">Yusuf Hidayat</text>
+  <text class="stamptx" x="115" y="539" text-anchor="middle">Pengawas Rajut</text>
+  <text class="stamptx" x="115" y="553" text-anchor="middle">(tanda tangan &amp; cap)</text>
+  <text class="sm" x="40" y="820">Dokumen demo – perusahaan dan angka bersifat fiktif.</text>
+</svg>

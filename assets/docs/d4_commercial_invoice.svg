@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 850" width="600" height="850" role="img" aria-label="Commercial invoice CGB/EXP/2028/118 with the statement on origin (demo document)">
+  <!--
+    Demo document D4 of the prototype "Fabric Origin Check &amp; Learning
+    Circles". Fictional: the company, the numbers and the signature do
+    not exist. Content taken verbatim from the team brief
+    (07_Prototype, spec/02 section 9).
+
+    The "CONTOH / DEMO" watermark is part of the artwork, so the
+    document cannot be mistaken for a real one if it is printed or
+    screenshotted out of context. "Contoh" means "example".
+  -->
+  <defs>
+    <style>
+      .paper { fill: #ffffff; }
+      .edge { fill: none; stroke: #d8dde3; stroke-width: 1; }
+      .h1 { font: bold 15px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; }
+      .h2 { font: bold 13px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; letter-spacing: .5px; }
+      .tx { font: 11px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; }
+      .sm { font: 9.5px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #5a6472; }
+      .mono { font: 11px ui-monospace, Menlo, Consolas, monospace; fill: #1c2430; }
+      .rule { stroke: #1c2430; stroke-width: .75; }
+      .thin { stroke: #d8dde3; stroke-width: .75; }
+      .stamp { fill: none; stroke: #9aa3ad; stroke-width: 1.5; }
+      .stamptx { font: italic 10px system-ui, Arial, sans-serif; fill: #9aa3ad; }
+      .mark { font: bold 58px system-ui, Arial, sans-serif; fill: #1c2430; opacity: .07; }
+    </style>
+  </defs>
+
+  <rect class="paper" x="0" y="0" width="600" height="850" />
+  <rect class="edge" x="0.5" y="0.5" width="599" height="849" />
+  <text class="mark" x="300" y="440" text-anchor="middle" transform="rotate(-28 300 440)">CONTOH / DEMO</text>
+  <text class="h1" x="40" y="60">PT CONTOH GARMEN BANDUNG</text>
+  <text class="sm" x="40" y="78">Jl. Contoh Raya No. 2, Bandung, West Java, Indonesia</text>
+  <line class="rule" x1="40" y1="92" x2="560" y2="92" />
+  <text class="h2" x="300" y="122" text-anchor="middle">COMMERCIAL INVOICE</text>
+  <text class="tx" x="40" y="158">No.: CGB/EXP/2028/118</text>
+  <text class="tx" x="340" y="158">Date: 03/11/2028</text>
+  <line class="thin" x1="40" y1="172" x2="560" y2="172" />
+  <text class="sm" x="40" y="196">Buyer</text>
+  <text class="tx" x="200" y="196">Musterlabel GmbH, Cologne, Germany</text>
+  <text class="sm" x="40" y="220">Buyer&#x27;s PO</text>
+  <text class="tx" x="200" y="220">MUS-2028-044</text>
+  <line class="thin" x1="40" y1="234" x2="560" y2="234" />
+  <text class="sm" x="45" y="258">Item</text>
+  <text class="sm" x="380" y="258">Quantity</text>
+  <text class="sm" x="560" y="258" text-anchor="end">Total</text>
+  <line class="thin" x1="40" y1="268" x2="560" y2="268" />
+  <text class="tx" x="45" y="292">ST-2028-014 Basic Tee, 100% cotton</text>
+  <text class="tx" x="45" y="308">single jersey, knitted</text>
+  <text class="sm" x="45" y="324">CN 6109 10 00</text>
+  <text class="tx" x="380" y="292">6,000 pcs</text>
+  <text class="sm" x="380" y="308">EUR 6.40 / pc</text>
+  <text class="tx" x="560" y="292" text-anchor="end">EUR 38,400.00</text>
+  <line class="thin" x1="40" y1="344" x2="560" y2="344" />
+  <text class="tx" x="40" y="368">Terms: FOB Tanjung Priok, Jakarta</text>
+  <line class="rule" x1="40" y1="386" x2="560" y2="386" />
+  <text class="tx" x="40" y="418">The exporter of the products covered by this document</text>
+  <text class="tx" x="40" y="436">(Exporter Reference No</text>
+  <line class="rule" x1="196" y1="440" x2="330" y2="440" />
+  <text class="tx" x="334" y="436">) declares that, except</text>
+  <text class="tx" x="40" y="454">where otherwise clearly indicated, these products are of</text>
+  <text class="tx" x="40" y="472">Indonesia preferential origin.</text>
+  <line class="thin" x1="40" y1="492" x2="560" y2="492" />
+  <text class="tx" x="40" y="520">Bandung, 03.11.2028</text>
+  <rect class="stamp" x="40" y="538" width="150" height="70" rx="6" />
+  <text class="stamptx" x="115" y="568" text-anchor="middle">Budi Santoso</text>
+  <text class="stamptx" x="115" y="584" text-anchor="middle">PT Contoh Garmen Bandung</text>
+  <text class="stamptx" x="115" y="598" text-anchor="middle">(tanda tangan &amp; cap)</text>
+  <text class="sm" x="40" y="820">Demo document – company, numbers and signature are fictional.</text>
+</svg>

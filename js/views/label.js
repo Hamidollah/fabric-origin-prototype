@@ -1,865 +1,1161 @@
 /*
  * js/views/label.js
  *
- * Screens for the German label role (L1-L6, spec section 6), laid out
- * with a sidebar on laptops (spec: "on laptops a sidebar with
- * Dashboard, Evidence packs, Learn, Learning circles, Company").
+ * The German label's desktop screens (team brief spec/03):
+ *
+ *   L-01  Styles dashboard
+ *   L-02  New style file
+ *   L-03  Style file (the one clickable style) / L-03R compact read-only
+ *   L-04  Request evidence (dialog over L-03)
+ *   L-05  Shipments
+ *   L-06  Create evidence pack: check, then confirm
+ *   L-07  Evidence pack (printable)
+ *   L-08  Company (rendered by views/shared.js)
+ *
+ * This side is dense on purpose: a sourcing manager at a desk wants the
+ * whole table and the full checklist at once. The Indonesian mobile
+ * side shows one step per screen instead - same core, two interfaces.
  */
 
 window.FOC = window.FOC || {};
 FOC.views = FOC.views || {};
 
 FOC.views.label = (function () {
-  // ---------- Sidebar (shared chrome for every label screen) ----------
+  var VIEWER = 'label';
 
-  var sidebarLinks = [
-    { key: 'dashboard', route: '#/label/dashboard', icon: 'layoutDashboard', labelKey: 'nav.dashboard' },
-    { key: 'evidencePacks', route: '#/label/evidence-packs', icon: 'package', labelKey: 'nav.evidencePacks' },
-    { key: 'learn', route: '#/learn', icon: 'bookOpen', labelKey: 'nav.learn' },
-    { key: 'circles', route: '#/circles', icon: 'messageCircle', labelKey: 'nav.circles' },
-    { key: 'company', route: '#/label/company', icon: 'building', labelKey: 'nav.company' }
-  ];
-
-  function renderSidebar(activeKey) {
-    document.getElementById('app-bottomnav').innerHTML = '';
-    document.documentElement.style.setProperty('--bottomnav-height', '0px');
-
-    var el = document.getElementById('app-sidebar');
-    if (!el) {
-      return;
-    }
-    el.innerHTML =
-      '<nav class="sidebar-nav" aria-label="' + t('nav.dashboard') + '">' +
-      sidebarLinks
-        .map(function (link) {
-          var current = link.key === activeKey ? ' aria-current="page"' : '';
-          return (
-            '<a class="sidebar-link" href="' + link.route + '"' + current + '>' +
-            FOC.icon(link.icon) +
-            '<span>' + t(link.labelKey) + '</span></a>'
-          );
-        })
-        .join('') +
-      '</nav>';
+  function esc(s) {
+    return FOC.ui.esc(s);
   }
 
-  // ---------- Shared helpers ----------
-
-  function getStyle(id) {
-    var styles = FOC.state.get('styles') || [];
-    return styles.filter(function (s) {
-      return s.id === id;
-    })[0];
+  function md() {
+    return FOC.mockData;
   }
 
-  function saveStyle(updated) {
-    var styles = (FOC.state.get('styles') || []).map(function (s) {
-      return s.id === updated.id ? updated : s;
+  function demo() {
+    return FOC.state.get('demo');
+  }
+
+  function style() {
+    return FOC.state.get('demo.style');
+  }
+
+  function shell(activeKey, html) {
+    FOC.ui.renderHeader();
+    FOC.ui.renderSidebar(activeKey);
+    FOC.ui.renderBottomNav(null);
+    document.getElementById('app-main').innerHTML = html;
+  }
+
+  // -------------------------------------------------------------- L-01
+
+  /** One row per style: the live one plus the three read-only fixtures. */
+  function dashboardRows() {
+    var rows = md().readOnlyStyles.map(function (s) {
+      return {
+        id: s.id,
+        name: s.name,
+        hs: s.hsSubheading,
+        producer: md().companies[s.producer].name,
+        result: s.result,
+        docStatus: { state: s.docState, complete: s.docComplete, total: s.docTotal },
+        deadline: s.nextDeadline,
+        lastUpdate: s.lastUpdate,
+        readOnly: true,
+        openItems: s.docState === 'partial' ? s.docTotal - s.docComplete : 0
+      };
     });
-    FOC.state.set('styles', styles);
-  }
 
-  function companyName(companyId) {
-    if (companyId === 'company-mill') {
-      return FOC.mockData.companies.mill.displayNameToLabel + ' (' + t('company.identityConfidential') + ')';
+    var s = style();
+    if (s) {
+      var docs = FOC.rules.docStatus();
+      var history = demo().history;
+      rows.push({
+        id: md().demoStyle.id,
+        name: md().demoStyle.name,
+        hs: md().demoStyle.hsSubheading,
+        producer: md().companies[md().demoStyle.producer].name,
+        result: FOC.rules.ruleResult(VIEWER).result,
+        docStatus: docs,
+        deadline: FOC.rules.nextDeadline(),
+        lastUpdate: history.length ? history[history.length - 1].at : s.createdAt,
+        readOnly: false,
+        openItems: docs.state === 'notRequested' ? 0 : docs.total - docs.complete
+      });
     }
-    var match = Object.keys(FOC.mockData.companies)
-      .map(function (k) {
-        return FOC.mockData.companies[k];
-      })
-      .filter(function (c) {
-        return c.id === companyId;
-      })[0];
-    return match ? match.name : companyId;
-  }
-
-  function ruleResultBadge(kind) {
-    var map = { meets: 'complete', unclear: 'unclear', fail: 'fail' };
-    var textKey = { meets: 'rule.result.meets', unclear: 'rule.result.unclear', fail: 'rule.result.fail' };
-    return FOC.ui.badge(map[kind], t(textKey[kind]));
-  }
-
-  function docStatusBadge(docStatus) {
-    if (docStatus.complete) {
-      return FOC.ui.badge('complete', t('docStatus.complete'));
-    }
-    return FOC.ui.badge('needed', t('docStatus.partial', { confirmed: docStatus.confirmed, total: docStatus.total }));
-  }
-
-  function formatDeadline(isoDate) {
-    if (!isoDate) {
-      return t('dashboard.noDeadline');
-    }
-    return FOC.i18n.format.date(new Date(isoDate + 'T00:00:00'));
-  }
-
-  // ---------- L1 Dashboard ----------
-
-  function styleRowData(style) {
-    return {
-      style: style,
-      rule: FOC.mockData.computeRuleResult(style),
-      docStatus: FOC.mockData.computeDocumentStatus(style),
-      deadline: FOC.mockData.nextDeadline(style)
-    };
+    return rows;
   }
 
   function renderDashboard() {
-    renderSidebar('dashboard');
-    var main = document.getElementById('app-main');
-    var styles = FOC.state.get('styles') || [];
+    var rows = dashboardRows();
+    var counters = FOC.rules.dashboardCounters(rows);
+    var styleExists = !!style();
 
-    if (styles.length === 0) {
-      main.innerHTML =
-        '<section>' +
-        '<div class="screen-header"><h1>' + t('nav.dashboard') + '</h1>' + newStyleButton() + '</div>' +
-        FOC.ui.emptyState('layoutDashboard', t('dashboard.empty')) +
-        '</section>';
-      wireNewStyleButton();
-      return;
-    }
+    var newStyleBtn =
+      '<button type="button" class="btn btn-primary" id="btn-new-style"' +
+      (styleExists ? ' disabled' : '') + '>' +
+      FOC.icon('plus', 'icon-small') + '<span>' + t('label.dashboard.newStyle') +
+      (styleExists ? ' ' + t('label.dashboard.alreadyCreated') : '') + '</span></button>';
 
-    var rows = styles.map(styleRowData);
+    var counterHtml =
+      '<ul class="counter-row">' +
+      counterItem('counterStyles', counters.total) +
+      counterItem('counterMeets', counters.meets) +
+      counterItem('counterUnclear', counters.unclear) +
+      counterItem('counterNotMeet', counters.notMeet) +
+      counterItem('counterOpenItems', counters.openItems) +
+      '</ul>';
 
-    main.innerHTML =
-      '<section>' +
-      '<div class="screen-header"><h1>' + t('nav.dashboard') + '</h1>' + newStyleButton() + '</div>' +
-      '<table class="data-table desktop-only">' +
-      '<thead><tr>' +
-      '<th>' + t('dashboard.colStyle') + '</th>' +
-      '<th>' + t('dashboard.colProducer') + '</th>' +
-      '<th>' + t('dashboard.colRuleResult') + '</th>' +
-      '<th>' + t('dashboard.colDocStatus') + '</th>' +
-      '<th>' + t('dashboard.colDeadline') + '</th>' +
-      '</tr></thead><tbody>' +
-      rows
-        .map(function (r) {
-          return (
-            '<tr class="data-row" data-style-id="' + r.style.id + '" tabindex="0" role="link">' +
-            '<td><strong>' + r.style.id + '</strong><br />' + r.style.name + '</td>' +
-            '<td>' + companyName(r.style.producerId) + '</td>' +
-            '<td>' + ruleResultBadge(r.rule.kind) + '</td>' +
-            '<td>' + docStatusBadge(r.docStatus) + '</td>' +
-            '<td>' + formatDeadline(r.deadline) + '</td>' +
-            '</tr>'
-          );
-        })
-        .join('') +
-      '</tbody></table>' +
-      '<div class="card-list mobile-only">' +
-      rows
-        .map(function (r) {
-          return (
-            '<button type="button" class="data-card" data-style-id="' + r.style.id + '">' +
-            '<div class="data-card-title"><strong>' + r.style.id + '</strong> ' + r.style.name + '</div>' +
-            '<div class="data-card-sub">' + companyName(r.style.producerId) + '</div>' +
-            '<div class="data-card-badges">' + ruleResultBadge(r.rule.kind) + docStatusBadge(r.docStatus) + '</div>' +
-            '<div class="data-card-sub">' + t('dashboard.colDeadline') + ': ' + formatDeadline(r.deadline) + '</div>' +
-            '</button>'
-          );
-        })
-        .join('') +
-      '</div>' +
-      '</section>';
+    var body = rows.length
+      ? '<table class="styles-table">' +
+        '<thead><tr>' +
+        '<th scope="col">' + t('label.dashboard.colStyle') + '</th>' +
+        '<th scope="col">' + t('label.dashboard.colHs') + '</th>' +
+        '<th scope="col">' + t('label.dashboard.colProducer') + '</th>' +
+        '<th scope="col">' + t('label.dashboard.colRule') + '</th>' +
+        '<th scope="col">' + t('label.dashboard.colDocs') + '</th>' +
+        '<th scope="col">' + t('label.dashboard.colDeadline') + '</th>' +
+        '<th scope="col">' + t('label.dashboard.colUpdate') + '</th>' +
+        '</tr></thead><tbody>' +
+        rows.map(renderRow).join('') +
+        '</tbody></table>'
+      : FOC.ui.emptyState('layers', t('label.dashboard.empty'));
 
-    wireNewStyleButton();
-    Array.prototype.forEach.call(document.querySelectorAll('[data-style-id]'), function (el) {
-      el.addEventListener('click', function () {
-        FOC.router.navigate('#/label/style/' + el.getAttribute('data-style-id'));
+    shell(
+      'styles',
+      FOC.ui.pageTitle(t('label.dashboard.title'), newStyleBtn) +
+        counterHtml +
+        '<p class="narrow-hint">' + t('label.dashboard.narrowHint') + '</p>' +
+        body +
+        FOC.ui.notice('info', t('common.importerResponsible'))
+    );
+
+    var btn = document.getElementById('btn-new-style');
+    if (btn && !styleExists) {
+      btn.addEventListener('click', function () {
+        FOC.router.navigate('#/label/new');
       });
+    }
+    wireRowLinks();
+  }
+
+  function counterItem(key, value) {
+    return (
+      '<li class="counter"><span class="counter-value">' + FOC.format.number(value) + '</span>' +
+      '<span class="counter-label">' + t('label.dashboard.' + key) + '</span></li>'
+    );
+  }
+
+  function renderRow(row) {
+    return (
+      '<tr class="style-row" data-style-id="' + esc(row.id) + '" tabindex="0" role="link">' +
+      '<td><span class="style-name">' + esc(row.name) + '</span>' +
+      '<span class="style-id">' + esc(row.id) + '</span></td>' +
+      '<td>' + esc(row.hs) + '</td>' +
+      '<td>' + esc(row.producer) + '</td>' +
+      '<td>' + FOC.ui.badge(row.result, t('result.' + row.result)) + '</td>' +
+      '<td>' + FOC.ui.docBadge(row.docStatus) + '</td>' +
+      '<td>' + (row.deadline ? FOC.ui.timePair(row.deadline, 'stacked') : t('common.none')) + '</td>' +
+      '<td>' + FOC.format.date(row.lastUpdate) + '</td>' +
+      '</tr>'
+    );
+  }
+
+  function wireRowLinks() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-style-id]'), function (el) {
+      function go() {
+        FOC.router.navigate('#/label/style/' + el.getAttribute('data-style-id'));
+      }
+      el.addEventListener('click', go);
       el.addEventListener('keydown', function (evt) {
         if (evt.key === 'Enter' || evt.key === ' ') {
           evt.preventDefault();
-          FOC.router.navigate('#/label/style/' + el.getAttribute('data-style-id'));
+          go();
         }
       });
     });
   }
 
-  function newStyleButton() {
-    return (
-      '<button type="button" class="btn btn-primary" id="btn-new-style">' +
-      FOC.icon('plus', 'icon-small') + '<span>' + t('dashboard.newStyle') + '</span></button>'
-    );
-  }
+  // -------------------------------------------------------------- L-02
 
-  function wireNewStyleButton() {
-    var btn = document.getElementById('btn-new-style');
-    if (btn) {
-      btn.addEventListener('click', function () {
-        FOC.router.navigate('#/label/new-style');
-      });
-    }
-  }
-
-  // ---------- L2 New style ----------
-
+  /**
+   * The new style form. Everything except the fabric plan is fixed: the
+   * demo follows one chain, and letting a demonstrator invent a style
+   * would break the documents that have to match it.
+   */
   function renderNewStyle() {
-    renderSidebar('dashboard');
-    var main = document.getElementById('app-main');
-
-    var garmentOptions = FOC.mockData.garmentTypes
-      .map(function (g) {
-        return '<option value="' + g.id + '">' + t(g.labelKey) + '</option>';
-      })
-      .join('');
-
-    var countryOptions = FOC.mockData.countryOptions
-      .map(function (c) {
-        return '<option value="' + c.id + '">' + t(c.labelKey) + '</option>';
-      })
-      .join('');
-
-    main.innerHTML =
-      '<section class="form-screen">' +
-      '<h1>' + t('newStyle.title') + '</h1>' +
-      '<form id="new-style-form" novalidate>' +
-      formSection(
-        t('newStyle.sectionIdentity'),
-        field('text', 'styleId', t('newStyle.styleId'), { required: true, placeholder: 'KT-02' }) +
-          field('text', 'styleName', t('newStyle.styleName'), { required: true, placeholder: t('newStyle.styleNamePlaceholder') })
-      ) +
-      formSection(
-        t('newStyle.sectionGarment'),
-        selectField('garmentType', t('newStyle.garmentType'), garmentOptions, { required: true }) +
-          field('text', 'hsHeading', t('newStyle.hsHeading'), { required: true }) +
-          '<p class="field-hint" id="hs-hint"></p>'
-      ) +
-      formSection(
-        t('newStyle.sectionMaterials'),
-        field('text', 'materialSummary', t('newStyle.materials'), {
-          required: true,
-          placeholder: t('newStyle.materialsPlaceholder')
-        }) + field('number', 'plannedOrderQty', t('newStyle.plannedOrderQty'), { required: true, min: 1 })
-      ) +
-      formSection(
-        t('newStyle.sectionProduction'),
-        '<fieldset class="production-step">' +
-          '<legend>' + t('newStyle.stepFabric') + '</legend>' +
-          selectField('fabricCountry', t('newStyle.country'), countryOptions, { required: true }) +
-          field('text', 'fabricRegion', t('newStyle.region'), { placeholder: t('newStyle.regionPlaceholder') }) +
-          '</fieldset>' +
-          '<fieldset class="production-step">' +
-          '<legend>' + t('newStyle.stepCutSew') + '</legend>' +
-          selectField('cutSewCountry', t('newStyle.country'), countryOptions, { required: true }) +
-          field('text', 'cutSewRegion', t('newStyle.region'), { placeholder: t('newStyle.regionPlaceholder') }) +
-          '</fieldset>'
-      ) +
-      formSection(
-        t('newStyle.sectionProducer'),
-        '<p>' + FOC.mockData.companies.producer.name + ' (' + FOC.mockData.companies.producer.country + ')</p>' +
-          '<p class="field-hint">' + t('newStyle.producerHint') + '</p>'
-      ) +
-      '<div class="form-actions">' +
-      '<button type="button" class="btn btn-secondary" id="btn-cancel-new-style">' + t('common.cancel') + '</button>' +
-      '<button type="submit" class="btn btn-primary">' + t('newStyle.submit') + '</button>' +
-      '</div>' +
-      '</form>' +
-      '</section>';
-
-    wireNewStyleForm();
-  }
-
-  function formSection(title, bodyHtml) {
-    return '<fieldset class="form-section"><legend>' + title + '</legend>' + bodyHtml + '</fieldset>';
-  }
-
-  function field(type, id, labelText, opts) {
-    opts = opts || {};
-    var attrs = 'type="' + type + '" id="' + id + '" name="' + id + '"';
-    if (opts.required) {
-      attrs += ' required aria-required="true"';
+    if (style()) {
+      FOC.router.navigate('#/label/style/' + md().demoStyle.id);
+      return;
     }
-    if (opts.placeholder) {
-      attrs += ' placeholder="' + opts.placeholder + '"';
-    }
-    if (opts.min !== undefined) {
-      attrs += ' min="' + opts.min + '"';
-    }
-    return (
-      '<div class="field">' +
-      '<label for="' + id + '">' + labelText + (opts.required ? ' <span class="required-mark">*</span>' : '') + '</label>' +
-      '<input ' + attrs + ' />' +
-      '<p class="field-error" id="' + id + '-error" aria-live="polite"></p>' +
-      '</div>'
+    var d = md().demoStyle;
+    var legal = md().legal;
+
+    var summary =
+      '<dl class="data-list">' +
+      dt(t('style.name'), d.name) +
+      dt(t('style.id'), d.id) +
+      dt(t('style.garmentTypeLabel'), t(d.garmentTypeKey)) +
+      dt(t('style.hs') + ' / ' + t('style.cn'), d.hsSubheading + ' / ' + d.cnCode) +
+      dt('', d.cnDescription) +
+      dt(t('style.material'), d.material) +
+      dt(t('style.producer'), md().companies[d.producer].name) +
+      dt(t('style.order'), 'PO ' + d.purchaseOrder + ', ' + FOC.format.number(d.quantity) + ' ' +
+        t('unit.pcs') + ', ' + t(d.shipmentMonthKey)) +
+      '</dl>' +
+      FOC.ui.notice('info', t('legal.dutyLine', {
+        without: legal.dutyWithoutPreference,
+        with: legal.dutyWithPreference
+      })) +
+      '<p class="muted">' + t('style.fixedInPrototype') + '</p>';
+
+    shell(
+      'styles',
+      FOC.ui.pageTitle(t('label.newStyle.title')) +
+        FOC.ui.card(t('label.newStyle.summary'), summary) +
+        FOC.ui.card(
+          t('style.fabricPlan'),
+          '<p class="field-help">' + t('fabricPlan.helper') + '</p>' +
+            fabricPlanRadios('imported', 'CN') +
+            '<p class="fee-box">' + t('label.newStyle.feeBox', {
+              fee: FOC.format.eur(md().fees.caseFeeEur)
+            }) + '</p>' +
+            '<div class="form-actions">' +
+            '<button type="button" class="btn btn-secondary" id="btn-cancel-new">' +
+            t('common.cancel') + '</button>' +
+            '<button type="button" class="btn btn-primary" id="btn-create-style">' +
+            t('label.newStyle.create') + '</button>' +
+            '</div>'
+        )
     );
-  }
 
-  function selectField(id, labelText, optionsHtml, opts) {
-    opts = opts || {};
-    var attrs = 'id="' + id + '" name="' + id + '"' + (opts.required ? ' required aria-required="true"' : '');
-    return (
-      '<div class="field">' +
-      '<label for="' + id + '">' + labelText + (opts.required ? ' <span class="required-mark">*</span>' : '') + '</label>' +
-      '<select ' + attrs + '><option value="">' + t('common.selectOption') + '</option>' + optionsHtml + '</select>' +
-      '<p class="field-error" id="' + id + '-error" aria-live="polite"></p>' +
-      '</div>'
-    );
-  }
+    wireFabricPlanRadios();
 
-  function wireNewStyleForm() {
-    var form = document.getElementById('new-style-form');
-    var garmentSelect = document.getElementById('garmentType');
-    var hsInput = document.getElementById('hsHeading');
-    var hint = document.getElementById('hs-hint');
-
-    garmentSelect.addEventListener('change', function () {
-      var g = FOC.mockData.garmentTypes.filter(function (gt) {
-        return gt.id === garmentSelect.value;
-      })[0];
-      if (g) {
-        hsInput.value = g.hsSuggested;
-        hint.textContent = t('newStyle.hsHint', { code: g.hsSuggested });
-      } else {
-        hint.textContent = '';
-      }
-    });
-
-    document.getElementById('btn-cancel-new-style').addEventListener('click', function () {
+    document.getElementById('btn-cancel-new').addEventListener('click', function () {
       FOC.router.navigate('#/label/dashboard');
     });
 
-    form.addEventListener('submit', function (evt) {
-      evt.preventDefault();
-      var values = {
-        styleId: form.styleId.value.trim(),
-        styleName: form.styleName.value.trim(),
-        garmentType: form.garmentType.value,
-        hsHeading: form.hsHeading.value.trim(),
-        materialSummary: form.materialSummary.value.trim(),
-        plannedOrderQty: form.plannedOrderQty.value,
-        fabricCountry: form.fabricCountry.value,
-        fabricRegion: form.fabricRegion.value.trim(),
-        cutSewCountry: form.cutSewCountry.value,
-        cutSewRegion: form.cutSewRegion.value.trim()
-      };
+    document.getElementById('btn-create-style').addEventListener('click', function () {
+      var chosen = readFabricPlan();
+      var result = FOC.actions.createStyle(chosen.plan, chosen.country);
+      if (FOC.ui.showActionResult(result, t('toast.styleCreated'))) {
+        FOC.router.navigate('#/label/style/' + md().demoStyle.id);
+      }
+    });
+  }
 
-      var errors = validateNewStyle(values);
-      showFormErrors(errors);
-      if (Object.keys(errors).length > 0) {
-        var firstField = document.getElementById(Object.keys(errors)[0]);
-        if (firstField) {
-          firstField.focus();
+  function dt(label, value) {
+    return '<div class="data-row"><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>';
+  }
+
+  function fabricPlanRadios(selectedPlan, selectedCountry) {
+    var options = md().fabricPlans
+      .map(function (p) {
+        var checked = p.key === selectedPlan ? ' checked' : '';
+        return (
+          '<div class="radio-row">' +
+          '<input type="radio" name="fabric-plan" id="plan-' + p.key + '" value="' + p.key + '"' + checked + ' />' +
+          '<label for="plan-' + p.key + '">' + t('fabricPlan.' + p.key) + '</label>' +
+          '</div>'
+        );
+      })
+      .join('');
+
+    var countrySelect =
+      '<div class="field field-indent" id="plan-country-field"' +
+      (selectedPlan === 'imported' ? '' : ' hidden') + '>' +
+      '<label for="plan-country">' + t('fabricPlan.countryLabel') + '</label>' +
+      '<select id="plan-country">' +
+      md().importedFabricCountries
+        .map(function (c) {
+          return '<option value="' + c + '"' + (c === selectedCountry ? ' selected' : '') + '>' +
+            t('country.' + c) + '</option>';
+        })
+        .join('') +
+      '</select></div>';
+
+    return '<fieldset class="radio-group"><legend class="visually-hidden">' +
+      t('style.fabricPlan') + '</legend>' + options + countrySelect + '</fieldset>';
+  }
+
+  function wireFabricPlanRadios() {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="fabric-plan"]'), function (radio) {
+      radio.addEventListener('change', function () {
+        var field = document.getElementById('plan-country-field');
+        if (field) {
+          field.hidden = radio.value !== 'imported';
         }
-        return;
-      }
-
-      var existingIds = (FOC.state.get('styles') || []).map(function (s) {
-        return s.id;
       });
-      if (existingIds.indexOf(values.styleId) !== -1) {
-        showFormErrors({ styleId: t('newStyle.errorDuplicateId') });
-        document.getElementById('styleId').focus();
-        return;
-      }
-
-      var garmentDef = FOC.mockData.garmentTypes.filter(function (g) {
-        return g.id === values.garmentType;
-      })[0];
-
-      var countryLookup = {};
-      FOC.mockData.countryOptions.forEach(function (c) {
-        countryLookup[c.id] = c;
-      });
-
-      var newStyle = FOC.mockData.createStyle({
-        id: values.styleId,
-        name: values.styleName,
-        hsHeadingSuggested: garmentDef.hsSuggested,
-        hsHeading: values.hsHeading,
-        fabricType: garmentDef.fabricType,
-        materialSummary: values.materialSummary,
-        plannedOrderQty: Number(values.plannedOrderQty),
-        productionSteps: [
-          {
-            type: garmentDef.fabricType === 'knitted' ? 'knitting' : 'weaving',
-            companyId: values.fabricCountry === 'ID' ? 'company-mill' : null,
-            country: values.fabricCountry,
-            region: values.fabricRegion || null,
-            inOriginZone: countryLookup[values.fabricCountry].inOriginZone
-          },
-          {
-            type: 'cuttingSewing',
-            companyId: 'company-producer',
-            country: values.cutSewCountry,
-            region: values.cutSewRegion || null,
-            inOriginZone: countryLookup[values.cutSewCountry].inOriginZone
-          }
-        ]
-      });
-
-      var styles = FOC.state.get('styles') || [];
-      styles.push(newStyle);
-      FOC.state.set('styles', styles);
-      FOC.ui.toast(t('newStyle.createdToast', { id: newStyle.id }));
-      FOC.router.navigate('#/label/style/' + newStyle.id);
     });
   }
 
-  function validateNewStyle(values) {
-    var errors = {};
-    if (!values.styleId) {
-      errors.styleId = t('newStyle.errorRequired');
-    }
-    if (!values.styleName) {
-      errors.styleName = t('newStyle.errorRequired');
-    }
-    if (!values.garmentType) {
-      errors.garmentType = t('newStyle.errorRequired');
-    }
-    if (!values.hsHeading) {
-      errors.hsHeading = t('newStyle.errorRequired');
-    }
-    if (!values.materialSummary) {
-      errors.materialSummary = t('newStyle.errorRequired');
-    }
-    if (!values.plannedOrderQty || Number(values.plannedOrderQty) < 1) {
-      errors.plannedOrderQty = t('newStyle.errorQty');
-    }
-    if (!values.fabricCountry) {
-      errors.fabricCountry = t('newStyle.errorRequired');
-    }
-    if (!values.cutSewCountry) {
-      errors.cutSewCountry = t('newStyle.errorRequired');
-    }
-    return errors;
+  function readFabricPlan() {
+    var checked = document.querySelector('input[name="fabric-plan"]:checked');
+    var plan = checked ? checked.value : 'undecided';
+    var countryEl = document.getElementById('plan-country');
+    return { plan: plan, country: plan === 'imported' && countryEl ? countryEl.value : null };
   }
 
-  function showFormErrors(errors) {
-    Array.prototype.forEach.call(document.querySelectorAll('.field-error'), function (el) {
-      el.textContent = '';
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('.field-invalid'), function (el) {
-      el.classList.remove('field-invalid');
-    });
-    Object.keys(errors).forEach(function (fieldId) {
-      var errorEl = document.getElementById(fieldId + '-error');
-      var inputEl = document.getElementById(fieldId);
-      if (errorEl) {
-        errorEl.textContent = errors[fieldId];
-      }
-      if (inputEl) {
-        inputEl.classList.add('field-invalid');
-        inputEl.setAttribute('aria-invalid', 'true');
-      }
-    });
-  }
-
-  // ---------- L3 Style file ----------
+  // ------------------------------------------------------- L-03 / L-03R
 
   function renderStyleFile(params) {
-    renderSidebar('dashboard');
-    var main = document.getElementById('app-main');
-    var style = getStyle(params.id);
+    var id = params.id;
 
-    if (!style) {
-      main.innerHTML = '<section>' + FOC.ui.emptyState('circleX', t('styleFile.notFound')) + '</section>';
+    var readOnly = md().readOnlyStyles.filter(function (s) {
+      return s.id === id;
+    })[0];
+    if (readOnly) {
+      renderCompactStyle(readOnly);
       return;
     }
 
-    var rule = FOC.mockData.computeRuleResult(style);
-    var docStatus = FOC.mockData.computeDocumentStatus(style);
-
-    main.innerHTML =
-      '<section class="style-file">' +
-      '<div class="screen-header">' +
-      '<h1>' + style.id + ' · ' + style.name + '</h1>' +
-      '</div>' +
-      renderOverviewPanel(style) +
-      renderRuleSelfCheckPanel(style, rule) +
-      renderEvidenceChecklistPanel(style, docStatus) +
-      renderHistoryPanel(style) +
-      '</section>';
-
-    wireStyleFileEvents(style);
-  }
-
-  function renderOverviewPanel(style) {
-    var steps = style.productionSteps
-      .map(function (step) {
-        var who = step.companyId ? companyName(step.companyId) : step.countryName || '';
-        var place = (step.region ? step.region + ', ' : '') + (step.countryName || t('country.' + (step.country === 'ID' ? 'indonesia' : step.country === 'EU' ? 'eu' : 'other')));
-        return '<li>' + t('productionStep.' + step.type) + ': ' + who + ' — ' + place + '</li>';
-      })
-      .join('');
-
-    return (
-      '<div class="panel">' +
-      '<h2>' + t('styleFile.overview') + '</h2>' +
-      '<dl class="overview-grid">' +
-      '<dt>' + t('newStyle.hsHeading') + '</dt><dd>' + style.hsHeading + '</dd>' +
-      '<dt>' + t('newStyle.materials') + '</dt><dd>' + style.materialSummary + '</dd>' +
-      '<dt>' + t('newStyle.plannedOrderQty') + '</dt><dd>' + FOC.i18n.format.number(style.plannedOrderQty) + '</dd>' +
-      '<dt>' + t('newStyle.sectionProducer') + '</dt><dd>' + companyName(style.producerId) + '</dd>' +
-      '</dl>' +
-      '<p class="field-hint">' + t('styleFile.productionSteps') + '</p>' +
-      '<ul class="plain-list">' + steps + '</ul>' +
-      '</div>'
-    );
-  }
-
-  function renderRuleSelfCheckPanel(style, rule) {
-    var map = { meets: 'complete', unclear: 'unclear', fail: 'fail' };
-    var textKey = { meets: 'rule.result.meets', unclear: 'rule.result.unclear', fail: 'rule.result.fail' };
-    var alternativesLink =
-      rule.kind === 'fail'
-        ? '<p><a href="#/learn/card/woven-alternatives">' + t('rule.seeAlternatives') + '</a></p>'
-        : '';
-
-    return (
-      '<div class="panel panel-rule">' +
-      '<h2>' + t('styleFile.ruleSelfCheck') + '</h2>' +
-      '<p class="rule-version">' + FOC.mockData.legal.ruleVersionLabel + '</p>' +
-      '<p class="rule-result-badge">' + FOC.ui.badge(map[rule.kind], t(textKey[rule.kind])) + '</p>' +
-      '<p>' + t(rule.reasonKey, rule.reasonVars) + '</p>' +
-      alternativesLink +
-      '<p class="legal-note">' + FOC.icon('info', 'icon-small') + ' ' + t('rule.selfCheckNote') + '</p>' +
-      '<p><a href="#/learn/card/knitted">' + t('styleFile.learnMore') + '</a></p>' +
-      '</div>'
-    );
-  }
-
-  function renderEvidenceChecklistPanel(style, docStatus) {
-    var rows = style.evidence
-      .map(function (item) {
-        var statusBadge =
-          item.status === 'confirmed' ? FOC.ui.badge('complete', t('docStatus.itemComplete')) : FOC.ui.badge('needed', t('docStatus.itemNeeded'));
-        var dueText = item.dueDate && item.status !== 'confirmed' ? ' · ' + t('evidence.dueOn', { date: formatDeadline(item.dueDate) }) : '';
-        var visibilityText = item.visibility === 'labelAndBroker' ? t('visibility.labelAndBroker') : t('visibility.producerExporterOnly');
-        return (
-          '<li class="evidence-row">' +
-          '<div><strong>' + t('evidence.' + item.type) + '</strong>' +
-          '<div class="field-hint">' + t('evidence.responsible') + ': ' + companyName(item.responsibleCompanyId) + dueText + '</div>' +
-          '<div class="field-hint">' + FOC.icon('eye', 'icon-small') + ' ' + visibilityText + '</div>' +
-          '</div>' +
-          '<div>' + statusBadge + '</div>' +
-          '</li>'
-        );
-      })
-      .join('');
-
-    var allConfirmed = docStatus.complete;
-    var anyRequested = style.evidence.some(function (e) {
-      return e.requestedDate;
-    });
-    var actionButton = allConfirmed
-      ? '<button type="button" class="btn btn-primary" id="btn-evidence-pack">' + FOC.icon('package', 'icon-small') + '<span>' + t('styleFile.createEvidencePack') + '</span></button>'
-      : '<button type="button" class="btn btn-primary" id="btn-request-evidence">' + FOC.icon('send', 'icon-small') + '<span>' + t('styleFile.requestEvidence') + '</span></button>';
-
-    return (
-      '<div class="panel">' +
-      '<div class="screen-header"><h2>' + t('styleFile.evidenceChecklist') + '</h2>' + docStatusBadge(docStatus) + '</div>' +
-      '<ul class="evidence-list">' + rows + '</ul>' +
-      '<div class="form-actions">' + actionButton + '</div>' +
-      (anyRequested && !allConfirmed ? FOC.ui.feedbackLink() : '') +
-      '</div>'
-    );
-  }
-
-  function renderHistoryPanel(style) {
-    var rows = style.history
-      .slice()
-      .reverse()
-      .map(function (h) {
-        var actor = Object.keys(FOC.mockData.people)
-          .map(function (k) {
-            return FOC.mockData.people[k];
-          })
-          .filter(function (p) {
-            return p.id === h.actorPersonId;
-          })[0];
-        var actorName = actor ? actor.name : h.actorPersonId;
-        var description = h.detailText || t('history.' + h.eventKey);
-        return (
-          '<li>' +
-          '<span class="history-date">' + formatDeadline(h.dateIso) + '</span> — ' +
-          '<strong>' + actorName + '</strong>: ' + description +
-          '</li>'
-        );
-      })
-      .join('');
-
-    return '<div class="panel"><h2>' + t('styleFile.history') + '</h2><ul class="plain-list">' + rows + '</ul></div>';
-  }
-
-  function wireStyleFileEvents(style) {
-    var requestBtn = document.getElementById('btn-request-evidence');
-    if (requestBtn) {
-      requestBtn.addEventListener('click', function () {
-        openRequestEvidenceDialog(style);
-      });
+    if (id !== md().demoStyle.id || !style()) {
+      FOC.router.navigate('#/label/dashboard');
+      return;
     }
-    var packBtn = document.getElementById('btn-evidence-pack');
-    if (packBtn) {
-      packBtn.addEventListener('click', function () {
-        FOC.router.navigate('#/label/style/' + style.id + '/evidence-pack');
-      });
-    }
+
+    var s = style();
+    var d = md().demoStyle;
+    var rule = FOC.rules.ruleResult(VIEWER);
+    var tab = FOC.router.queryParam('tab') || 'overview';
+
+    var anna = md().people.anna;
+
+    shell(
+      'styles',
+      '<nav class="breadcrumb"><a href="#/label/dashboard">' + t('nav.styles') + '</a></nav>' +
+        FOC.ui.pageTitle(d.name) +
+        '<p class="style-meta">' + esc(d.id) + ' · ' + t('style.hs') + ' ' + esc(d.hsSubheading) +
+        ' · ' + esc(md().companies[d.producer].name) + ' · ' +
+        t('style.createdBy', { date: FOC.format.date(s.createdAt), name: anna.name }) + '</p>' +
+        FOC.ui.resultCards(VIEWER, {
+          learnCardLink: rule.result === FOC.rules.DOES_NOT_MEET ? 'LC2' : 'LC1',
+          itemList: checklistSummary()
+        }) +
+        actionBox(s, rule) +
+        tabBar(tab) +
+        '<div class="tab-panel">' + tabPanel(tab, s) + '</div>'
+    );
+
+    wireStyleFile(s, rule);
   }
 
-  // ---------- L4 Request evidence (dialog) ----------
+  /** The three E-items under the document badge, with label wording. */
+  function checklistSummary() {
+    if (!style() || !style().request) {
+      return '';
+    }
+    return (
+      '<ul class="item-summary">' +
+      FOC.rules.EARLY_ITEMS.map(function (id) {
+        return (
+          '<li><span class="item-title">' + t('item.' + id + '.title') + '</span>' +
+          FOC.ui.itemBadge(id, VIEWER) + '</li>'
+        );
+      }).join('') +
+      '</ul>' +
+      '<p><a href="#/label/style/' + md().demoStyle.id + '?tab=checklist">' +
+      t('label.styleFile.openChecklist') + '</a></p>'
+    );
+  }
 
-  function openRequestEvidenceDialog(style) {
-    var defaultDue = new Date();
-    defaultDue.setDate(defaultDue.getDate() + 7);
-    var defaultDueIso = defaultDue.toISOString().slice(0, 10);
+  /**
+   * What the label can actually do right now. Driven by the result, so
+   * the screen can never offer a step the rules would refuse.
+   */
+  function actionBox(s, rule) {
+    var plan = s.fabricPlan;
 
-    var message = t('requestEvidence.messageTemplate', { producer: FOC.mockData.companies.producer.name });
-
-    var body =
-      '<p class="field-hint">' + t('requestEvidence.responsibleCompany') + ': ' + FOC.mockData.companies.producer.name + '</p>' +
-      '<div class="field">' +
-      '<label for="request-due-date">' + t('requestEvidence.dueDate') + '</label>' +
-      '<input type="date" id="request-due-date" value="' + defaultDueIso + '" />' +
-      '</div>' +
-      '<div class="field">' +
-      '<label for="request-message">' + t('requestEvidence.message') + '</label>' +
-      '<textarea id="request-message" rows="4">' + message + '</textarea>' +
-      '</div>';
-
-    FOC.ui.confirmDialog({
-      title: t('requestEvidence.title'),
-      message: body,
-      confirmLabel: t('requestEvidence.send'),
-      onConfirm: function () {
-        var dueIso = document.getElementById('request-due-date').value || defaultDueIso;
-        var messageText = document.getElementById('request-message').value;
-        var requestedIso = new Date().toISOString().slice(0, 10);
-
-        var updated = JSON.parse(JSON.stringify(style));
-        var touchedAny = false;
-        updated.evidence.forEach(function (item) {
-          if (item.status !== 'confirmed') {
-            item.requestedDate = requestedIso;
-            item.dueDate = dueIso;
-            item.requestMessageOriginal = messageText;
-            item.requestMessageLang = FOC.i18n.current;
-            touchedAny = true;
-          }
-        });
-        if (touchedAny) {
-          updated.history.push({ dateIso: requestedIso, actorPersonId: 'person-sourcing', eventKey: 'evidenceRequested' });
-        }
-        var previous = style;
-        saveStyle(updated);
-
-        FOC.ui.toast(t('requestEvidence.sentToast'), {
-          onUndo: function () {
-            saveStyle(previous);
-            renderStyleFile({ id: previous.id });
-          }
-        });
-        renderStyleFile({ id: updated.id });
+    if (!s.request) {
+      if (plan === 'imported') {
+        return FOC.ui.card(
+          t('label.styleFile.howToMeet'),
+          '<p>' + t('label.styleFile.howToMeetBody') + '</p>' +
+            '<p><a href="#/label/learn/LC2">' + t('learn.read') + ': ' +
+            esc(md().localized(md().getLearnCard('LC2').title)) + '</a></p>' +
+            '<div class="form-actions">' +
+            '<button type="button" class="btn btn-secondary" id="btn-change-plan">' +
+            t('fabricPlan.change') + '</button></div>',
+          'action-box'
+        );
       }
-    });
-  }
-
-  // ---------- L5 Evidence pack ----------
-
-  function renderEvidencePacksList() {
-    renderSidebar('evidencePacks');
-    var main = document.getElementById('app-main');
-    var styles = FOC.state.get('styles') || [];
-    var eligible = styles
-      .map(styleRowData)
-      .filter(function (r) {
-        return r.rule.kind === 'meets' && r.docStatus.complete;
-      });
-
-    if (eligible.length === 0) {
-      main.innerHTML = '<section><h1>' + t('nav.evidencePacks') + '</h1>' + FOC.ui.emptyState('package', t('evidencePack.noneEligible')) + '</section>';
-      return;
+      if (plan === 'undecided') {
+        return FOC.ui.card(
+          '',
+          '<div class="form-actions"><button type="button" class="btn btn-primary" id="btn-change-plan">' +
+            t('fabricPlan.change') + '</button></div>',
+          'action-box'
+        );
+      }
+      return FOC.ui.card(
+        '',
+        '<div class="form-actions">' +
+          '<button type="button" class="btn btn-primary" id="btn-request">' +
+          FOC.icon('send', 'icon-small') + '<span>' + t('label.styleFile.requestEvidence') + '</span></button>' +
+          '<button type="button" class="btn btn-secondary" id="btn-change-plan">' +
+          t('fabricPlan.change') + '</button></div>',
+        'action-box'
+      );
     }
 
-    main.innerHTML =
-      '<section>' +
-      '<h1>' + t('nav.evidencePacks') + '</h1>' +
-      '<div class="card-list">' +
-      eligible
-        .map(function (r) {
+    // The request is out: show where it stands, and the next real step.
+    var dewi = md().people.dewi;
+    var sentLine =
+      '<p>' + t('label.styleFile.requestSent', {
+        name: dewi.name,
+        company: md().companies.contohgarmen.name,
+        date: FOC.format.date(s.request.sentAt),
+        deadline: FOC.format.timePair(s.request.dueAt, VIEWER)
+      }) + '</p>';
+
+    var extra = '';
+    if (rule.result === FOC.rules.DOES_NOT_MEET && rule.code === 'R5') {
+      extra =
+        '<p>' + t('label.styleFile.doesNotMeetAfterData') + '</p>' +
+        '<p><a href="#/label/learn/LC2">' + t('learn.read') + '</a></p>';
+    } else if (rule.code === 'R6') {
+      extra = '<p>' + t('label.styleFile.unclearR6') + '</p>';
+    } else if (rule.result === FOC.rules.MEETS && FOC.rules.docStatus().state === 'complete') {
+      extra = '<p>' + t('label.styleFile.readyForShipment') + '</p>';
+      if (demo().shipment) {
+        extra +=
+          '<p><a href="#/label/shipments">' +
+          t('label.styleFile.openShipment', { id: demo().shipment.id }) + '</a></p>';
+      }
+    }
+
+    return FOC.ui.card(
+      '',
+      sentLine + extra +
+        '<div class="form-actions">' +
+        '<button type="button" class="btn btn-secondary" id="btn-reminder">' +
+        FOC.icon('clock', 'icon-small') + '<span>' + t('label.styleFile.sendReminder') + '</span></button>' +
+        '</div>',
+      'action-box'
+    );
+  }
+
+  function tabBar(active) {
+    var tabs = ['overview', 'rule', 'checklist', 'history'];
+    var labels = {
+      overview: 'label.styleFile.tabOverview',
+      rule: 'label.styleFile.tabRule',
+      checklist: 'label.styleFile.tabChecklist',
+      history: 'label.styleFile.tabHistory'
+    };
+    return (
+      '<div class="tabbar" role="tablist">' +
+      tabs
+        .map(function (key) {
+          var isActive = key === active;
           return (
-            '<button type="button" class="data-card" data-style-id="' + r.style.id + '">' +
-            '<div class="data-card-title"><strong>' + r.style.id + '</strong> ' + r.style.name + '</div>' +
-            '<div class="data-card-sub">' + FOC.i18n.format.currency(r.style.shipment.invoiceValueEur, 'EUR') + '</div>' +
-            '</button>'
+            '<a class="tab' + (isActive ? ' is-active' : '') + '" role="tab" ' +
+            'aria-selected="' + isActive + '" ' +
+            'href="#/label/style/' + md().demoStyle.id + '?tab=' + key + '">' +
+            t(labels[key]) + '</a>'
           );
         })
         .join('') +
-      '</div>' +
-      '</section>';
+      '</div>'
+    );
+  }
 
-    Array.prototype.forEach.call(document.querySelectorAll('[data-style-id]'), function (el) {
-      el.addEventListener('click', function () {
-        FOC.router.navigate('#/label/style/' + el.getAttribute('data-style-id') + '/evidence-pack');
+  function tabPanel(tab, s) {
+    if (tab === 'rule') {
+      return rulePanel();
+    }
+    if (tab === 'checklist') {
+      return checklistPanel();
+    }
+    if (tab === 'history') {
+      return FOC.ui.historyList(VIEWER) + exportRecordsBlock();
+    }
+    return overviewPanel(s);
+  }
+
+  function overviewPanel(s) {
+    var d = md().demoStyle;
+    var legal = md().legal;
+    var planText = s.fabricPlan === 'imported'
+      ? t('fabricPlan.importedWithCountry', { country: t('country.' + s.fabricCountry) })
+      : t('fabricPlan.' + s.fabricPlan);
+
+    return (
+      '<dl class="data-list">' +
+      dt(t('style.garmentTypeLabel'), t(d.garmentTypeKey)) +
+      dt(t('style.cn'), d.cnCode + ' – ' + d.cnDescription) +
+      dt(t('style.material'), d.material) +
+      dt(t('style.order'), 'PO ' + d.purchaseOrder + ', ' + FOC.format.number(d.quantity) + ' ' + t('unit.pcs')) +
+      dt(t('style.fabricPlan'), planText) +
+      '</dl>' +
+      (s.planLocked ? FOC.ui.notice('info', t('style.planLocked')) : '') +
+      FOC.ui.notice('info', t('legal.dutyLine', {
+        without: legal.dutyWithoutPreference,
+        with: legal.dutyWithPreference
+      })) +
+      '<p class="muted">' + t('style.caseFeeRecorded', { fee: FOC.format.eur(md().fees.caseFeeEur) }) + '</p>'
+    );
+  }
+
+  /** The rule tab quotes the rule text itself, so nobody has to trust a paraphrase. */
+  function rulePanel() {
+    var legal = md().legal;
+    return (
+      '<dl class="data-list">' +
+      dt(t('rule.productType'), legal.productTypeQuote) +
+      dt(t('rule.ruleText'), legal.ruleQuote) +
+      dt(t('rule.plainLanguage'), t('rule.plainText')) +
+      dt(t('rule.othersRule'), legal.othersRuleQuote) +
+      dt('', t('rule.othersNotApplicable')) +
+      '</dl>' +
+      '<p class="muted">' + esc(legal.annex) + ' · ' + t('legal.ruleSource') + '</p>' +
+      FOC.ui.legalNote() +
+      '<p><a href="#/label/learn/LC1">' + t('learn.read') + ': ' +
+      esc(md().localized(md().getLearnCard('LC1').title)) + '</a> · ' +
+      '<a href="#/label/learn/LC2">' + esc(md().localized(md().getLearnCard('LC2').title)) + '</a></p>'
+    );
+  }
+
+  /**
+   * The full checklist, E0 to E3. The label sees a document only if the
+   * uploading company chose to share it; otherwise it sees the status
+   * and a lock, which is the honest representation of what it knows.
+   */
+  function checklistPanel() {
+    var s = style();
+    if (!s.request) {
+      return FOC.ui.emptyState('listChecks', t('docStatus.notRequested'));
+    }
+
+    var e0Row =
+      '<tr><td>' + t('item.E0.title') + '</td>' +
+      '<td>' + esc(md().companies.contohgarmen.name) + '</td>' +
+      '<td>' + (s.productionData
+        ? t('label.styleFile.e0Text', {
+            knitting: FOC.rules.knittingText(VIEWER),
+            makingUp: FOC.rules.makingUpText()
+          })
+        : t('label.styleFile.e0Needed')) + '</td>' +
+      '<td>' + t('common.none') + '</td></tr>';
+
+    var rows = FOC.rules.EARLY_ITEMS.map(function (id) {
+      var def = md().itemDefs[id];
+      var providedBy = def.providedBy === 'mill'
+        ? md().companies.contohgarmen.name + ' (' + t('item.millViaProducer') + ')'
+        : md().companies.contohgarmen.name;
+      var canSee = FOC.rules.labelMaySee(id);
+      var docCell = canSee
+        ? '<button type="button" class="btn-link" data-view-doc="' + id + '">' +
+          FOC.icon('eye', 'icon-small') + '<span>' + t('common.view') + '</span></button>'
+        : FOC.rules.itemStateFor(id, VIEWER) === 'completeHeld'
+        ? FOC.icon('lock', 'icon-small') + ' ' + t('common.heldLock')
+        : t('common.none');
+
+      return (
+        '<tr><td>' + t('item.' + id + '.title') + '</td>' +
+        '<td>' + esc(providedBy) + '</td>' +
+        '<td>' + FOC.ui.itemBadge(id, VIEWER) + '</td>' +
+        '<td>' + docCell + '</td></tr>'
+      );
+    }).join('');
+
+    return (
+      '<table class="checklist-table"><thead><tr>' +
+      '<th scope="col">' + t('rule.documents') + '</th>' +
+      '<th scope="col">' + t('item.providedBy') + '</th>' +
+      '<th scope="col">' + t('rule.selfCheck') + '</th>' +
+      '<th scope="col">' + t('common.view') + '</th>' +
+      '</tr></thead><tbody>' + e0Row + rows + '</tbody></table>' +
+      exportRecordsBlock()
+    );
+  }
+
+  function exportRecordsBlock() {
+    return (
+      '<div class="export-records">' +
+      '<button type="button" class="btn btn-secondary" id="btn-export-records">' +
+      FOC.icon('printer', 'icon-small') + '<span>' + t('label.styleFile.exportRecords') + '</span></button>' +
+      '<p class="muted">' + t('label.styleFile.exportRecordsNote') + '</p>' +
+      '</div>'
+    );
+  }
+
+  function wireStyleFile(s, rule) {
+    var planBtn = document.getElementById('btn-change-plan');
+    if (planBtn) {
+      planBtn.addEventListener('click', function () {
+        openChangePlanDialog(s);
+      });
+    }
+
+    var requestBtn = document.getElementById('btn-request');
+    if (requestBtn) {
+      requestBtn.addEventListener('click', openRequestDialog);
+    }
+
+    var reminderBtn = document.getElementById('btn-reminder');
+    if (reminderBtn) {
+      reminderBtn.addEventListener('click', function () {
+        // NFR08: a reminder respects the other person's working hours.
+        FOC.ui.dialog({
+          title: t('label.styleFile.sendReminder'),
+          message: t('label.styleFile.reminderBody', {
+            name: md().people.dewi.name,
+            from: FOC.config.reminderHours.from,
+            to: FOC.config.reminderHours.to,
+            zone: FOC.config.reminderHours.zone
+          }),
+          hideCancel: true,
+          confirmLabel: t('common.close')
+        });
+      });
+    }
+
+    var exportBtn = document.getElementById('btn-export-records');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', function () {
+        if (FOC.ui.showActionResult(FOC.actions.exportOwnRecords('label'), t('toast.exported'))) {
+          window.print();
+        }
+      });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view-doc]'), function (btn) {
+      btn.addEventListener('click', function () {
+        FOC.views.shared.openDocumentDialog(btn.getAttribute('data-view-doc'), VIEWER);
       });
     });
   }
 
-  function renderEvidencePack(params) {
-    renderSidebar('evidencePacks');
-    var main = document.getElementById('app-main');
-    var style = getStyle(params.id);
+  function openChangePlanDialog(s) {
+    FOC.ui.dialog({
+      title: t('fabricPlan.change'),
+      bodyHtml:
+        '<p class="field-help">' + t('fabricPlan.helper') + '</p>' +
+        fabricPlanRadios(s.fabricPlan, s.fabricCountry || 'CN'),
+      confirmLabel: t('common.save'),
+      onOpen: wireFabricPlanRadios,
+      onConfirm: function () {
+        var chosen = readFabricPlan();
+        var result = FOC.actions.changeFabricPlan(chosen.plan, chosen.country);
+        if (!FOC.ui.showActionResult(result, t('toast.planChanged'))) {
+          return false;
+        }
+        FOC.router.rerender();
+        return true;
+      }
+    });
+  }
 
-    if (!style) {
-      main.innerHTML = '<section>' + FOC.ui.emptyState('circleX', t('styleFile.notFound')) + '</section>';
-      return;
-    }
+  // -------------------------------------------------------------- L-03R
 
-    var rule = FOC.mockData.computeRuleResult(style);
-    var docStatus = FOC.mockData.computeDocumentStatus(style);
+  /** The compact read-only view: enough to understand, nothing to do. */
+  function renderCompactStyle(s) {
+    shell(
+      'styles',
+      '<nav class="breadcrumb"><a href="#/label/dashboard">' + t('nav.styles') + '</a></nav>' +
+        FOC.ui.pageTitle(s.name) +
+        '<p class="style-meta">' + esc(s.id) + ' · ' + t('style.hs') + ' ' + esc(s.hsSubheading) +
+        ' · ' + esc(md().companies[s.producer].name) + '</p>' +
+        FOC.ui.card(
+          '',
+          '<div class="badge-row">' +
+            FOC.ui.badge(s.result, t('result.' + s.result)) +
+            FOC.ui.docBadge({ state: s.docState, complete: s.docComplete, total: s.docTotal }) +
+            '</div>' +
+            '<p class="result-meta">' + t(s.ruleNameKey) + '</p>' +
+            '<p class="result-reason">' + t(s.reasonKey) + '</p>' +
+            '<p class="muted">' + t('style.lastUpdate') + ': ' + FOC.format.date(s.lastUpdate) + '</p>' +
+            FOC.ui.legalNote() +
+            FOC.ui.notice('info', t('readonly.note'))
+        )
+    );
+  }
 
-    if (rule.kind !== 'meets' || !docStatus.complete) {
-      main.innerHTML =
-        '<section><h1>' + t('evidencePack.title') + '</h1>' + FOC.ui.emptyState('package', t('evidencePack.notEligible')) + '</section>';
-      return;
-    }
+  // -------------------------------------------------------------- L-04
 
-    var fee = Math.min(
-      style.shipment.invoiceValueEur * (FOC.config.dutyFeeRatePercent / 100),
-      FOC.config.dutyFeeCapEur
+  /**
+   * The request dialog. Two details matter here:
+   *
+   *  - The required items cannot be unticked. They follow from the rule,
+   *    not from a preference, and pretending otherwise would invite a
+   *    request that can never produce a positive self-check.
+   *  - The deadline time is always read as Jakarta time, whatever the
+   *    label's own clock says, because the deadline is Dewi's.
+   */
+  function openRequestDialog() {
+    var dewi = md().people.dewi;
+    var lang = FOC.i18n.current === 'de' ? 'de' : 'en';
+    var defaultMessage = md().requestMessage[lang];
+    var defaultDue = { day: '2028-09-15', time: '17:00' };
+
+    var itemsHtml =
+      '<ul class="request-items">' +
+      ['E0', 'E1', 'E2', 'E3']
+        .map(function (id) {
+          var note = id === 'E2' ? ' <span class="muted">(' + t('item.millViaProducer') + ')</span>' : '';
+          return (
+            '<li>' + FOC.icon('squareCheck', 'icon-small') +
+            '<span>' + t('item.' + id + '.title') + note + '</span></li>'
+          );
+        })
+        .join('') +
+      '</ul>' +
+      '<p class="muted">' + t('item.requiredForRule') + '</p>';
+
+    FOC.ui.dialog({
+      title: t('label.request.title'),
+      bodyHtml:
+        '<h3>' + t('label.request.recipient') + '</h3>' +
+        FOC.ui.personCard('dewi') +
+        '<h3>' + t('label.request.items') + '</h3>' + itemsHtml +
+        '<h3>' + t('label.request.deadline') + '</h3>' +
+        '<div class="field-row">' +
+        '<div class="field"><label for="req-date">' + t('label.request.deadline') + '</label>' +
+        '<input type="date" id="req-date" value="' + defaultDue.day + '" /></div>' +
+        '<div class="field"><label for="req-time">' + t('time.wib') + '</label>' +
+        '<input type="time" id="req-time" value="' + defaultDue.time + '" /></div>' +
+        '</div>' +
+        '<p class="field-help">' + t('label.request.deadlineZoneNote') + '</p>' +
+        '<p class="deadline-preview" id="req-preview"></p>' +
+        '<div class="field"><label for="req-message">' + t('label.request.message') + '</label>' +
+        '<textarea id="req-message" rows="6">' + esc(defaultMessage) + '</textarea></div>' +
+        FOC.ui.notice('info', t('label.request.translationHint')) +
+        FOC.ui.notice('info', t('honorific.tip')),
+      confirmLabel: t('label.request.send'),
+      onOpen: function () {
+        function updatePreview() {
+          var day = document.getElementById('req-date').value || defaultDue.day;
+          var time = document.getElementById('req-time').value || defaultDue.time;
+          document.getElementById('req-preview').innerHTML = t('label.request.deadlineResult', {
+            timePair: FOC.format.timePair(FOC.format.deadlineFromJakarta(day, time), VIEWER)
+          });
+        }
+        document.getElementById('req-date').addEventListener('change', updatePreview);
+        document.getElementById('req-time').addEventListener('change', updatePreview);
+        updatePreview();
+      },
+      onConfirm: function () {
+        var day = document.getElementById('req-date').value || defaultDue.day;
+        var time = document.getElementById('req-time').value || defaultDue.time;
+        var text = document.getElementById('req-message').value;
+        var dueAt = FOC.format.deadlineFromJakarta(day, time);
+
+        var result = FOC.actions.sendRequest(dueAt, text, lang);
+        var sent = FOC.ui.showActionResult(
+          result,
+          t('toast.requestSent', { name: dewi.name }),
+          function () {
+            FOC.actions.undoSendRequest();
+            FOC.router.rerender();
+          }
+        );
+        if (!sent) {
+          return false;
+        }
+        FOC.router.rerender();
+        return true;
+      }
+    });
+  }
+
+  // -------------------------------------------------------------- L-05
+
+  function renderShipments() {
+    var prev = md().previousShipment;
+    var ship = demo().shipment;
+    var s = md().shipment;
+
+    var prevRow = FOC.ui.card(
+      esc(prev.id) + ' · ' + esc(prev.styleName),
+      '<p>' + t('label.shipments.previous', { date: FOC.format.date(prev.confirmedOn) }) + '</p>' +
+        '<p>' + t('shipment.value') + ': ' + FOC.format.eur(prev.invoiceValueEur) + ' · ' +
+        FOC.format.eur(md().shipmentFee(prev.invoiceValueEur)) + '</p>' +
+        '<p class="muted">' + t('label.shipments.noPackView') + '</p>',
+      'shipment-card'
     );
 
-    var included = style.evidence.filter(function (e) {
-      return e.visibility === 'labelAndBroker';
-    });
-    var restricted = style.evidence.filter(function (e) {
-      return e.visibility !== 'labelAndBroker';
-    });
+    var currentRow = ship ? currentShipmentCard(ship, s) : '';
 
-    main.innerHTML =
-      '<section class="evidence-pack">' +
-      '<div class="no-print">' +
-      '<h1>' + t('evidencePack.title') + ': ' + style.id + '</h1>' +
-      '<div class="field">' +
-      '<label class="checkbox-label">' +
-      '<input type="checkbox" id="duty-claim-checkbox" />' +
-      '<span>' + t('evidencePack.dutyClaimCheckbox') + '</span>' +
-      '</label>' +
-      '</div>' +
-      '<p class="notice notice-info">' + t('evidencePack.feeInfo', { fee: FOC.i18n.format.currency(fee, 'EUR') }) + '</p>' +
-      '<div class="form-actions">' +
-      '<button type="button" class="btn btn-primary" id="btn-print-pack" disabled>' +
-      FOC.icon('printer', 'icon-small') + '<span>' + t('evidencePack.printButton') + '</span></button>' +
-      '<button type="button" class="btn btn-secondary" id="btn-copy-link" disabled>' +
-      FOC.icon('link2', 'icon-small') + '<span>' + t('evidencePack.copyLinkButton') + '</span></button>' +
-      '</div>' +
-      FOC.ui.feedbackLink() +
-      '</div>' +
-      '<div class="pack-preview">' +
-      '<h2>' + t('evidencePack.coverPage') + '</h2>' +
-      '<dl class="overview-grid">' +
-      '<dt>' + t('dashboard.colStyle') + '</dt><dd>' + style.id + ' · ' + style.name + '</dd>' +
-      '<dt>' + t('evidencePack.invoiceValue') + '</dt><dd>' + FOC.i18n.format.currency(style.shipment.invoiceValueEur, 'EUR') + '</dd>' +
-      '<dt>' + t('newStyle.sectionProducer') + '</dt><dd>' + companyName(style.producerId) + '</dd>' +
-      '</dl>' +
-      '<h3>' + t('evidencePack.index') + '</h3>' +
-      '<ul class="plain-list">' +
-      style.evidence.map(function (e) { return '<li>' + t('evidence.' + e.type) + '</li>'; }).join('') +
-      '</ul>' +
-      '<h3>' + t('evidencePack.includedDocuments') + '</h3>' +
-      '<ul class="plain-list">' +
-      (included.length
-        ? included.map(function (e) { return '<li>' + t('evidence.' + e.type) + '</li>'; }).join('')
-        : '<li>' + t('evidencePack.noneIncluded') + '</li>') +
-      '</ul>' +
-      '<h3>' + t('evidencePack.restrictedDocuments') + '</h3>' +
-      '<ul class="plain-list">' +
-      (restricted.length
-        ? restricted.map(function (e) { return '<li>' + t('evidence.' + e.type) + ' — ' + t('evidencePack.heldByExporter') + '</li>'; }).join('')
-        : '<li>' + t('evidencePack.noneRestricted') + '</li>') +
-      '</ul>' +
-      '<p class="rule-version">' + FOC.mockData.legal.ruleVersionLabel + '</p>' +
-      '<p class="legal-note">' + FOC.icon('info', 'icon-small') + ' ' + t('rule.selfCheckNote') + '</p>' +
-      '</div>' +
-      '</section>';
+    shell(
+      'shipments',
+      FOC.ui.pageTitle(t('label.shipments.title')) +
+        (ship ? currentRow : FOC.ui.emptyState('truck', t('label.shipments.empty'))) +
+        prevRow
+    );
 
-    wireEvidencePackEvents();
+    wireShipments(ship);
   }
 
-  function wireEvidencePackEvents() {
-    var checkbox = document.getElementById('duty-claim-checkbox');
-    var printBtn = document.getElementById('btn-print-pack');
-    var copyBtn = document.getElementById('btn-copy-link');
+  function currentShipmentCard(ship, s) {
+    var rule = FOC.rules.ruleResult(VIEWER);
+    var check = FOC.rules.exportCheck();
+    var packed = !!ship.packCreatedAt;
 
-    checkbox.addEventListener('change', function () {
-      printBtn.disabled = !checkbox.checked;
-      copyBtn.disabled = !checkbox.checked;
+    var statusHtml;
+    var actionHtml;
+
+    if (packed) {
+      statusHtml = FOC.ui.badge('complete', t('label.shipments.statusPackCreated'));
+      actionHtml =
+        '<button type="button" class="btn btn-primary" id="btn-view-pack">' +
+        t('label.shipments.viewPack') + '</button>';
+    } else if (rule.result !== FOC.rules.MEETS) {
+      statusHtml = FOC.ui.badge(rule.result, t('label.shipments.statusRuleNotMet', {
+        result: t('result.' + rule.result)
+      }));
+      actionHtml =
+        '<button type="button" class="btn btn-secondary" id="btn-check-export">' +
+        t('label.shipments.checkReadiness') + '</button>';
+    } else if (!check.ok) {
+      statusHtml = FOC.ui.badge('labelAwaitingApproval', t('label.shipments.statusWaitingExporter'));
+      actionHtml =
+        '<button type="button" class="btn btn-secondary" id="btn-check-export">' +
+        t('label.shipments.checkReadiness') + '</button>';
+    } else {
+      statusHtml = FOC.ui.badge('complete', t('label.shipments.statusReady'));
+      actionHtml =
+        '<button type="button" class="btn btn-primary" id="btn-check-export">' +
+        t('label.shipments.createPack') + '</button>';
+    }
+
+    var claimHtml = packed
+      ? '<p>' + t('shipment.claimDate') + ': ' +
+        (ship.claimDate
+          ? esc(FOC.format.date(ship.claimDate)) + '</p>' +
+            FOC.ui.notice('info', t('legal.retentionImporter', {
+              date: FOC.format.date(retentionDate(ship.claimDate, md().legal.retentionImporterYears)),
+              years: md().legal.retentionImporterYears
+            }))
+          : t('shipment.claimDateNotRecorded') + '</p>' +
+            '<button type="button" class="btn btn-secondary" id="btn-claim-date">' +
+            FOC.icon('calendar', 'icon-small') + '<span>' + t('shipment.recordClaimDate') + '</span></button>')
+      : '';
+
+    return FOC.ui.card(
+      esc(ship.id) + ' · ' + esc(md().demoStyle.name),
+      '<div class="badge-row">' + statusHtml + '</div>' +
+        '<dl class="data-list">' +
+        dt(t('shipment.quantity'), FOC.format.number(s.quantity) + ' ' + t('unit.pcs')) +
+        dt(t('shipment.invoice'), s.invoiceNumber + ', ' + FOC.format.date(s.invoiceDate)) +
+        dt(t('shipment.value'), FOC.format.eur(s.invoiceValueEur) + ' (' + t(s.termsKey) + ')') +
+        dt(t('shipment.broker'), md().people[s.customsBroker].name + ', ' +
+          md().companies.beispielzoll.name) +
+        '</dl>' +
+        claimHtml +
+        '<div class="form-actions">' + actionHtml + '</div>',
+      'shipment-card'
+    );
+  }
+
+  function retentionDate(isoDate, years) {
+    var d = new Date(isoDate);
+    d.setUTCFullYear(d.getUTCFullYear() + years);
+    return d.toISOString();
+  }
+
+  function wireShipments(ship) {
+    var checkBtn = document.getElementById('btn-check-export');
+    if (checkBtn) {
+      checkBtn.addEventListener('click', function () {
+        FOC.router.navigate('#/label/export/' + md().shipment.id);
+      });
+    }
+    var packBtn = document.getElementById('btn-view-pack');
+    if (packBtn) {
+      packBtn.addEventListener('click', function () {
+        FOC.router.navigate('#/label/pack/' + md().shipment.id);
+      });
+    }
+    var claimBtn = document.getElementById('btn-claim-date');
+    if (claimBtn) {
+      claimBtn.addEventListener('click', openClaimDateDialog);
+    }
+  }
+
+  function openClaimDateDialog() {
+    FOC.ui.dialog({
+      title: t('shipment.recordClaimDate'),
+      bodyHtml:
+        '<div class="field"><label for="claim-date">' + t('shipment.claimDate') + '</label>' +
+        '<input type="date" id="claim-date" value="' + md().shipment.suggestedClaimDate + '" /></div>' +
+        '<p class="field-help">' + t('shipment.claimDateHint') + '</p>',
+      confirmLabel: t('common.save'),
+      onConfirm: function () {
+        var value = document.getElementById('claim-date').value;
+        if (!value) {
+          return false;
+        }
+        if (!FOC.ui.showActionResult(FOC.actions.recordClaimDate(value), t('toast.claimDateRecorded'))) {
+          return false;
+        }
+        FOC.router.rerender();
+        return true;
+      }
     });
+  }
 
-    printBtn.addEventListener('click', function () {
+  // -------------------------------------------------------------- L-06
+
+  /**
+   * The export check. Step 1 lists what has to be true; anything not
+   * yet true is shown as a blocker in neutral words, and Continue stays
+   * disabled. The label is never told that someone is late - only what
+   * is still open.
+   */
+  function renderExportCheck() {
+    var ship = demo().shipment;
+    if (!ship) {
+      FOC.router.navigate('#/label/shipments');
+      return;
+    }
+    if (ship.packCreatedAt) {
+      FOC.router.navigate('#/label/pack/' + md().shipment.id);
+      return;
+    }
+
+    var check = FOC.rules.exportCheck();
+    var s = md().shipment;
+    var fee = md().shipmentFee(s.invoiceValueEur);
+
+    var checkList =
+      '<ul class="check-list">' +
+      checkRow(FOC.rules.ruleResult(VIEWER).result === FOC.rules.MEETS, t('pack.checkRule')) +
+      checkRow(FOC.rules.docStatus().state === 'complete',
+        t('pack.checkItems', { items: 'E1–E3' })) +
+      checkRow(!!style().actualProduction, t('pack.checkActualProduction')) +
+      checkRow(FOC.rules.isComplete('E5'), t('pack.checkInvoice')) +
+      checkRow(true, t('pack.checkRuleVersion')) +
+      '</ul>';
+
+    var blockers = check.blockers.length
+      ? FOC.ui.card(
+          t('pack.blockersTitle'),
+          '<ul class="blocker-list">' +
+            check.blockers.map(function (key) {
+              return '<li>' + FOC.icon('circle', 'icon-small') + ' ' + t(key) + '</li>';
+            }).join('') +
+            '</ul>'
+        )
+      : '';
+
+    var confirmStep = check.ok
+      ? FOC.ui.card(
+          t('pack.confirmTitle'),
+          '<dl class="data-list">' +
+            dt(t('shipment.id'), s.id) +
+            dt(t('shipment.invoice'), t('shipment.statementOnInvoice', { invoice: s.invoiceNumber })) +
+            dt(t('shipment.value'), FOC.format.eur(s.invoiceValueEur)) +
+            dt(t('style.id'), md().demoStyle.id + ' ' + md().demoStyle.name) +
+            '</dl>' +
+            '<p class="fee-box">' + t('pack.feeBox', {
+              rate: md().fees.shipmentRatePercent,
+              value: FOC.format.eur(s.invoiceValueEur),
+              fee: FOC.format.eur(fee),
+              cap: FOC.format.eur(md().fees.shipmentCapEur)
+            }) + '</p>' +
+            '<div class="checkbox-row">' +
+            '<input type="checkbox" id="claim-confirm" />' +
+            '<label for="claim-confirm">' + t('pack.claimCheckbox') + '</label>' +
+            '</div>' +
+            '<div class="form-actions">' +
+            '<button type="button" class="btn btn-primary" id="btn-create-pack" disabled>' +
+            t('pack.create') + '</button></div>'
+        )
+      : '';
+
+    shell(
+      'shipments',
+      '<nav class="breadcrumb"><a href="#/label/shipments">' + t('nav.shipments') + '</a></nav>' +
+        FOC.ui.pageTitle(t('label.shipments.createPack')) +
+        FOC.ui.card(t('pack.checkTitle'), checkList) +
+        blockers +
+        confirmStep
+    );
+
+    var checkbox = document.getElementById('claim-confirm');
+    var createBtn = document.getElementById('btn-create-pack');
+    if (checkbox && createBtn) {
+      checkbox.addEventListener('change', function () {
+        createBtn.disabled = !checkbox.checked;
+      });
+      createBtn.addEventListener('click', function () {
+        var result = FOC.actions.createEvidencePack(checkbox.checked);
+        if (FOC.ui.showActionResult(result, t('toast.packCreated'))) {
+          FOC.router.navigate('#/label/pack/' + md().shipment.id);
+        }
+      });
+    }
+  }
+
+  function checkRow(done, text) {
+    return (
+      '<li class="' + (done ? 'is-done' : 'is-open') + '">' +
+      FOC.icon(done ? 'circleCheck' : 'circle', 'icon-small') + ' ' + esc(text) + '</li>'
+    );
+  }
+
+  // -------------------------------------------------------------- L-07
+
+  /**
+   * The evidence pack, laid out to be printed. Its index is built from
+   * the visibility rules: a document the producer kept to itself is
+   * listed as held by the exporter, with a plain sentence about how
+   * customs can still get it. The pack never hides that a document
+   * exists - only its contents.
+   */
+  function renderPack() {
+    var ship = demo().shipment;
+    if (!ship || !ship.packCreatedAt) {
+      FOC.router.navigate('#/label/shipments');
+      return;
+    }
+
+    var s = md().shipment;
+    var d = md().demoStyle;
+    var legal = md().legal;
+    var anna = md().people.anna;
+
+    var indexRows = FOC.rules.EARLY_ITEMS.map(function (id) {
+      var visible = FOC.rules.labelMaySee(id);
+      return (
+        '<tr><td>' + id + '</td><td>' + t('item.' + id + '.title') + '</td>' +
+        '<td>' + (visible
+          ? FOC.icon('circleCheck', 'icon-small') + ' ' + t('pack.included')
+          : FOC.icon('lock', 'icon-small') + ' ' + t('pack.heldByExporter')) + '</td></tr>'
+      );
+    }).join('');
+
+    var e4Line = style().actualProduction
+      ? '<p>' + t('pack.e4Line', { date: FOC.format.date(style().actualProduction.confirmedAt) }) + '</p>'
+      : '';
+
+    shell(
+      'shipments',
+      '<nav class="breadcrumb no-print"><a href="#/label/shipments">' + t('nav.shipments') + '</a></nav>' +
+        '<div class="pack-toolbar no-print">' +
+        '<button type="button" class="btn btn-primary" id="btn-print-pack">' +
+        FOC.icon('printer', 'icon-small') + '<span>' + t('common.print') + '</span></button>' +
+        '<button type="button" class="btn btn-secondary" id="btn-share-pack">' +
+        FOC.icon('share2', 'icon-small') + '<span>' + t('pack.share') + '</span></button>' +
+        '</div>' +
+        '<article class="pack-doc">' +
+        // 1. Cover
+        '<header class="pack-cover">' +
+        '<h1>' + t('pack.title') + '</h1>' +
+        '<dl class="data-list">' +
+        dt(t('shipment.id'), s.id) +
+        dt(t('pack.importer'), md().companies.musterlabel.name + ', ' + md().companies.musterlabel.city) +
+        dt(t('pack.exporter'), md().companies.contohgarmen.name + ', ' + md().companies.contohgarmen.city) +
+        dt(t('shipment.invoice'), s.invoiceNumber + ', ' + FOC.format.date(s.invoiceDate) + ', ' +
+          FOC.format.eur(s.invoiceValueEur)) +
+        dt(t('shipment.claimDate'), ship.claimDate
+          ? FOC.format.date(ship.claimDate)
+          : t('shipment.claimDateNotRecorded')) +
+        '</dl>' +
+        '<p>' + t('pack.statementIncluded') + '</p>' +
+        '<p>' + t('pack.createdBy', { date: FOC.format.date(ship.packCreatedAt), name: anna.name }) + '</p>' +
+        '<p class="legal-note">' + t('pack.preparedFor') + '</p>' +
+        '</header>' +
+        // 2. Product and rule
+        '<section><h2>' + t('pack.sectionProductRule') + '</h2>' +
+        '<dl class="data-list">' +
+        dt(t('style.id'), d.id + ' ' + d.name) +
+        dt(t('style.cn'), d.cnCode) +
+        dt(t('rule.ruleText'), legal.ruleQuote) +
+        dt(t('rule.selfCheck'), t('result.' + FOC.rules.ruleResult(VIEWER).result)) +
+        dt('', FOC.rules.reasonText(VIEWER)) +
+        dt('', legal.annex + ' · ' + legal.ruleSet) +
+        '</dl></section>' +
+        // 3. The commercial invoice that carries the statement
+        '<section><h2>' + t('pack.sectionInvoice') + '</h2>' +
+        documentBlock('E5') +
+        '</section>' +
+        // 4. Evidence index
+        '<section><h2>' + t('pack.sectionIndex') + '</h2>' +
+        '<p>' + t('pack.e0Line', {
+          knitting: FOC.rules.knittingText(VIEWER),
+          makingUp: FOC.rules.makingUpText()
+        }) + '</p>' + e4Line +
+        '<table class="checklist-table"><tbody>' + indexRows + '</tbody></table>' +
+        includedDocuments() +
+        '</section>' +
+        // 5. History
+        '<section><h2>' + t('pack.sectionHistory') + '</h2>' + FOC.ui.historyList(VIEWER) + '</section>' +
+        // 6. Record keeping
+        '<section><h2>' + t('pack.sectionRecords') + '</h2>' +
+        '<p>' + t('pack.recordsNote') + '</p>' +
+        (ship.claimDate
+          ? '<p>' + t('legal.retentionImporter', {
+              date: FOC.format.date(retentionDate(ship.claimDate, legal.retentionImporterYears)),
+              years: legal.retentionImporterYears
+            }) + '</p>'
+          : '') +
+        '<p class="muted">' + t('legal.retentionStorageNote') + '</p>' +
+        '</section>' +
+        '</article>'
+    );
+
+    document.getElementById('btn-print-pack').addEventListener('click', function () {
       window.print();
     });
-
-    copyBtn.addEventListener('click', function () {
-      var demoLink = window.location.href.split('#')[0] + '#' + window.location.hash.slice(1) + '-demo-share';
-      copyTextWithFallback(demoLink);
+    document.getElementById('btn-share-pack').addEventListener('click', function () {
+      var broker = md().people[md().shipment.customsBroker];
+      FOC.ui.dialog({
+        title: t('pack.shareDialogTitle'),
+        bodyHtml:
+          '<p>' + t('pack.shareDialogBody', {
+            name: broker.name,
+            company: md().companies.beispielzoll.name
+          }) + '</p>' +
+          '<p><code>https://share.example/pack/' + esc(md().shipment.id) + '</code></p>' +
+          '<p class="muted">' + t('pack.shareDialogNote') + '</p>',
+        hideCancel: true,
+        confirmLabel: t('common.close')
+      });
     });
   }
 
-  /** Clipboard API needs a secure context, which file:// is not - fall back to a selectable dialog. */
-  function copyTextWithFallback(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard
-        .writeText(text)
-        .then(function () {
-          FOC.ui.toast(t('evidencePack.linkCopiedToast'));
-        })
-        .catch(function () {
-          showCopyFallback(text);
-        });
-    } else {
-      showCopyFallback(text);
+  /** Every document the label may actually include, with its fields. */
+  function includedDocuments() {
+    return FOC.rules.EARLY_ITEMS.filter(function (id) {
+      return FOC.rules.labelMaySee(id);
+    })
+      .map(function (id) {
+        return '<div class="pack-doc-block"><h3>' + t('item.' + id + '.title') + '</h3>' +
+          documentBlock(id) + '</div>';
+      })
+      .join('');
+  }
+
+  function documentBlock(itemId) {
+    var item = FOC.rules.item(itemId);
+    if (!item || item.state !== 'complete') {
+      return '';
     }
+    var doc = md().documentForItem(itemId);
+    return (
+      '<figure class="doc-figure">' +
+      '<img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" />' +
+      '</figure>' +
+      FOC.views.shared.fieldTable(itemId)
+    );
   }
 
-  function showCopyFallback(text) {
-    FOC.ui.confirmDialog({
-      title: t('evidencePack.copyLinkButton'),
-      message: '<p id="copy-fallback-hint">' + t('evidencePack.copyFallbackHint') + '</p><input type="text" readonly value="' + text + '" class="copy-fallback-input" id="copy-fallback-input" aria-labelledby="copy-fallback-hint" />',
-      confirmLabel: t('common.close'),
-      hideCancel: true,
-      onConfirm: function () {}
-    });
-    var input = document.getElementById('copy-fallback-input');
-    if (input) {
-      input.focus();
-      input.select();
-    }
-  }
-
-  // ---------- L6 Company ----------
-
-  function renderCompany() {
-    renderSidebar('company');
-    var main = document.getElementById('app-main');
-    var company = FOC.mockData.companies.label;
-    var team = [FOC.mockData.people.sourcingStaff];
-
-    main.innerHTML =
-      '<section>' +
-      '<h1>' + t('nav.company') + '</h1>' +
-      '<div class="panel">' +
-      '<h2>' + company.name + '</h2>' +
-      '<p>' + company.country + '</p>' +
-      '<p class="verification-badge">' + FOC.icon('shieldCheck', 'icon-small') + ' ' + t('company.vatChecked', { vatId: company.vatId }) + '</p>' +
-      '</div>' +
-      '<div class="panel">' +
-      '<h2>' + t('company.team') + '</h2>' +
-      '<ul class="plain-list">' +
-      team.map(function (p) { return '<li>' + p.name + ' — ' + t('role.label') + '</li>'; }).join('') +
-      '</ul>' +
-      '</div>' +
-      '</section>';
-  }
+  // ------------------------------------------------------------- routes
 
   function registerRoutes() {
     FOC.router.register('#/label/dashboard', renderDashboard);
-    FOC.router.register('#/label/new-style', renderNewStyle);
+    FOC.router.register('#/label/new', renderNewStyle);
     FOC.router.register('#/label/style/:id', renderStyleFile);
-    FOC.router.register('#/label/evidence-packs', renderEvidencePacksList);
-    FOC.router.register('#/label/style/:id/evidence-pack', renderEvidencePack);
-    FOC.router.register('#/label/company', renderCompany);
+    FOC.router.register('#/label/shipments', renderShipments);
+    FOC.router.register('#/label/export/:id', renderExportCheck);
+    FOC.router.register('#/label/pack/:id', renderPack);
   }
 
-  return { registerRoutes: registerRoutes, renderSidebar: renderSidebar };
+  return {
+    registerRoutes: registerRoutes,
+    shell: shell,
+    dt: dt,
+    retentionDate: retentionDate
+  };
 })();

@@ -18,8 +18,34 @@ FOC.router = (function () {
   var routes = [];
   var notFoundHandler = null;
 
+  /**
+   * Splits a hash into path segments. A "?key=value" tail is NOT part of
+   * the path: screens use it for a tab or a filter (#/label/style/X?tab=rule),
+   * and it must not end up inside the last route parameter.
+   */
   function toSegments(path) {
-    return path.replace(/^#?\/?/, '').replace(/\/$/, '').split('/').filter(Boolean);
+    return path
+      .split('?')[0]
+      .replace(/^#?\/?/, '')
+      .replace(/\/$/, '')
+      .split('/')
+      .filter(Boolean);
+  }
+
+  /** The value of one "?key=value" parameter in the current hash. */
+  function queryParam(name) {
+    var tail = currentHash().split('?')[1];
+    if (!tail) {
+      return null;
+    }
+    var found = null;
+    tail.split('&').forEach(function (pair) {
+      var parts = pair.split('=');
+      if (decodeURIComponent(parts[0]) === name) {
+        found = decodeURIComponent(parts[1] || '');
+      }
+    });
+    return found;
   }
 
   function match(routeSegments, actualSegments) {
@@ -99,6 +125,8 @@ FOC.router = (function () {
     getParams: function (path) {
       return toSegments(path);
     },
+
+    queryParam: queryParam,
 
     /** Re-renders the current route in place, e.g. after a language change. Does not move focus. */
     rerender: function () {

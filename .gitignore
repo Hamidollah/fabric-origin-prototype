@@ -1,1 +1,4 @@
 .DS_Store
+
+# Local tooling for this session, not part of the prototype.
+.claude/launch.json

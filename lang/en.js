@@ -1,365 +1,966 @@
 /*
- * lang/en.js
+ * lang/en.js - English interface strings (the master language).
  *
- * English strings. This is the fallback language: if a key is missing
- * from lang/de.js or lang/id.js, this value is shown instead (see
- * js/i18n.js). English is the reference copy — keep it complete.
+ * English is always complete: it is the course language and the
+ * fallback for every other language (team brief spec/06 section 4).
+ *
+ * House rules for the wording (brief spec/06 section 8). Never write:
+ * missing, overdue, failed, late, error, warning, rejected. Write
+ * instead: still needed, due on, not yet, returned with comment. Thank
+ * the user after a completed action. No rankings or comparisons between
+ * suppliers anywhere.
+ *
+ * One sentence per key, with {placeholders}. Never join fragments into
+ * a sentence in code: word order differs between languages.
  */
 
 window.FOC = window.FOC || {};
-window.FOC.lang = window.FOC.lang || {};
+FOC.lang = FOC.lang || {};
 
 FOC.lang.en = {
   app: {
     name: 'Fabric Origin Check & Learning Circles',
-    shortName: 'Origin Check',
-    tagline: 'Check whether a garment meets the CEPA rules of origin, and learn the rules together.',
-    demoBanner: 'Prototype with demo data',
-    demoDataNote: 'Demo data: all companies and people are fictional'
+    tagline:
+      'Check one garment against the CEPA rules of origin together, collect the evidence, and learn the rules.',
+    protoBar: 'Prototype · fictional data',
+    controls: 'Controls'
   },
 
   lang: {
     en: 'English',
     de: 'Deutsch',
-    id: 'Bahasa Indonesia'
-  },
-
-  header: {
-    viewingAs: 'Viewing as {{role}}',
-    switchRole: 'Switch role',
-    feedback: 'Give feedback'
-  },
-
-  role: {
-    none: 'no role selected',
-    label: 'Sourcing staff (German label)',
-    producer: 'Merchandiser (Indonesian producer)',
-    owner: 'Owner (Indonesian producer)',
-    mill: 'Staff (fabric mill)'
-  },
-
-  start: {
-    roleCardLabelTitle: 'German label',
-    roleCardLabelDesc: 'Sourcing staff. Optimized for laptops.',
-    roleCardProducerTitle: 'Indonesian producer',
-    roleCardProducerDesc: 'Merchandiser. Optimized for phones.',
-    roleCardOwnerTitle: 'Producer owner',
-    roleCardOwnerDesc: 'Approves and shares evidence. Optimized for phones.',
-    roleCardMillTitle: 'Fabric mill',
-    roleCardMillDesc: 'Mill staff. Optimized for phones.',
-    moderatorToggle: 'For test moderators',
-    moderatorIntro: 'These shortcuts set a prepared state and jump straight to the matching screen.',
-    task1: 'Start task 1',
-    task1Desc: 'Label: create style KT-01 and request evidence',
-    task2: 'Start task 2',
-    task2Desc: 'Merchandiser: upload and confirm evidence',
-    task3: 'Start task 3',
-    task3Desc: 'Owner: approve or return a document',
-    task4: 'Start task 4',
-    task4Desc: 'Label: build the evidence pack',
-    resetDemo: 'Reset demo',
-    resetConfirmTitle: 'Reset the demo?',
-    resetConfirmMessage: 'This clears every change you made and restores the original demo data on this device.',
-    translationCheck: 'Translation check',
-    translationCheckHeading: 'Translation check',
-    translationCheckAllGood: '0 missing keys. All UI strings exist in this language.',
-    translationCheckMissing: '{{count}} missing key(s) in {{lang}}, shown in English as a fallback:',
-    memoryFallbackNotice: 'Your browser is blocking local storage, so changes will not be saved after you close this tab.'
-  },
-
-  nav: {
-    dashboard: 'Dashboard',
-    evidencePacks: 'Evidence packs',
-    learn: 'Learn',
-    circles: 'Circles',
-    company: 'Company',
-    tasks: 'Tasks',
-    approvals: 'Approvals',
-    styles: 'Styles',
-    profile: 'Profile'
+    id: 'Bahasa Indonesia',
+    xx: 'Pseudo-locale (text expansion)'
   },
 
   common: {
     cancel: 'Cancel',
     confirm: 'Confirm',
-    undo: 'Undo',
+    save: 'Save',
+    saveAndCheck: 'Save and run the self-check',
     close: 'Close',
     back: 'Back',
-    save: 'Save',
-    loading: 'Loading…',
-    selectOption: 'Select…'
-  },
-
-  placeholder: {
-    comingSoon: 'This screen is built in a later stage of the prototype.'
-  },
-
-  dashboard: {
-    colStyle: 'Style',
-    colProducer: 'Producer',
-    colRuleResult: 'Rule result',
-    colDocStatus: 'Documents',
-    colDeadline: 'Next deadline',
-    newStyle: 'New style',
-    empty: 'No styles yet. Create your first style to get started.',
-    noDeadline: 'Not requested yet'
-  },
-
-  newStyle: {
-    title: 'New style',
-    sectionIdentity: 'Style',
-    styleId: 'Style number',
-    styleName: 'Style name',
-    styleNamePlaceholder: 'e.g. Basic knit T-shirt',
-    sectionGarment: 'Garment',
-    garmentType: 'Garment type',
-    hsHeading: 'HS heading',
-    hsHint: 'Suggested for this garment type: {{code}}. You can change it.',
-    sectionMaterials: 'Materials',
-    materials: 'Materials',
-    materialsPlaceholder: 'e.g. 100% cotton single jersey, 180 g/m²',
-    plannedOrderQty: 'Planned order quantity',
-    sectionProduction: 'Production steps',
-    stepFabric: 'Fabric made (knitted or woven)',
-    stepCutSew: 'Garment made up (cut and sewn)',
-    country: 'Country',
-    region: 'Region',
-    regionPlaceholder: 'e.g. West Java',
-    sectionProducer: 'Producer',
-    producerHint: 'Only one producer is set up in this demo.',
-    submit: 'Create style',
-    errorRequired: 'Please fill in this field.',
-    errorQty: 'Enter a quantity of at least 1.',
-    errorDuplicateId: 'A style with this number already exists.',
-    createdToast: 'Style {{id}} created.'
-  },
-
-  garmentType: {
-    knitTshirt: 'T-shirt, knitted',
-    knitPolo: 'Polo shirt, knitted',
-    wovenShirt: 'Shirt, woven',
-    wovenDress: 'Dress, woven'
-  },
-
-  country: {
-    indonesia: 'Indonesia',
-    eu: 'European Union',
-    other: 'Other country'
-  },
-
-  productionStep: {
-    knitting: 'knitting',
-    weaving: 'weaving',
-    cuttingSewing: 'cutting and sewing'
-  },
-
-  styleFile: {
-    overview: 'Overview',
-    productionSteps: 'Production steps:',
-    ruleSelfCheck: 'Rule self-check',
-    evidenceChecklist: 'Evidence checklist',
-    history: 'History',
-    notFound: 'This style could not be found.',
-    requestEvidence: 'Request evidence',
-    createEvidencePack: 'Create evidence pack',
-    learnMore: 'Learn more about this rule'
-  },
-
-  rule: {
-    result: {
-      meets: 'Meets the rule',
-      unclear: 'Unclear',
-      fail: 'Does not meet the rule'
-    },
-    reason: {
-      unclear: 'Unclear because {{missing}}.',
-      missingBoth: 'the knitting location and the cutting and sewing location are not yet confirmed by evidence',
-      missingFabric: 'the knitting location is not yet confirmed by evidence',
-      missingCutSew: 'the cutting and sewing location is not yet confirmed by evidence',
-      meets: 'Meets the rule because the fabric is made in {{fabricCountry}} and the garment is cut and sewn in {{cutSewCountry}}.',
-      fail: 'Does not meet the rule because the {{step}} happens in {{country}}, outside Indonesia and the EU.'
-    },
-    selfCheckNote: 'Self-check, not a legal decision',
-    seeAlternatives: 'See alternatives'
-  },
-
-  docStatus: {
-    complete: 'Complete',
-    partial: '{{confirmed}} of {{total}} complete',
-    itemComplete: 'Confirmed',
-    itemNeeded: 'Document still needed'
-  },
-
-  evidence: {
-    productionRecord: 'Production record',
-    fabricInvoice: 'Fabric invoice',
-    millStatement: 'Mill statement',
-    responsible: 'Responsible',
-    dueOn: 'due {{date}}'
-  },
-
-  visibility: {
-    labelAndBroker: 'Also the label and its customs broker',
-    producerExporterOnly: 'Producer and exporter only (the label sees only the status)',
-    title: 'Who may see this document',
-    customsNote: 'Lawful customs checks remain possible either way.',
-    submit: 'Submit'
-  },
-
-  requestEvidence: {
-    title: 'Request evidence',
-    dueDate: 'Due date',
-    message: 'Message to the producer',
-    messageTemplate: 'Dear {{producer}} team, to complete the origin check for this style we kindly ask you to provide the evidence listed below. Thank you for your support.',
-    responsibleCompany: 'Responsible company',
-    send: 'Send request',
-    sentToast: 'Evidence requested.'
-  },
-
-  evidencePack: {
-    title: 'Evidence pack',
-    dutyClaimCheckbox: 'I decide to use this evidence for a duty claim. The self-check is not a legal decision.',
-    feeInfo: 'Fee information only: 1% of the invoice value, at most €1,500 (here {{fee}}).',
-    printButton: 'Print or save as PDF',
-    copyLinkButton: 'Copy share link (demo)',
-    coverPage: 'Cover page',
-    invoiceValue: 'Invoice value',
-    index: 'Index',
-    includedDocuments: 'Included documents',
-    noneIncluded: 'No documents are shared with the label for this shipment.',
-    restrictedDocuments: 'Restricted documents',
-    heldByExporter: 'Held by the exporter',
-    noneRestricted: 'None',
-    noneEligible: 'No evidence pack is ready yet. A style needs to meet the rule with complete documents first.',
-    notEligible: 'This evidence pack is available once the rule self-check meets the rule and all documents are complete.',
-    linkCopiedToast: 'Link copied (demo).',
-    copyFallbackHint: 'Copying is blocked in this preview. Select and copy the link below:'
-  },
-
-  history: {
-    styleCreated: 'created the style',
-    evidenceRequested: 'requested evidence',
-    evidenceUploaded: 'uploaded a document',
-    approved: 'approved and shared',
-    returned: 'returned a document with a comment',
-    fieldCorrectedDetail: 'corrected {{field}} from "{{from}}" to "{{to}}"'
-  },
-
-  company: {
-    identityConfidential: 'identity confidential',
-    vatChecked: 'VAT ID checked ({{vatId}})',
-    team: 'Team'
-  },
-
-  deadline: {
-    jakarta: 'Jakarta',
-    berlin: 'Berlin'
-  },
-
-  tasks: {
-    title: 'My tasks',
-    empty: 'No open requests right now.',
-    nextStep: 'Next step',
-    viewDetails: 'View details',
-    showFullChecklist: 'Show full checklist'
-  },
-
-  request: {
-    why: {
-      productionRecord: 'We need proof of where the garment was cut and sewn.',
-      fabricInvoice: 'We need the fabric invoice to confirm the fabric purchase.',
-      millStatement: 'We need a statement from the mill on where the fabric was knitted.'
-    },
-    learnLink: 'Learn more about this rule',
-    dueDate: 'Due date',
-    notRequestedYet: 'This has not been requested yet.',
-    machineTranslation: 'Machine translation',
-    original: 'Original ({{lang}})',
-    start: 'Start',
-    waitingApproval: 'Waiting for owner approval',
-    shared: 'Shared',
-    returnedBadge: 'Returned with comment',
-    returnedComment: 'Comment from the owner',
-    uploadNewVersion: 'Upload new version',
-    submittedSummary: 'Submitted {{date}}',
-    fileLabel: 'File',
-    notFound: 'This request could not be found.'
-  },
-
-  upload: {
-    title: 'Upload',
-    takePhoto: 'Take photo',
-    chooseFile: 'Choose file',
-    useSample: 'Use sample document',
-    deviceNote: 'The file never leaves this device.',
-    progress: 'Uploading…',
-    offline: 'Waiting for connection. Your upload continues automatically.'
-  },
-
-  checkFields: {
-    title: 'Check fields',
-    aiUnconfirmed: 'AI · unconfirmed',
-    pleaseCheck: 'Please check',
-    tapToEnlarge: 'Tap to enlarge',
-    confirmCheckbox: 'I compared all fields with the original document',
-    confirmButton: 'Confirm and continue'
-  },
-
-  aiField: {
-    cutSewLocation: 'Cutting and sewing location',
-    productionDate: 'Production date',
-    invoiceAmount: 'Invoice amount (IDR)',
-    invoiceDate: 'Invoice date',
-    knitLocation: 'Knitting location',
-    fabricWeight: 'Fabric weight',
-    knitDate: 'Knitting date'
-  },
-
-  approvals: {
-    title: 'Approvals',
-    empty: 'No approvals waiting right now.',
-    summary: 'Summary',
-    approveShare: 'Approve and share',
-    returnComment: 'Return with comment',
-    approvedToast: 'Approved and shared.',
-    returnDialogTitle: 'Return with comment',
-    returnPlaceholder: 'Add a short, polite comment…',
-    returnSend: 'Send',
-    returnedToast: 'Returned to the merchandiser.',
-    uploadedBy: 'Submitted by',
-    chip1: 'Please use the sample document template.',
-    chip2: 'The photo is a little blurry - could you retake it?',
-    chip3: 'Please double-check the date on this document.'
-  },
-
-  profile: {
-    nibChecked: 'NIB checked by the community manager ({{nib}})',
-    ownerApprovalSwitch: 'Owner approves before sharing',
+    next: 'Continue',
+    submit: 'Submit',
+    send: 'Send',
+    open: 'Open',
+    view: 'View',
+    edit: 'Edit',
+    print: 'Print or save as PDF',
+    copy: 'Copy text',
+    copied: 'Copied.',
+    copyFallback: 'Please select the text and copy it.',
+    undo: 'Undo',
+    yes: 'Yes',
+    no: 'No',
+    on: 'on',
+    off: 'off',
+    none: '–',
+    optional: 'optional',
+    required: 'required',
+    readOnly: 'Read-only',
+    thanks: 'Thank you.',
+    notInPrototype: 'Not part of the prototype.',
+    selfCheckNote: 'Self-check, not a legal decision.',
+    importerResponsible: 'Self-check, not a legal decision. The importer is responsible for the duty claim.',
+    demoData: 'Demo data: all companies, people and documents are fictional.',
+    showMore: 'Show more',
+    showLess: 'Show less',
+    search: 'Search',
+    searchPlaceholder: 'Search…',
+    noResults: 'Nothing matches your search yet.',
+    heldLock: 'Held by the producer',
     language: 'Language'
   },
 
+  nav: {
+    styles: 'Styles',
+    shipments: 'Shipments',
+    learn: 'Learn',
+    glossary: 'Glossary',
+    cases: 'Case library',
+    circles: 'Learning circles',
+    company: 'Company',
+    tasks: 'Tasks',
+    approvals: 'Approvals',
+    profile: 'Profile'
+  },
+
+  header: {
+    viewingAs: 'Viewing as {role}',
+    switchPersona: 'Switch persona',
+    feedback: 'Give feedback',
+    verified: 'Verified'
+  },
+
+  time: {
+    berlin: 'Berlin',
+    jakarta: 'Jakarta',
+    wib: 'WIB',
+    due: 'Due {when}',
+    on: 'on {date}',
+    at: 'at {when}'
+  },
+
+  country: {
+    ID: 'Indonesia',
+    DE: 'Germany',
+    EU: 'European Union',
+    CN: 'China',
+    VN: 'Vietnam',
+    TR: 'Türkiye',
+    IN: 'India',
+    OTHER: 'another country'
+  },
+
+  unit: {
+    kg: 'kg',
+    pcs: 'pcs',
+    gsm: 'g/m²'
+  },
+
+  result: {
+    MEETS: 'Meets the rule',
+    DOES_NOT_MEET: 'Does not meet the rule',
+    UNCLEAR: 'Unclear'
+  },
+
+  docStatus: {
+    complete: 'Complete ({complete} of {total})',
+    partial: 'Still needed ({complete} of {total} complete)',
+    notRequested: 'Not requested'
+  },
+
+  itemState: {
+    needed: 'Still needed',
+    requested: 'Requested from the mill',
+    awaitingApproval: 'Waiting for owner approval',
+    returned: 'Returned with comment',
+    complete: 'Complete',
+    completeHeld: 'Complete · held by the producer',
+    labelInProgress: 'In progress at the producer',
+    labelAwaitingApproval: 'Waiting for approval at the producer'
+  },
+
+  visibility: {
+    producer: 'PT Contoh Garmen Bandung only',
+    producerAndLabel: 'PT Contoh Garmen Bandung and Musterlabel GmbH',
+    millAndProducer: 'PT Contoh Rajut Majalaya and PT Contoh Garmen Bandung',
+    question: 'Who can see this document?',
+    producerOption: 'Only PT Contoh Garmen Bandung (our company)',
+    producerAndLabelOption: 'PT Contoh Garmen Bandung and Musterlabel GmbH',
+    fixedNote: 'For this document the visibility is fixed: {value}',
+    labelWillSee: 'Musterlabel will see: {value}',
+    labelSeesStatusOnly: '{document} – {state} – held by you',
+    labelSeesDocument: 'the document with all confirmed fields',
+    customsNote:
+      'If customs needs the document later, you can share it yourself, or the request comes to you through the ' +
+      'Indonesian authorities (CEPA Art. 3.25).',
+    millNote:
+      'Visible to: PT Contoh Garmen Bandung (your customer). Further sharing needs your consent (not part of the ' +
+      'prototype).'
+  },
+
+  // ------------------------------------------------------------ the rule
+
+  rule: {
+    selfCheck: 'Rule self-check',
+    documents: 'Documents',
+    name: {
+      ch61: 'Chapter 61, knitting and making-up',
+      ch62: 'Chapter 62, weaving and making-up, or making-up preceded by printing'
+    },
+    ruleLine: 'Rule: CEPA Annex 3-B, Chapter 61 – knitting and making-up (including cutting)',
+    versionLine: 'Rule text: negotiated text of 2025 (demo) · rule set {ruleSet}',
+    productType: 'Product type',
+    ruleText: 'Rule',
+    plainLanguage: 'In plain language',
+    plainText:
+      'The fabric must be knitted in Indonesia, and the garment must be cut and sewn in Indonesia. The yarn may ' +
+      'be imported. Materials originating in the EU also count (CEPA Art. 3.3), but this case is not checked in ' +
+      'the prototype.',
+    othersRule: 'Other rule in this chapter',
+    othersNotApplicable: 'Not applicable: this garment is cut and sewn.',
+
+    part: {
+      knitting: 'knitting',
+      makingUp: 'making-up',
+      both: 'knitting and making-up'
+    },
+
+    knitting: {
+      indonesiaWithMill: 'Indonesia ({mill})',
+      indonesiaMillHeld: 'Indonesia (mill name held by the producer)'
+    },
+
+    makingUp: {
+      indonesiaOwnFactory: 'Indonesia ({producer})'
+    },
+
+    reason: {
+      R1:
+        'The planned fabric is knitted in {country} and not further processed in Indonesia. For this cut-and-sewn ' +
+        'garment, knitting and making-up must take place in Indonesia.',
+      R2: 'The fabric is not decided yet. The result depends on where the fabric is knitted.',
+      R3:
+        'Production data from {producer} are still needed: where is the fabric knitted, and where is the garment ' +
+        'cut and sewn?',
+      R4:
+        'Knitting: {knittingText}. Making-up including cutting: {makingUpText}. This meets the rule, based on the ' +
+        'data provided by {producer} on {date}.',
+      R5:
+        'Based on the data provided by {producer} on {date}, {failedPart} does not take place in Indonesia.',
+      R6:
+        "The documents do not match each other or the production data yet ({checkList}). Please check the fields " +
+        "and use 'Withdraw and check again' on the document concerned.",
+      R6Label: 'The documents do not match each other or the production data yet. The producer is checking.',
+      R6Mill: 'Please check the knitting record again.'
+    },
+
+    check: {
+      sameLot: 'same fabric lot',
+      sameFabricQuantity: 'same fabric quantity',
+      knittingLocation: 'knitting location',
+      makingUpLocation: 'cutting and sewing location',
+      sameStyleAndQuantity: 'same style and quantity'
+    }
+  },
+
+  legal: {
+    ruleSource: 'Negotiated text of 2025 (demo). To be replaced by the text published in the Official Journal.',
+    statementTitle: 'Statement on origin (CEPA Annex 3-C)',
+    statementDraftLabel: 'Draft – the exporter completes, signs and is responsible',
+    statementFootnote:
+      'Exporter reference number: the field may be left blank if no number has been assigned under Indonesian ' +
+      'rules (Annex 3-C, footnote 4). If a number has been assigned, a signature is not required (footnote 7). ' +
+      'The Indonesian rules for the CEPA are not yet published.',
+    dutyLine:
+      'Duty without CEPA preference: {without} %. With CEPA preference: {with} %. Please confirm the code with ' +
+      'your customs broker.',
+    retentionImporter:
+      'Keep the statement on origin at least until {date} ({years} years from the claim, CEPA Art. 3.22; ' +
+      'national law may require longer).',
+    retentionExporter:
+      'Keep your records at least until {date} ({years} years from the statement; national law may require ' +
+      'longer).',
+    retentionStorageNote:
+      'In the real app the records stay stored for the retention period. In this prototype they are stored only ' +
+      'in your browser.'
+  },
+
+  // -------------------------------------------------- items and documents
+
+  item: {
+    E0: { title: 'Planned production data', short: 'Enter data' },
+    E1: { title: 'Fabric purchase invoice', short: 'Upload' },
+    E2: { title: 'Knitting record of the fabric lot', short: 'Ask your mill' },
+    E3: { title: 'Production order confirmation', short: 'Upload' },
+    E4: { title: 'Confirmation of actual production', short: 'Confirm' },
+    E5: { title: 'Commercial invoice with the statement on origin', short: 'Upload' },
+    providedBy: 'Provided by',
+    responsible: 'Responsible company',
+    millViaProducer: 'your producer asks its mill',
+    requiredForRule: 'Required for this rule'
+  },
+
+  doc: {
+    D1: { title: 'Fabric invoice' },
+    D2: { title: 'Knitting record' },
+    D3: { title: 'Production order confirmation' },
+    D4: { title: 'Commercial invoice with statement on origin' },
+    demoOnly: 'Prototype: demo documents only.',
+    chooseDemo: 'Choose a demo document',
+    takePhoto: 'Take a photo',
+    chooseFile: 'Choose a file',
+    neverLeavesDevice: 'The file never leaves your device. Nothing is uploaded to a server.',
+    reading: 'Reading the document … (AI)',
+    tapToEnlarge: 'Tap the document to enlarge it.',
+    aiBadge: 'AI-read · not confirmed',
+    confirmedByYou: 'Confirmed by you',
+    correctedByYou: 'Corrected by you',
+    correctedBy: 'Corrected by {name}',
+    confirmBanner: 'Please compare each field with the document. Only confirmed fields count.',
+    confirmCount: '{done} of {total} confirmed',
+    withdraw: 'Withdraw and check again',
+    withdrawHint: 'You can take the document back, check the fields again and submit it once more.'
+  },
+
+  field: {
+    supplier: 'Supplier',
+    mill: 'Fabric mill',
+    invoiceNumber: 'Invoice number',
+    invoiceDate: 'Invoice date',
+    orderNumber: 'Order number',
+    buyerPo: "Buyer and buyer's PO",
+    fabric: 'Fabric',
+    fabricLot: 'Fabric lot',
+    lotNumber: 'Lot number',
+    fabricQuantityKg: 'Quantity',
+    quantityPcs: 'Quantity',
+    totalValue: 'Total value',
+    knittingPeriod: 'Knitting period',
+    knittingLocation: 'Knitting location',
+    knittingCountry: 'Knitting country',
+    makingUpCountry: 'Cutting and sewing country',
+    plannedPeriod: 'Planned production period',
+    style: 'Style',
+    statementFound: 'Statement on origin found'
+  },
+
+  // ----------------------------------------------------- people and roles
+
+  role: {
+    label: 'Sourcing manager, German label',
+    producer: 'Export and merchandising staff, Indonesian producer',
+    owner: 'Owner, Indonesian producer',
+    mill: 'Admin, Indonesian fabric mill',
+    none: 'No persona chosen'
+  },
+
+  person: {
+    role: {
+      sourcing: 'Sourcing manager',
+      compliance: 'Compliance',
+      exportStaff: 'Export and merchandising',
+      owner: 'Owner',
+      productionManager: 'Production manager',
+      millAdmin: 'Admin',
+      knittingSupervisor: 'Knitting supervisor',
+      customsBroker: 'Customs broker',
+      communityManager: 'Community manager',
+      ftaAdvisor: 'FTA advisor'
+    },
+    twoStepActive: 'Two-step sign-in active',
+    anonymousMember: 'Anonymous member (verified company)'
+  },
+
+  honorific: {
+    ibu: 'Ibu',
+    bapak: 'Bapak',
+    tip:
+      "Many Indonesians use one name or are addressed by their first name with 'Ibu' (Ms) or 'Bapak' (Mr)."
+  },
+
+  company: {
+    type: {
+      label: 'Fashion label (importer)',
+      producer: 'Garment producer and exporter',
+      mill: 'Fabric mill',
+      broker: 'Customs broker'
+    },
+    typeLabel: 'Type',
+    location: 'Location',
+    identifiers: 'Identifiers',
+    verification: 'Verification',
+    verifiedOn: 'Verified {date}',
+    team: 'Team',
+    ownerApprovalTitle: 'Owner approval before sharing',
+    ownerApprovalExplain:
+      'In many companies the owner decides what is shared with customers. You can switch this on or off.',
+    ownerApprovalOwnerOnly: 'Changed only by the owner.',
+    ownerApprovalFixedOff: 'Owner approval: off (fixed in the prototype).',
+    ownerApprovalEffect:
+      'A change applies to documents submitted after the change. Documents already waiting stay waiting until ' +
+      'the owner decides.',
+    inviteColleague: 'Invite colleague (not in prototype)'
+  },
+
+  verify: {
+    method: {
+      musterlabel:
+        'VAT ID checked automatically (EU VIES); EORI and commercial register checked by hand; authority of the ' +
+        'admin checked by Sari Putri (community manager).',
+      contohgarmen:
+        'NIB document compared with the OSS search by Sari Putri; authority of the admin checked (video call).',
+      contohrajut: 'NIB document compared with the OSS search by Sari Putri; authority of the admin checked.',
+      contohbusana: 'NIB document compared with the OSS search by Sari Putri.'
+    }
+  },
+
+  // ------------------------------------------------------------- history
+
+  history: {
+    title: 'History',
+    provided: 'provided',
+    changed: 'changed',
+    approved: 'approved',
+    returned: 'returned',
+    waitingApproval: 'Waiting for owner approval.',
+    complete: 'Complete.',
+    H1: '{user} created the style file. Case fee {fee} recorded.',
+    H2: 'Self-check: {result}.',
+    H3: '{user} changed the fabric plan to "{plan}". Self-check: {result}.',
+    H4: 'Request sent to {company}, due {deadline}. Fabric plan locked.',
+    H5: '{user} {action} the production data. Self-check: {result}.',
+    H6: '{user} submitted the {document} ({fields} fields confirmed, {corrected} corrected). Visible to: {visibility}. {followUp}',
+    H7: '{user} asked {mill} for the knitting record.',
+    H8: '{user} submitted the {document} ({fields} fields confirmed, {corrected} corrected). Visible to: {visibility}. {followUp}',
+    H9: '{user} submitted the {document}. Visible to: {visibility}.',
+    H10: '{user} {decision} the {document}.',
+    H11: '{user} confirmed the {document} again and submitted it.',
+    H12: '{company} registered shipment {shipmentId} ({quantity} pcs, invoice {invoice}).',
+    H13: '{user} confirmed the actual production (completed as planned).',
+    H14: '{user} submitted the {document}. {followUp}',
+    H15: '{user} created the evidence pack for {shipmentId} and confirmed its use for a duty claim. Fee {fee}.',
+    H16: '{user} recorded the claim date {date}.',
+    HX_withdraw: '{user} withdrew the {document} to check it again.',
+    HX_approvalSetting: '{user} switched the owner approval {state}.',
+    HX_export: '{user} exported own records.',
+    theFabricMill: 'the fabric mill',
+    labelApprovedByProducer: 'Document approved by the producer.',
+    empty: 'Nothing has happened in this style file yet.'
+  },
+
+  // --------------------------------------------- machine-translation block
+
+  mt: {
+    label: 'Machine translation',
+    fromLang: 'Original language: {lang}',
+    showOriginal: 'Show original',
+    hideOriginal: 'Hide original',
+    original: 'Original',
+    simulatedOnly: 'Machine translation is simulated only for the demo texts.'
+  },
+
+  // ---------------------------------------------------- S-00 start page
+
+  start: {
+    subtitle: 'Clickable prototype · all companies, people and documents are fictional',
+    choosePersona: 'Choose a persona to start',
+    device: { desktop: 'Desktop', mobile: 'Mobile' },
+    personaAnna: 'German label, desktop',
+    personaDewi: 'Producer, mobile',
+    personaBudi: 'Producer owner, mobile',
+    personaRina: 'Fabric mill, mobile',
+    footer:
+      'Case study Global Information and Knowledge Management · Hochschule Ruhr West and Telkom University · 2026',
+    memoryFallbackNotice:
+      'Your browser is not storing the demo state, so progress is kept for this session only.'
+  },
+
+  // ------------------------------------------------------- S-01 sign in
+
+  signin: {
+    title: 'Sign in',
+    email: 'E-mail',
+    password: 'Password',
+    submit: 'Sign in',
+    twoStepTitle: 'Two-step verification',
+    twoStepIntro: 'Enter the 6-digit code from your authenticator app.',
+    code: '6-digit code',
+    usePasskey: 'Use a passkey',
+    anyCodeWorks: 'Prototype: any code works.',
+    codeTooShort: 'Please enter six digits.'
+  },
+
+  // -------------------------------------------------- learn, glossary etc.
+
   learn: {
-    glossaryLink: 'Glossary',
-    casesLink: 'Case library',
-    searchLabel: 'Search',
-    glossaryEmpty: 'No terms match your search.',
-    notFound: 'This could not be found.'
+    title: 'Learn cards',
+    intro: 'Short cards on the rules, written for people who are not customs experts.',
+    read: 'Read',
+    example: 'Example',
+    source: 'Source',
+    related: 'Related cards',
+    contentNote: 'Self-check content, not legal advice.',
+    tag: { ch61: 'Chapter 61', ch62: 'Chapter 62', procedures: 'Procedures' }
+  },
+
+  glossary: {
+    title: 'Glossary',
+    intro: 'The terms this app uses, in all three languages. Use these words, not synonyms.',
+    localTerms: 'Local fabric and trade words',
+    needsReview: 'Indonesian term to be confirmed by the Indonesian team',
+    colEn: 'English',
+    colDe: 'Deutsch',
+    colId: 'Bahasa Indonesia'
   },
 
   cases: {
-    filterLabel: 'Filter by result',
-    filterAll: 'All results',
-    empty: 'No cases match your search.'
+    title: 'Case library',
+    intro: 'Anonymised demo cases, reviewed before publishing.',
+    filterAll: 'All',
+    filterCh61: 'Chapter 61',
+    filterCh62: 'Chapter 62',
+    filterCurrent: 'Current',
+    filterOutdated: 'Outdated',
+    statusCurrent: 'Current',
+    statusOutdated: 'Outdated',
+    situation: 'Situation',
+    whatHappened: 'What happened',
+    lesson: 'Lesson',
+    ruleSet: 'Rule set: {ruleSet}',
+    review: 'Demo review: {name} ({role}, fictional) · rule set {ruleSet}',
+    outdatedBanner:
+      'Outdated: this case is based on the demo rule set {ruleSet}. Do not use it for new decisions.',
+    tag: {
+      ch61: 'Chapter 61',
+      ch62: 'Chapter 62',
+      knitting: 'knitting',
+      printing: 'printing',
+      westJava: 'West Java',
+      valueLimit: 'value limit',
+      outdated: 'outdated'
+    }
   },
 
   circles: {
-    writeTitle: 'Write a post',
-    postingAs: 'Posting as {{name}}',
-    placeholder: 'Share a question or tip with the circle…',
-    localOnly: 'Saved on this device only.',
-    postButton: 'Post',
-    postedToast: 'Posted.',
-    anonymous: 'Anonymous',
-    turnedIntoCase: 'Turned into a case'
+    title: 'Learning circles',
+    intro: 'Ask questions and read what others have learned. Moderated by advisors.',
+    members: '{count} members',
+    lastActivity: 'Last activity {date}',
+    languages: 'Languages: {list}',
+    newQuestion: 'New question',
+    goodAnswer: 'Good answer · suggested for the case library',
+    moderatorBadge: 'Moderator',
+    postPlaceholder: 'Write your question or answer…',
+    anonymousToggle: 'Post anonymously to other users',
+    anonymousNote:
+      'Your company stays verified in the background. Moderators can see who you are.',
+    post: 'Post',
+    savedLocally: 'Saved on this device only.',
+    emptyThread: 'No posts in this thread yet.'
+  },
+
+  thread: {
+    thread1: { title: 'Knitted in Majalaya from imported yarn – does it still meet the rule?' },
+    thread2: { title: 'Our customs broker is asking for the statement on origin' },
+    thread3: { title: 'Is a printed logo enough for the printing rule?' }
+  },
+
+  // --------------------------------------------------- the style and demo
+
+  style: {
+    garmentType: { knitTeeCutSewn: 'T-shirt, knitted, cut and sewn' },
+    garmentTypeLabel: 'Garment type',
+    shipmentMonth: { nov2028: 'Shipment November 2028' },
+    name: 'Name',
+    id: 'Style',
+    hs: 'HS subheading',
+    cn: 'CN code',
+    material: 'Material',
+    producer: 'Producer (exporter)',
+    order: 'Order',
+    fabricPlan: 'Fabric plan',
+    createdBy: 'Created {date} by {name}',
+    lastUpdate: 'Last update',
+    fixedInPrototype: 'In the prototype these data are fixed.',
+    caseFeeRecorded: 'Case fee {fee} recorded.',
+    planLocked: 'The fabric plan is locked because the request has been sent.'
+  },
+
+  fabricPlan: {
+    imported: 'Imported knitted fabric, not further processed in Indonesia',
+    importedWithCountry: 'Imported knitted fabric from {country}, not further processed in Indonesia',
+    indonesia: 'Fabric knitted in Indonesia (the producer chooses the mill)',
+    undecided: 'Not decided yet',
+    countryLabel: 'Country the fabric is knitted in',
+    helper: 'Where the fabric is knitted decides the result for knitted garments.',
+    change: 'Change fabric plan'
+  },
+
+  shipment: {
+    terms: { fobTanjungPriok: 'FOB Tanjung Priok, Jakarta' },
+    id: 'Shipment',
+    invoice: 'Commercial invoice',
+    value: 'Invoice value',
+    broker: 'Customs broker',
+    quantity: 'Quantity',
+    registered: 'Registered {when}',
+    claimDate: 'Claim date',
+    claimDateNotRecorded: 'not yet recorded',
+    recordClaimDate: 'Record claim date',
+    claimDateHint: 'Date of the import declaration with the preference claim (from your customs broker).',
+    statementOnInvoice: 'Statement on origin: on commercial invoice {invoice} (made out by the exporter)'
+  },
+
+  readonly: {
+    note: 'Read-only demo style.',
+    'ST-2028-009': {
+      reason:
+        'Knitting in Indonesia and making-up in Indonesia confirmed. Shipment SH-2028-024 used for a duty claim ' +
+        '(confirmed 18.08.2028).'
+    },
+    'ST-2028-011': {
+      reason:
+        "Woven garment (Chapter 62). The alternative rule 'making-up preceded by printing (as standalone " +
+        "operation)' needs at least two preparatory or finishing operations, and the value of all non-originating " +
+        'materials may be at most 50 % of the ex-works price. Value data are still needed.'
+    },
+    'ST-2028-012': {
+      reason:
+        'The fabric is knitted in China and not further processed in Indonesia. Decision by Musterlabel: no duty ' +
+        'claim for this style.'
+    }
+  },
+
+  // ------------------------------------------------- L-screens (the label)
+
+  label: {
+    dashboard: {
+      title: 'Styles',
+      newStyle: 'New style file',
+      alreadyCreated: '(already created)',
+      counterStyles: 'Styles',
+      counterMeets: 'Meets the rule',
+      counterUnclear: 'Unclear',
+      counterNotMeet: 'Does not meet the rule',
+      counterOpenItems: 'Open evidence items',
+      filterAll: 'All',
+      filterDocsNeeded: 'Documents still needed',
+      colStyle: 'Style',
+      colHs: 'HS',
+      colProducer: 'Producer',
+      colRule: 'Rule self-check',
+      colDocs: 'Documents',
+      colDeadline: 'Next deadline',
+      colUpdate: 'Last update',
+      empty: 'No style files yet. Create the first one to run a self-check.',
+      narrowHint: 'This view is made for desktop screens.'
+    },
+
+    newStyle: {
+      title: 'New style file',
+      summary: 'Style data',
+      feeBox: 'A new style case costs {fee}. It is charged once, whatever the result.',
+      create: 'Create style file and run self-check'
+    },
+
+    styleFile: {
+      tabOverview: 'Overview',
+      tabRule: 'Rule',
+      tabChecklist: 'Evidence checklist',
+      tabHistory: 'History',
+      openChecklist: 'Open evidence checklist',
+      howToMeet: 'How can this style meet the rule?',
+      howToMeetBody:
+        'The fabric decides the result. Change the fabric plan before you place the order, or ship without the ' +
+        'CEPA preference.',
+      requestEvidence: 'Request production data and evidence',
+      requestSent: 'Request sent to {name} ({company}) on {date} · due {deadline}',
+      sendReminder: 'Send a reminder',
+      reminderBody:
+        'In the real app, a reminder goes to {name} only during her working hours ({from}–{to} {zone}), not on ' +
+        'public holidays.',
+      doesNotMeetAfterData:
+        "The producer's data do not meet the rule. Options: ask the producer whether the data are correct, or " +
+        'decide not to claim the CEPA preference for this style.',
+      unclearR6: 'The documents do not match yet. The producer is checking.',
+      readyForShipment: 'Ready for a shipment.',
+      openShipment: 'Open shipment {id}',
+      exportRecords: 'Export my records',
+      exportRecordsNote: 'Free of charge. Also possible when the result is negative or unclear.',
+      e0Text: 'Knitting: {knitting}. Cutting and sewing: {makingUp}.',
+      e0Needed: 'Production data from the producer are still needed.'
+    },
+
+    request: {
+      title: 'Request production data and evidence',
+      recipient: 'Recipient',
+      items: 'Required items',
+      deadline: 'Deadline',
+      deadlineZoneNote: 'The time is always read as Jakarta time (WIB), whatever time zone you are in.',
+      deadlineResult: '= {timePair}',
+      message: 'Message',
+      translationHint:
+        'Dewi reads the app in Bahasa Indonesia. She sees a machine translation and your original text.',
+      send: 'Send request'
+    },
+
+    shipments: {
+      title: 'Shipments',
+      previous: 'Use for a duty claim confirmed {date}',
+      noPackView: 'Summary only in the prototype.',
+      statusRuleNotMet: 'Self-check: {result} – no evidence pack possible',
+      statusWaitingExporter: 'Waiting for the exporter',
+      statusReady: 'Ready for evidence pack',
+      statusPackCreated: 'Evidence pack created',
+      checkReadiness: 'Check readiness',
+      createPack: 'Create evidence pack',
+      viewPack: 'View pack',
+      empty: 'No shipments yet. A shipment appears once production is finished.'
+    },
+
+    company: { title: 'Company' }
+  },
+
+  // ------------------------------------------- the evidence pack (L-06/07)
+
+  pack: {
+    checkTitle: 'Check',
+    checkRule: 'Rule self-check: meets the rule.',
+    checkItems: 'Evidence {items} complete.',
+    checkActualProduction: 'Actual production confirmed by the exporter.',
+    checkInvoice: 'Commercial invoice with statement on origin received.',
+    checkRuleVersion: 'Rule version unchanged since the self-check.',
+    blockersTitle: 'Still open',
+    blocker: {
+      noShipment: 'A shipment is not registered yet.',
+      ruleNotMet: 'The rule self-check does not show "meets the rule" yet.',
+      noActualProduction: 'Actual production: not confirmed by the exporter yet.',
+      noCommercialInvoice: 'Commercial invoice with statement on origin: not received yet.',
+      item: {
+        E1: {
+          needed: 'Fabric purchase invoice: still needed.',
+          labelInProgress: 'Fabric purchase invoice: in progress at the producer.',
+          labelAwaitingApproval: 'Fabric purchase invoice: waiting for approval at the producer.',
+          completeHeld: 'Fabric purchase invoice: complete.'
+        },
+        E2: {
+          needed: 'Knitting record: still needed.',
+          labelInProgress: 'Knitting record: in progress at the producer.',
+          labelAwaitingApproval: 'Knitting record: waiting for approval at the producer.',
+          completeHeld: 'Knitting record: complete.'
+        },
+        E3: {
+          needed: 'Production order confirmation: still needed.',
+          labelInProgress: 'Production order confirmation: in progress at the producer.',
+          labelAwaitingApproval: 'Production order confirmation: waiting for approval at the producer.',
+          completeHeld: 'Production order confirmation: complete.'
+        }
+      }
+    },
+    confirmTitle: 'Confirm',
+    feeBox:
+      'Fee for this shipment: {rate} % of {value} = {fee} (at most {cap} per shipment). It is charged once. ' +
+      'Exporting the same pack again is free.',
+    claimCheckbox:
+      'We will use this evidence for a duty claim. The self-check is not a legal decision; as importer we are ' +
+      'responsible for the claim.',
+    create: 'Create evidence pack',
+
+    title: 'Evidence pack – CEPA origin, EU–Indonesia',
+    coverLanguage: 'Language of the cover page',
+    share: 'Share with customs broker',
+    shareDialogTitle: 'Share with customs broker',
+    shareDialogBody: 'Secure link for {name} ({company}), valid 30 days.',
+    shareDialogNote: 'In the prototype the link does not work.',
+    importer: 'Importer',
+    exporter: 'Exporter',
+    createdBy: 'Created {date} by {name}',
+    preparedFor: 'Self-check, not a legal decision. Prepared for the importer and its customs broker.',
+    statementIncluded: 'Statement on origin: on the commercial invoice (included, page 3)',
+    sectionProductRule: 'Product and rule',
+    sectionInvoice: 'Commercial invoice with the statement on origin',
+    sectionIndex: 'Evidence index',
+    sectionHistory: 'History',
+    sectionRecords: 'Record keeping',
+    included: 'Included',
+    heldByExporter:
+      'Held by the exporter. The exporter can share it with authorised recipients, for example customs on request.',
+    recordsNote:
+      'The importer keeps the statement on origin at least three years from the claim (CEPA Art. 3.22; national ' +
+      'law may require longer). We recommend keeping this pack for the same time.',
+    e0Line: 'Planned production data: knitting {knitting}, cutting and sewing {makingUp}.',
+    e4Line: 'Actual production confirmed on {date}.'
+  },
+
+  // ----------------------------------- mobile screens (P-, O-, M-screens)
+
+  mobile: {
+    tasks: {
+      title: 'Tasks',
+      viewNext: 'Next step',
+      viewAll: 'All tasks',
+      nextStep: 'Your next step',
+      emptyNext: 'You have no open tasks. Thank you!',
+      emptyApprovals: 'No documents are waiting for your approval. Thank you!',
+      start: 'Start',
+      requestCard: 'Request from {name} ({company})',
+      requestCardBody: '{style} · production data and 3 documents',
+      returnedCard: 'Returned with a comment from {name}',
+      shipmentCard: 'Shipment {id}: actual production and statement on origin',
+      millCard: 'Request from {name} ({company})',
+      millCardBody: 'Knitting record for fabric lot {lot}',
+      groupStyle: 'Style {style}',
+      openItem: 'Open'
+    },
+
+    request: {
+      title: 'Request',
+      requester: 'Requested by',
+      steps: 'Your steps',
+      progress: '{done} of {total} of your steps done',
+      whatAndWhy:
+        'Musterlabel needs to know where the fabric is knitted and where the garment is cut and sewn, and the ' +
+        'documents that show it.',
+      learnMore: 'Read the learn card'
+    },
+
+    production: {
+      title: 'Production data',
+      knittingQuestion: 'Where is the fabric knitted?',
+      knittingIndonesia: 'Indonesia',
+      knittingOther: 'Another country',
+      knittingEu: 'In the EU – not checked in the prototype',
+      millQuestion: 'Which mill?',
+      millOption: '{name} (verified)',
+      addMill: 'Add a new mill (not in prototype)',
+      makingUpQuestion: 'Where is the garment cut and sewn?',
+      makingUpOwn: 'In our factory in Bandung (Indonesia)',
+      makingUpOutside: 'Outside Indonesia',
+      makingUpOther: 'At another company in Indonesia – not in prototype',
+      millPrivacy: 'Musterlabel sees the countries, not the name of your mill.',
+      resultTitle: 'Self-check result',
+      nextStep: 'Next step'
+    },
+
+    millRequest: {
+      title: 'Ask your mill',
+      mill: 'Mill',
+      contact: 'Contact',
+      item: 'Knitting record for fabric lot {lot} (single jersey, {quantity} kg)',
+      deadline: 'Deadline',
+      message: 'Message',
+      privacy: "The mill's document is visible only to your company and the mill.",
+      send: 'Send request'
+    },
+
+    submitted: {
+      title: 'Submitted',
+      sentForApproval: 'Sent to {name} for approval. Thank you!',
+      complete: 'Thank you. The document is complete.',
+      waitingApproval: 'Waiting for owner approval',
+      shared: 'Shared',
+      returnedTitle: 'Returned with a comment',
+      uploadNewVersion: 'Check the fields again',
+      backToTasks: 'Back to tasks'
+    },
+
+    shipment: {
+      title: 'Shipment {id}',
+      gateClosed:
+        'The data for a statement on origin are not available, because the self-check does not show "meets the ' +
+        'rule" with complete documents.',
+      e4Title: 'Confirm actual production',
+      e4Text:
+        'Cutting and sewing of {quantity} pcs (style {style}, fabric lot {lot}) were completed in our factory in ' +
+        'Bandung, Indonesia, from {from} to {to}.',
+      e4Yes: 'Yes, completed as planned',
+      e4No: 'No, something changed',
+      e4NoNote: 'Please contact Musterlabel. Not part of the prototype.',
+      preparedTitle: 'Prepared data for the statement',
+      preparedOrigin: 'Origin: Indonesia',
+      preparedEvidence: 'Evidence',
+      e5Title: 'Upload the commercial invoice with your statement',
+      responsibility:
+        'You make out and sign the statement on origin on your invoice and you are responsible for it. The app ' +
+        'only prepares the data.'
+    },
+
+    styles: {
+      title: 'Styles',
+      empty: 'No styles yet.'
+    },
+
+    approvals: {
+      title: 'Approvals',
+      needed: 'Your approval is needed',
+      count: '{count} waiting',
+      privateList: 'Only you see this list.',
+      submittedBy: 'Submitted by {name}, {when}',
+      usedFor: 'Used for: {style} for {company}',
+      whoWillSee: 'Who will see it',
+      approve: 'Approve',
+      return: 'Return with a comment',
+      commentLabel: 'Comment',
+      commentPlaceholder: 'For example: please check the invoice date.',
+      commentNeeded: 'Please write a short comment so your colleague knows what to look at.',
+      doneTitle: 'Thank you, {name}. The documents are approved.',
+      suggestion: { checkDate: 'Please check the invoice date.', checkLot: 'Please check the fabric lot.' }
+    },
+
+    companyTasks: { title: 'Company tasks', note: 'The task list of your company, read-only.' },
+
+    mill: {
+      doneTitle: 'Thank you, {name}.',
+      doneBody: '{company} has received the knitting record.'
+    },
+
+    profile: { title: 'Profile' },
+
+    placeholderNote: 'Placeholder – design by the Indonesian team'
+  },
+
+  // ------------------------------------------------------ prototype controls
+
+  controls: {
+    title: 'Prototype controls',
+    notProduct: 'These controls are not part of the product. They help to demonstrate the prototype.',
+    persona: 'Persona',
+    language: 'Language',
+    preset: 'Start point',
+    presetConfirm: 'Reset the demo to this start point?',
+    presetConfirmTitle: 'Change start point',
+    reset: 'Reset demo',
+    resetConfirm: 'This clears all demo progress and goes back to start point A.',
+    resetConfirmTitle: 'Reset demo',
+    translationCheck: 'Translation check',
+    translationCheckTitle: 'Translation check',
+    translationNoGaps: 'No gaps in {lang} inside its agreed coverage.',
+    translationGaps: '{count} keys fall back to English in {lang}:',
+    reviewMarks: '{count} content entries in {lang} are still marked for review.',
+    about: 'About',
+    aboutSpec: 'Brief version {version}',
+    presetDesc: {
+      A: 'Mon 04.09.2028 – the label starts: the style file does not exist yet.',
+      B: 'Mon 04.09.2028 – the producer has just received the request.',
+      C: 'Wed 13.09.2028 – two documents wait for the owner, the mill has been asked.',
+      D: 'Fri 03.11.2028 – evidence complete, shipment registered, the exporter still has work.',
+      E: 'Fri 03.11.2028 – the exporter is done; the label can build the evidence pack.',
+      F: 'Mon 06.11.2028 – the pack exists; only the claim date is open.'
+    }
+  },
+
+  toast: {
+    requestSent: 'Request sent to {name}.',
+    millRequestSent: 'Request sent to {name}.',
+    styleCreated: 'Style file created.',
+    planChanged: 'Fabric plan changed. The self-check has run again.',
+    productionSaved: 'Thank you. The production data are saved.',
+    documentSubmitted: 'Thank you. The document is submitted.',
+    approved: 'Document approved.',
+    returned: 'Document returned with your comment.',
+    withdrawn: 'Document withdrawn. Please check the fields again.',
+    actualProductionConfirmed: 'Thank you. The actual production is confirmed.',
+    packCreated: 'Evidence pack created.',
+    claimDateRecorded: 'Claim date recorded.',
+    approvalSetting: 'Owner approval switched {state}.',
+    posted: 'Your post is saved on this device only.',
+    exported: 'Your records are ready to print.',
+    timeJump: 'Demo: time jumps to 03.11.2028 – production finished, shipment registered.',
+    languageSwitched: 'Language switched to {lang}.'
+  },
+
+  error: {
+    styleExists: 'The style file already exists.',
+    noStyle: 'There is no style file yet.',
+    planLocked: 'The fabric plan is locked because the request has been sent.',
+    planNotIndonesia: 'A request can only be sent when the fabric is to be knitted in Indonesia.',
+    requestAlreadySent: 'The request has already been sent.',
+    noRequest: 'There is no request yet.',
+    productionLocked: 'The production data are locked because the actual production is confirmed.',
+    unknownItem: 'This evidence item does not exist.',
+    notYourUpload: 'This document is uploaded by another company.',
+    itemNotOpen: 'This document is not open for upload right now.',
+    noDraft: 'There is no upload in progress.',
+    fieldsNotConfirmed: 'Please confirm every field before you submit.',
+    visibilityFixed: 'For this document the visibility is fixed.',
+    nothingToApprove: 'This document is not waiting for approval.',
+    commentNeeded: 'Please write a short comment.',
+    ownerOnly: 'Only the owner can change this setting.',
+    settingFixed: 'This setting is fixed in the prototype.',
+    noShipment: 'There is no shipment yet.',
+    exporterGateClosed:
+      'The statement data are not available while the self-check does not show "meets the rule" with complete ' +
+      'documents.',
+    actualProductionNeeded: 'Please confirm the actual production first.',
+    claimUseNotConfirmed: 'Please confirm that you will use this evidence for a duty claim.',
+    exportCheckBlocked: 'Some items are still open. Please check the list.',
+    noPack: 'The evidence pack does not exist yet.',
+    cannotWithdraw: 'This document cannot be withdrawn right now.',
+    emptyPost: 'Please write something before you post.',
+    notInPrototype: 'Not part of the prototype.',
+    requiredField: 'Please fill in this field.'
   }
 };

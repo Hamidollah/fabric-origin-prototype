@@ -1,44 +1,92 @@
 /*
  * js/state.js
  *
- * All demo state lives in one object and is persisted to localStorage so
- * that, in a single browser, every role shares the same data (spec
- * section 5: there is no backend, so this is how one person can play
- * through the whole chain of roles).
+ * All demo state in one object, persisted to localStorage. There is no
+ * backend, so this is how one person in one browser can play the whole
+ * chain of roles: the label requests evidence, the producer uploads it,
+ * the owner approves it, and every role sees the same data.
  *
- * Storage is wrapped in try/catch: some browsers throw in private mode or
- * when storage is full or disabled. If localStorage is unavailable, state
- * just lives in memory for the session instead of raising an error.
+ * Storage is wrapped in try/catch. Some browsers throw in private mode
+ * or when storage is full or switched off; if that happens the state
+ * just lives in memory for the session rather than raising an error.
+ *
+ * The demo clock (brief spec/02 section 2)
+ * ----------------------------------------
+ * The app NEVER uses the real date for content. Each start point has a
+ * fixed "demo today", and every action has a scripted time. The time
+ * actually stored is the LATER of the scripted time and "previous event
+ * + 2 minutes", so the history always reads in the order things really
+ * happened during the session, even when a demonstrator clicks through
+ * four scripted days in two minutes.
  */
 
 window.FOC = window.FOC || {};
 
 FOC.state = (function () {
-  var memoryFallback = null;
   var listeners = [];
+  var usingMemoryFallback = false;
 
-  function defaultState() {
+  /**
+   * Scripted event times in UTC (brief spec/02 section 13). H1-H16 are
+   * the steps of the demo story; HX covers the repeatable actions
+   * (approval switch, withdraw, export of own records), which simply
+   * take the current event time.
+   */
+  var SCRIPTED_TIMES = {
+    H1: '2028-09-04T08:12:00Z',
+    H2: '2028-09-04T08:14:00Z',
+    H3: '2028-09-04T08:20:00Z',
+    H4: '2028-09-04T08:25:00Z',
+    H5: '2028-09-12T07:05:00Z',
+    H6: '2028-09-12T07:20:00Z',
+    H7: '2028-09-12T07:31:00Z',
+    H8: '2028-09-12T07:40:00Z',
+    H9: '2028-09-13T01:10:00Z',
+    H10: '2028-09-13T02:02:00Z',
+    H11: '2028-09-13T03:15:00Z',
+    H12: '2028-11-03T01:00:00Z',
+    H13: '2028-11-03T02:00:00Z',
+    H14: '2028-11-03T02:20:00Z',
+    H15: '2028-11-06T10:30:00Z',
+    H16: '2028-12-04T09:00:00Z'
+  };
+
+  /** "Demo today" per start point (brief spec/07 section 3). */
+  var PRESET_DATES = {
+    A: '2028-09-04T07:00:00Z',
+    B: '2028-09-04T07:00:00Z',
+    C: '2028-09-13T01:00:00Z',
+    D: '2028-11-03T01:00:00Z',
+    E: '2028-11-03T03:00:00Z',
+    F: '2028-11-06T10:00:00Z'
+  };
+
+  function freshDemo(preset) {
     return {
-      version: FOC.config.stateVersion,
-      language: detectBrowserLanguage(),
-      currentRole: null,
-      moderatorPanelOpen: false,
-      // "Owner approves before sharing" (spec P7): on for the producer,
-      // off for the mill, each editable on that company's own profile.
-      companyProfiles: {
-        producer: { ownerApprovalRequired: true },
-        mill: { ownerApprovalRequired: false }
-      },
-      // Populated by data/mock-data.js on first load (see FOC.mockData.seed).
-      styles: [],
+      preset: preset || 'A',
+      demoNow: PRESET_DATES[preset || 'A'],
+      timeJumpDone: false,
+      approvalSetting: { contohgarmen: true, contohrajut: false },
+      style: null,
+      items: FOC.mockData.freshItems(),
+      millRequest: null,
+      shipment: null,
+      history: [],
       posts: [],
-      history: []
+      ui: { producerView: 'next' },
+      draft: null
     };
   }
 
-  function detectBrowserLanguage() {
-    var navLang = (navigator.language || 'en').slice(0, 2).toLowerCase();
-    return FOC.i18n.supported.indexOf(navLang) !== -1 ? navLang : 'en';
+  function defaultState(preset) {
+    return {
+      version: FOC.config.stateVersion,
+      specVersion: FOC.config.specVersion,
+      lang: 'en',
+      persona: null,
+      controlsOpen: false,
+      demo: freshDemo(preset)
+    };
   }
 
   function readStorage() {
@@ -60,20 +108,17 @@ FOC.state = (function () {
   }
 
   var current = readStorage();
-  var usingMemoryFallback = false;
 
   if (!current || current.version !== FOC.config.stateVersion) {
-    current = defaultState();
+    current = defaultState('A');
     if (!writeStorage(current)) {
       usingMemoryFallback = true;
-      memoryFallback = current;
     }
   }
 
   function persist() {
     if (usingMemoryFallback || !writeStorage(current)) {
       usingMemoryFallback = true;
-      memoryFallback = current;
     }
   }
 
@@ -83,39 +128,123 @@ FOC.state = (function () {
     });
   }
 
-  return {
-    /** Returns the whole state object, or the value at a dot path if given. */
-    get: function (path) {
-      if (!path) {
-        return current;
+  function lookup(path) {
+    if (!path) {
+      return current;
+    }
+    var node = current;
+    var parts = path.split('.');
+    for (var i = 0; i < parts.length; i++) {
+      if (node == null) {
+        return undefined;
       }
-      var node = current;
-      var parts = path.split('.');
-      for (var i = 0; i < parts.length; i++) {
-        if (node == null) {
-          return undefined;
-        }
-        node = node[parts[i]];
-      }
-      return node;
-    },
+      node = node[parts[i]];
+    }
+    return node;
+  }
 
-    /** Sets a top-level or dot-path value, persists it, and notifies listeners. */
-    set: function (path, value) {
-      var parts = path.split('.');
-      var node = current;
-      for (var i = 0; i < parts.length - 1; i++) {
-        if (typeof node[parts[i]] !== 'object' || node[parts[i]] === null) {
-          node[parts[i]] = {};
-        }
-        node = node[parts[i]];
+  function assign(path, value) {
+    var parts = path.split('.');
+    var node = current;
+    for (var i = 0; i < parts.length - 1; i++) {
+      if (typeof node[parts[i]] !== 'object' || node[parts[i]] === null) {
+        node[parts[i]] = {};
       }
-      node[parts[parts.length - 1]] = value;
+      node = node[parts[i]];
+    }
+    node[parts[parts.length - 1]] = value;
+  }
+
+  // ------------------------------------------------------- the demo clock
+
+  /**
+   * The time to store for an event: the scripted time, unless an
+   * earlier event in this session already happened later, in which case
+   * two minutes after that one.
+   */
+  function eventTime(historyId) {
+    var scripted = SCRIPTED_TIMES[historyId];
+    var hist = current.demo.history;
+    var last = hist.length ? hist[hist.length - 1].at : null;
+
+    var scriptedMs = scripted ? Date.parse(scripted) : 0;
+    var lastMs = last ? Date.parse(last) + 2 * 60 * 1000 : 0;
+    var nowMs = Date.parse(current.demo.demoNow);
+
+    var chosen = Math.max(scriptedMs, lastMs, historyId ? 0 : nowMs);
+    return new Date(chosen).toISOString();
+  }
+
+  /** "Demo today" = the later of the preset date and the newest event. */
+  function refreshDemoNow() {
+    var hist = current.demo.history;
+    if (!hist.length) {
+      return;
+    }
+    var newest = hist[hist.length - 1].at;
+    if (Date.parse(newest) > Date.parse(current.demo.demoNow)) {
+      current.demo.demoNow = newest;
+    }
+  }
+
+  /**
+   * Adds a history entry. The entry stores the template id and its
+   * values, never a finished sentence, so the same entry reads in
+   * whatever language the viewer has chosen.
+   */
+  function addHistory(templateId, actorKey, params) {
+    var at = eventTime(templateId);
+    current.demo.history.push({
+      id: templateId,
+      at: at,
+      actor: actorKey || null,
+      params: params || {}
+    });
+    refreshDemoNow();
+    return at;
+  }
+
+  return {
+    SCRIPTED_TIMES: SCRIPTED_TIMES,
+    PRESET_DATES: PRESET_DATES,
+
+    get: lookup,
+
+    set: function (path, value) {
+      assign(path, value);
       persist();
       notify();
     },
 
-    /** Replaces the entire state object (used by task presets and reset). */
+    /** Several writes, one persist, one notify - avoids half-rendered screens. */
+    update: function (changes) {
+      Object.keys(changes).forEach(function (path) {
+        assign(path, changes[path]);
+      });
+      persist();
+      notify();
+    },
+
+    /** Direct access for actions that restructure the demo slice. */
+    demo: function () {
+      return current.demo;
+    },
+
+    addHistory: addHistory,
+    eventTime: eventTime,
+    refreshDemoNow: refreshDemoNow,
+
+    /** Saves and notifies after an action has changed the demo slice. */
+    commit: function () {
+      persist();
+      notify();
+    },
+
+    /** The demo's own "today", never the real date. */
+    now: function () {
+      return current.demo.demoNow;
+    },
+
     replace: function (newState) {
       current = newState;
       current.version = FOC.config.stateVersion;
@@ -123,7 +252,22 @@ FOC.state = (function () {
       notify();
     },
 
-    /** Subscribes to any state change. Returns an unsubscribe function. */
+    /** Applies a start point: resets all demo data, keeps the language. */
+    applyPreset: function (letter) {
+      var lang = current.lang;
+      var controlsOpen = current.controlsOpen;
+      current = defaultState(letter);
+      current.lang = lang;
+      current.controlsOpen = controlsOpen;
+      FOC.presets.build(letter);
+      persist();
+      notify();
+    },
+
+    reset: function () {
+      this.applyPreset('A');
+    },
+
     subscribe: function (fn) {
       listeners.push(fn);
       return function () {
@@ -133,13 +277,10 @@ FOC.state = (function () {
       };
     },
 
-    /** True if localStorage is not available and state only lives in memory. */
     isUsingMemoryFallback: function () {
       return usingMemoryFallback;
     },
 
-    resetToDefault: function () {
-      this.replace(defaultState());
-    }
+    freshDemo: freshDemo
   };
 })();

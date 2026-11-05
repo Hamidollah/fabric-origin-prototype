@@ -1,171 +1,239 @@
-# Fabric Origin Check & Learning Circles (prototype)
+# Fabric Origin Check & Learning Circles — clickable prototype
 
-A clickable prototype for a shared platform between a German fashion
-label, its Indonesian garment producer, and the producer's fabric
-mill. It checks whether a garment meets the CEPA rules of origin
-(self-check only, never a legal decision), collects the evidence that
-backs that check, and teaches the rules through learn cards, a case
-library, and a small peer forum ("learning circles").
+A clickable web prototype for the COIL case study *Global Information
+and Knowledge Management* (Hochschule Ruhr West and Telkom University).
 
-**Demo data: all companies and people are fictional.** This is a
-prototype for a usability test, not a product - see "Not part of the
-prototype" below for what's deliberately missing.
+It shows how a German fashion label, its Indonesian garment producer and
+the producer's fabric mill check one garment against the CEPA rules of
+origin, collect the evidence, prepare the statement on origin, and learn
+the rules.
 
-## How to run it
+**All companies, people and documents are fictional.** "Muster",
+"Contoh" and "Beispiel" all mean "example". Sign-in addresses use the
+reserved `.example` domain, so they can never reach a real mailbox.
 
-Double-click `index.html`. That's it - it opens directly from disk
-(the `file://` protocol) in Chrome, Edge or Firefox, no server, no
-install, no build step.
+The app never makes a legal decision. It reports a self-check and says
+so on every screen that shows a result.
 
-## How to publish it on GitHub Pages
+## Start it
 
-1. Create a new GitHub repository (or use an existing one) and push
-   this entire folder to it.
-2. On GitHub, open the repository's **Settings -> Pages**.
-3. Under "Build and deployment", set **Source** to "Deploy from a
-   branch", pick the branch you pushed (e.g. `main`) and the root
-   folder (`/`), then save.
-4. Wait a minute for GitHub to build it, then open the URL GitHub
-   shows on that same settings page (something like
-   `https://<your-username>.github.io/<your-repo>/`).
+Double-click `index.html`. That is the whole installation: no server, no
+build step, no npm, no internet connection.
 
-No further configuration is needed: the app uses hash-based routing
-(`#/label/dashboard`, not a server route), so it works the same way on
-GitHub Pages as it does from a double-clicked file.
+For the Indonesian mobile view on a desktop browser, the app draws a
+390 × 844 phone frame so both views can be shown side by side on one
+laptop.
+
+### Publish it on GitHub Pages
+
+1. Create a repository, for example `fabric-origin-prototype`, and push
+   this folder to it.
+2. On GitHub: **Settings → Pages**.
+3. Under **Source** choose **Deploy from a branch**.
+4. Branch `main`, folder `/ (root)`. Save.
+5. After a minute the page is at
+   `https://<user>.github.io/<repository>/`.
+
+Hash routing is used precisely so that both ways work with no
+server-side routing.
+
+## The demo story
+
+The story runs September–December 2028, with fixed dates. The app never
+uses today's real date for content, so the demo never looks out of date.
+
+| | |
+|---|---|
+| Mon 04.09.2028 | Anna Becker (Musterlabel GmbH, Cologne) creates the style file for a basic T-shirt with jersey knitted in China. Self-check: **does not meet the rule**. She reads the learn card, switches to fabric knitted in Indonesia, and sends the request to the producer. |
+| Tue 12.09.2028 | Dewi Lestari (PT Contoh Garmen Bandung) enters the production data (**meets the rule**), uploads the fabric invoice — correcting one wrongly read field — asks the mill for the knitting record, and uploads the production order confirmation. |
+| Wed 13.09.2028 | Rina Wulandari (PT Contoh Rajut Majalaya) uploads the knitting record. Budi Santoso, the owner, approves the two documents. Documents **complete (3 of 3)**, all referring to fabric lot RJ-2028-0906. |
+| Fri 03.11.2028 | Production is finished, shipment SH-2028-031 is registered. Dewi confirms the actual production, opens the prepared statement data, and uploads the commercial invoice carrying the signed statement. |
+| Mon 06.11.2028 | Anna checks the shipment, confirms she will use the evidence for a duty claim (fee €384.00) and shares the evidence pack with the customs broker. |
+| Mon 04.12.2028 | Anna records the claim date. The app shows the retention periods. |
+
+## Driving the prototype
+
+The dark bar at the top of every screen is **not part of the product**.
+Its **Controls** button (or Alt+P) opens the control panel:
+
+- **Persona** — switch between Anna, Dewi, Budi and Rina. The demo state
+  is kept; an unfinished upload is discarded.
+- **Language** — the languages the current persona offers, plus a
+  pseudo-locale that makes English 40 % longer to test text expansion.
+- **Start point A–F** — jump to one situation without replaying the
+  earlier ones (see `docs/task-flows.md` for what each one opens).
+- **Reset demo** — back to start point A.
+- **Translation check** — which keys fall back to English, and how much
+  content still waits for review.
+
+### Direct links
+
+`index.html?persona=producer&lang=en&preset=B`
+
+- `persona` = `label` | `producer` | `owner` | `mill`
+- `lang` = `en` | `de` | `id`
+- `preset` = `A`–`F`
+- Add a hash to land on one screen:
+  `index.html?preset=F&persona=label#/label/pack/SH-2028-031`
+
+The parameters are removed from the address bar after they are applied,
+so reloading keeps your progress instead of resetting to the preset.
+
+## What is real and what is simulated
+
+**Really working:** navigation, routing, the language switch, the
+persona switch, the rule engine, the consistency check, all status
+changes, forms and validation, owner approval and return, visibility
+rules, the evidence pack, printing, the demo clock, localStorage.
+
+**Simulated with prepared data, and labelled as such:** reading a
+document ("AI"), machine translation, the share link, the fee. These are
+simulations, not stubs: the app says what is simulated rather than
+pretending.
+
+**Not part of the prototype**, and not faked either:
+
+- Real sign-in. The sign-in and two-step screens demonstrate the concept
+  and accept any six digits; they say so.
+- Any backend, any data sync between devices. One browser holds the
+  whole demo, which is what lets one person play all four roles.
+- Real OCR, AI or translation services.
+- Real file upload, camera, PDF generation on a server.
+- Notifications, billing and payment, administration, the explanation
+  assistant. The fee is shown as information only.
 
 ## Folder structure
 
 ```
-index.html              entry point, fixed <script> load order
-manifest.json           PWA manifest (name, icons, theme color)
-css/style.css           the one stylesheet (mobile-first, two breakpoints)
-js/config.js            feedback URL placeholder, demo settings
-js/icons.js             inline Lucide icon set (see its header for the license)
-js/i18n.js              translation engine + Intl date/number/currency formatting
-js/state.js             demo state, localStorage persistence, reset
-js/router.js            hash router
-js/ui.js                shared components: header, toasts, dialogs, badges
-js/views/start.js        S1 start screen + moderator panel
-js/views/label.js        L1-L6, the German label's screens
-js/views/producer.js     P1-P7 and O1, the producer/owner/mill screens
-js/views/learn.js        K1-K4, the shared learn/glossary/cases/circles screens
-js/app.js                wires everything together, registers routes
-data/mock-data.js        ALL demo content, numbers and placeholders
-lang/en.js, de.js, id.js  UI strings in the three languages
-assets/                  app icons and the three sample "documents" (SVG)
-docs/design-guidelines.md, task-flows.md, heuristics-checklist.md, screenshots/
+index.html              load order of every script
+manifest.json           PWA basics (no service worker)
+css/style.css           tokens, components, print layout
+js/config.js            settings the team may change
+js/icons.js             inline SVG icons (Lucide, ISC licence)
+js/i18n.js              t(), language handling, pseudo-locale
+js/format.js            dates, two time zones, numbers, money
+js/state.js             state, storage, the demo clock, history
+js/rules.js             the rule engine R1-R6 and every selector
+js/actions.js           every change to the state goes through here
+js/presets.js           the six start points
+js/router.js            hash routing
+js/ui.js                shared components
+js/controls.js          the prototype control panel
+js/views/start.js       S-00 start, S-01 sign in
+js/views/label.js       L-01 .. L-07 (the German desktop side)
+js/views/mobile.js      P-, O- and M-screens (the Indonesian side)
+js/views/shared.js      S-02 .. S-09 (company, learn, glossary, cases, circles)
+lang/en.js              English, the master
+lang/de.js              German
+lang/id.js              Bahasa Indonesia (see the note below)
+lang/id.draft-unreviewed.js   NOT loaded; see the note below
+data/mock-data.js       all demo data and content
+assets/docs/*.svg       the four demo documents D1-D4
+docs/                   design guidelines, task flows, heuristics, screenshots
 ```
 
-## How the three core systems work
+## How it works
 
-**Routing** (`js/router.js`): a small hash router. Views call
-`FOC.router.register("#/label/style/:id", renderFn)`; the router
-matches the current `location.hash` against every registered pattern
-by segment count, pulls out any `:param`, and calls that screen's
-render function. `FOC.router.navigate(path)` changes the hash (or
-re-renders in place if the hash is already there - used after a
-language switch). Hash routing was required so the app works
-identically from `file://` and from a static host - no server route to
-configure either way.
+**State.** One object in `localStorage` under `foc-state`, wrapped in
+`try/catch` with an in-memory fallback. Screens never write to it: they
+call an action in `js/actions.js`, which checks its preconditions, writes
+the history entry and saves. Screens never read another role's data
+directly either: they ask a selector in `js/rules.js`, which applies the
+visibility rules centrally. That is why the label can never accidentally
+be shown the mill's name.
 
-**State** (`js/state.js`): one JavaScript object, kept in memory and
-mirrored to `localStorage` after every change (wrapped in try/catch -
-if storage is blocked, the app falls back to memory-only and tells the
-user via a banner on the start screen). Because it's one shared object
-with no backend, every role in the same browser sees the same data -
-that's how one person can play through the whole producer-to-label
-chain during a usability test. `FOC.state.get("some.path")` /
-`.set("some.path", value)` read and write it; `.subscribe(fn)` re-runs
-`fn` on every change (used to keep the header's role/language display
-in sync).
+**The demo clock.** Each start point has a fixed "demo today", and each
+action has a scripted time. The time stored is the later of the scripted
+time and "the previous event plus two minutes", so the history always
+reads in the order things really happened in the session.
 
-**i18n** (`js/i18n.js` + `lang/*.js`): every UI string is a dot-path
-key, e.g. `t("dashboard.title")`. Each language file sets
-`FOC.lang.<code>` to a nested object of strings. A key missing from
-German or Indonesian silently falls back to English and is recorded;
-the start screen's **Translation check** (in "For test moderators")
-surfaces every such gap across *all* keys, not just the ones a tester
-happened to click through. `FOC.i18n.format` wraps the native `Intl`
-API for dates, numbers and currency in each language's locale.
+**Routing.** Hash routes, `#/{persona}/{screen}`. A `?tab=` or
+`?filter=` tail is not part of the path.
 
-## How to edit texts and demo data
+**i18n.** `t('some.key')` with `{placeholders}`. One sentence per key —
+never built by joining fragments, because word order differs between
+languages. A missing key falls back to English and is recorded for the
+translation check.
 
-- **UI strings** (buttons, labels, headings): edit `lang/en.js`,
-  `lang/de.js`, `lang/id.js`. Keep the same nested key structure across
-  all three files - run "Translation check" on the start screen after
-  editing to confirm nothing is missing.
-- **Demo content and numbers** (companies, people, the KT-01 style, the
-  evidence checklist, learn cards, glossary, cases, forum posts, the
-  rule engine): all in `data/mock-data.js`, in one place, with comments
-  marking each section. Nothing else in the codebase hard-codes demo
-  content.
-- **The feedback form link**: `js/config.js`, `feedbackUrl`.
+## Editing the prototype
 
-## What's really working vs. simulated
+| What | Where |
+|---|---|
+| Interface text | `lang/en.js`, `lang/de.js`, `lang/id.js` |
+| Companies, people, styles, documents, fees | `data/mock-data.js` |
+| Learn cards, cases, circles, glossary | `data/mock-data.js` |
+| The rule texts and the statement on origin | `data/mock-data.js`, under `legal` |
+| Colours, spacing, type | the `:root` block in `css/style.css` |
+| Feedback link, timings, language coverage | `js/config.js` |
 
-**Really working:** navigation between every screen, the language
-switch (with saved preference), the role switch, every status and rule
-result (computed live from the evidence, never hard-coded), all forms
-and their inline validation, choosing a real photo or file from the
-device (the file name is read; the file itself never leaves the
-device or gets uploaded anywhere), the online/offline pause during the
-simulated upload (try it with devtools' network throttling set to
-"Offline"), and printing (a real print stylesheet, try "Print or save
-as PDF" on the evidence pack).
+## Open points for the team
 
-**Simulated, and labelled as such in the UI:** the AI reading of
-uploaded documents (prepared field values, including the spec's fixed
-example of a misread fabric weight), machine translation (prepared
-translations, not a translation API), the evidence pack's PDF (the
-browser's own print-to-PDF, not a generated file), and the "Copy share
-link" (a placeholder link, with a fallback dialog to copy it by hand
-since the Clipboard API needs a secure context that `file://` doesn't
-provide).
+### The Indonesian side
 
-## Not part of the prototype
+`lang/id.js` is deliberately short. The team brief gives one rule about
+who writes which language, and it says the builder must not write new
+Indonesian text. So this file holds only the Indonesian terms the brief
+itself supplies, and every other key falls back to English on purpose.
+The mobile screens carry a visible note — "Placeholder – design by the
+Indonesian team" — because `spec/09` has not been filled in yet.
 
-Per spec, deliberately not built, not even as a fake/disabled button:
-real login or two-factor authentication, billing or payment,
-notifications (email, push), an administration area, the AI
-explanation assistant, any real backend, any real OCR/AI/translation
-service, any real PDF generation service, and data sync between
-devices (there is no backend - see "State" above for how the demo
-gets around that within one browser).
+What the Indonesian members decide:
 
-## Placeholders the team must fill in
+1. Which languages the mobile view offers, and which is the default.
+2. The Indonesian column of the glossary. Terms marked `*` in the
+   glossary screen are proposals awaiting confirmation. Two open
+   questions from the brief: is a statement on origin *pernyataan asal
+   barang* or *Deklarasi Asal Barang (DAB)*? Is a customs broker *agen
+   kepabeanan* or *PPJK*?
+3. Colours, layout, navigation and how much goes on one screen.
+4. Form of address and tone, and how a returned document is shown so
+   that nobody loses face.
+5. Which of our cultural hypotheses to keep (see
+   `docs/design-guidelines.md` §4).
 
-1. **`js/config.js`** - `feedbackUrl`: replace with the real Google
-   Forms link for the usability-test questionnaire.
-2. **`data/mock-data.js`** - `legal.exactRulePlaceholder`: the exact
-   product-specific CEPA rule text for HS 6109 (knitted garments),
-   currently `[TO BE INSERTED BY THE TEAM: ...]`.
-3. **`data/mock-data.js`** - the second learn card's
-   `exactRulePlaceholder`: the exact product-specific CEPA rule text
-   for woven garments, same placeholder format.
-4. **`lang/de.js`** - marked "DRAFT, needs review by a native speaker"
-   at the top of the file. The German throughout is a careful attempt,
-   not a professional translation.
-5. **`lang/id.js`** - same, for Bahasa Indonesia.
+An older set of unreviewed Indonesian drafts is kept in
+`lang/id.draft-unreviewed.js`. `index.html` does **not** load it. It is a
+starting point only if the Indonesian team decides drafts are welcome.
 
-## Final checks (what we verified, and how)
+### Placeholders to fill in
 
-All run in headless Chromium via Playwright, at 360x800 (phone) and
-1366x768-900 (laptop), in English and German:
+| Placeholder | Where | Needed for |
+|---|---|---|
+| Feedback form URL | `js/config.js`, `feedbackUrl` | before anyone outside the team uses the prototype |
+| German texts marked `// REVIEW` | `lang/de.js`, `data/mock-data.js` | review by the German members (9 content entries) |
+| Indonesian texts marked `// REVIEW` | `data/mock-data.js` | review by the Indonesian members (22 entries) |
+| The Indonesian interface strings | `lang/id.js` | the mobile view in Bahasa Indonesia |
+| `spec/09` design decisions | the team brief | removing the placeholder note from the mobile screens |
 
-- Opens and runs with zero console errors.
-- All four task flows work end to end, including via "Reset demo" and
-  the "Start task 1"-"4" shortcuts (see `docs/task-flows.md`).
-- No horizontal scrolling, no cut-off text, at both widths, in all
-  three languages (German and Indonesian text run noticeably longer
-  than English).
-- Full keyboard tab order is correct on every screen tested, with a
-  visible focus ring throughout.
-- Every rule result shows its legal note; every AI field shows its
-  "AI - unconfirmed" badge; every machine translation shows its
-  original underneath.
-- Translation check: 0 missing keys in German and Indonesian.
-- First-view payload: about 215 KB for the HTML/CSS/JS that blocks
-  first render (budget was 500 KB); about 240 KB including the app
-  icons and sample documents.
-- Screenshots of every screen at both widths are in
-  `docs/screenshots/`.
+The control panel's **Translation check** lists both the keys that fall
+back to English and the number of entries still marked for review, so
+these never have to be counted by hand.
+
+### Rule texts are provisional
+
+The rule set is `R61-CS v0.1`, quoted from the CEPA text negotiated in
+2025 and published by the European Commission. It is provisional until
+signature, and every screen that shows it says so. When the text appears
+in the Official Journal, replace the quotes in `data/mock-data.js` under
+`legal` and raise the version.
+
+## Checks run on this build
+
+- Opens by double-click and over a local server with no console errors.
+- All six start points build the exact state the brief describes.
+- The whole chain plays through: create → request → production data →
+  three uploads → owner approval → time jump → E4 → statement → E5 →
+  export check → evidence pack → claim date.
+- The consistency check (R6) turns the result to "unclear" when the
+  fabric lot stops matching, and back to "meets the rule" when it is
+  fixed.
+- The label never sees the mill's name, a returned document or the
+  owner's decisions — verified on the evidence pack and in the history.
+- Every key the app composes at runtime resolves in English; German has
+  no gaps inside its agreed coverage.
+- No horizontal scrolling at 360px or 1366px, in English, German or the
+  pseudo-locale.
+- `docs/screenshots/` holds every screen at both widths.
+
+Not checked here, and left to the team: a screen-reader pass, and the
+small user test itself (Task 9).

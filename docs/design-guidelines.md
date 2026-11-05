@@ -1,217 +1,219 @@
-# Design guidelines
+# Design and development guidelines
 
-This document explains the design decisions behind the prototype: the
-tools used, the visual system, how the two countries' interfaces
-differ, how translation works, the accessibility rules applied, and
-which principles were taken from the `apple-design` skill.
+This file is the "development and design guidelines" part of Task 8. It
+describes what the prototype actually does, not what we hoped it would
+do. Everything here follows the team brief in `07_Prototype` (spec
+version 1.4, 4 November 2026); where this prototype deviates, it says
+so.
 
-## 1. Tools and technology
+## 1. Principles
 
-- Plain HTML5, CSS and JavaScript. No framework (React, Vue, ...), no
-  build step, no package manager, no CDN, no external requests, no
-  tracking. Everything runs by opening `index.html` directly in a
-  browser (the `file://` protocol) or from a static host like GitHub
-  Pages.
-- Icons: [Lucide](https://lucide.dev) (ISC license), copied once as
-  static inline SVG into `js/icons.js` with the license note. The app
-  never fetches them at runtime.
-- System font stack only (`-apple-system, BlinkMacSystemFont, "Segoe
-  UI", Roboto, "Helvetica Neue", Arial, sans-serif`) - no web fonts, no
-  SF Pro files bundled (see section 6).
-- All of this is open source or built-in to the browser; nothing here
-  needs a license purchase or an account.
+1. **One core, two interfaces.** The same data, rules and state serve
+   everybody. The German label works in a desktop dashboard, the
+   Indonesian producer, owner and fabric mill in a mobile-first view.
+2. **Internationalisation first, then localisation.** No text, date or
+   number is hard-coded. Everything goes through `t()` and
+   `js/format.js`. Only then is each version adapted to its users.
+3. **Surface and deep culture.** We adapt the surface (language,
+   formats, layout) *and* the business logic (approval, default view,
+   reminders, visibility) — culture-aware internationalisation after
+   Kersten et al. (2002).
+4. **Clear, calm, honest.** Two separate results, no legal promises, AI
+   always labelled, neutral words.
 
-## 2. Colors
+## 2. Tools and technology
 
-One brand color (a deep teal, not the flag colors of either country)
-plus neutral greys, and six status colors that are always paired with
-an icon and a text label - never color alone (spec section 9). Every
-pairing below was measured and meets WCAG AA (4.5:1) for normal text;
-ratios use the W3C relative-luminance formula.
+- Plain HTML5, CSS3 and JavaScript (ES2020). No framework, no
+  TypeScript, no build step, no npm package, no CDN, no web font, no
+  external request of any kind.
+- Runs two ways without changes: double-click `index.html` (`file://`)
+  and published on GitHub Pages. Therefore classic `<script src>` tags
+  in a fixed order, no ES modules, no `fetch()` of local files, one
+  global namespace `window.FOC`.
+- Hash routing, so both ways work with no server-side routing.
+- State in `localStorage` (key `foc-state`) inside `try/catch`, with an
+  in-memory fallback if storage is unavailable.
+- Icons: inline SVG from the open-source Lucide set, with its ISC
+  licence note in `js/icons.js`. No icon library is loaded at runtime.
+- Fonts: the system font stack. No web fonts.
 
-| Token | Hex | Used for |
-|---|---|---|
-| `--color-brand` | `#11726d` | Primary buttons, active nav, links |
-| `--color-brand-dark` | `#0b4f4c` | App name, hover state, header accents |
-| `--color-brand-tint` | `#e3f1f0` | Demo banner, active-nav background |
-| `--color-text` | `#1c2024` | Body text |
-| `--color-text-secondary` | `#3f4650` | Secondary text, table headers |
-| `--color-text-muted` | `#5b6573` | Hints, captions, dates |
-| `--color-border` | `#d8dee2` | Borders (decorative, not text) |
-| `--color-surface` | `#ffffff` | Cards, panels, dialogs |
-| `--color-bg` | `#f4f6f7` | Page background |
+## 3. Design tokens
 
-Status colors (icon always included - see section 4):
+Binding for the German desktop view, the start page and the prototype
+controls (brief spec/06 §3). The Indonesian mobile view is the
+Indonesian team's to design (`spec/09`); whatever they choose must keep
+an icon and a text for every status and at least 4.5:1 contrast for
+text.
 
-| State | Color | Tint background | Icon |
+Defined in `css/style.css` under `:root`.
+
+| Token | Value | Use | Contrast |
 |---|---|---|---|
-| Meets the rule / Complete | `#17732f` | `#e7f6ea` | check |
-| Unclear | `#4a5b66` | `#eaeef0` | question mark |
-| Does not meet the rule | `#c4291c` | `#fbe9e7` | cross |
-| Document still needed | `#a34f09` | `#fcefe2` | triangle warning |
-| Waiting for approval | `#1d5fb8` | `#e8f0fc` | clock |
-| Returned with comment | `#8a5a00` | `#fbf1dc` | message |
+| `--bg` | `#F6F7F9` | page background | – |
+| `--surface` | `#FFFFFF` | cards, tables | – |
+| `--text` | `#1C2430` | main text | 15.6:1 on white |
+| `--text-muted` | `#5A6472` | secondary text | 6.0:1 on white, 5.6:1 on `--bg` |
+| `--border` | `#D8DDE3` | dividers (decoration only) | – |
+| `--border-input` | `#7D8796` | input borders | 3.6:1 on white |
+| `--primary` | `#1D4E89` | primary buttons, links, focus ring | 8.4:1 with white |
+| `--meets-text` / `--meets-bg` | `#1B6B43` / `#E6F4EC` | meets the rule, complete | 5.7:1 |
+| `--notmeet-text` / `--notmeet-bg` | `#9A3324` / `#FBEAE7` | does not meet the rule (badge only, never a banner) | 6.3:1 |
+| `--unclear-text` / `--unclear-bg` | `#7A4F00` / `#FFF3D6` | unclear, fields not confirmed, returned | 6.5:1 |
+| `--needed-text` / `--needed-bg` | `#3E4C5E` / `#EEF1F5` | still needed, not requested | 7.7:1 |
+| `--approval-text` / `--approval-bg` | `#3B4BA0` / `#ECEFFC` | waiting for owner approval | 6.8:1 |
+| `--ai-text` / `--ai-bg` | `#5B3E96` / `#F1ECFA` | "AI-read" chips | 7.0:1 |
+| `--proto-bar` | `#2B2F36` | the prototype bar, deliberately outside the palette | – |
 
-Measured contrast ratios (foreground text or icon color against the
-background it actually renders on):
+The brand colour is a deep blue that belongs to neither country's flag.
+Indonesia's flag is red and white, Germany's black, red and gold; a
+brand built from either would read as taking a side.
 
-| Pairing | Ratio | WCAG AA (4.5:1) |
+### Status design
+
+Colour is never the only signal. Every status is colour **and** icon
+**and** text, so it survives greyscale printing, colour blindness and a
+stylesheet that fails to load.
+
+| Status | Icon | Token pair |
 |---|---|---|
-| Brand teal on white | 5.75:1 | Pass |
-| Brand teal-dark on white | 9.39:1 | Pass |
-| Body text on white | 16.39:1 | Pass |
-| Secondary text on white | 9.53:1 | Pass |
-| Muted text on white | 5.91:1 | Pass |
-| Success on white / on its tint | 5.95:1 / 5.32:1 | Pass |
-| Unclear on white / on its tint | 7.05:1 / 6.04:1 | Pass |
-| Fail on white / on its tint | 5.70:1 / 4.87:1 | Pass |
-| Needed on white / on its tint | 5.71:1 / 5.05:1 | Pass |
-| Waiting on white / on its tint | 6.21:1 / 5.41:1 | Pass |
-| Returned on white / on its tint | 5.93:1 / 5.28:1 | Pass |
-| White text on brand / on danger red | 5.75:1 / 5.70:1 | Pass |
+| Meets the rule / Complete | check in circle | meets |
+| Does not meet the rule | cross in circle | notmeet |
+| Unclear | question mark in circle | unclear |
+| Still needed / Not requested | empty circle | needed |
+| Fields not confirmed | pencil | unclear |
+| Waiting for owner approval | hourglass | approval |
+| Returned with comment | curved arrow back | unclear |
+| AI-read | a small literal "AI" tag | ai |
+| Held by the exporter / producer | lock | meets |
+| Requested from the mill | paper plane | needed |
+| In progress at the producer (label view) | clock | needed |
 
-Two colors were deliberately darkened from an earlier draft once this
-check was run: the success green (`#1a7f37` to `#17732f`) and the
-"document still needed" orange (`#b4560a` to `#a34f09`) both measured
-just under 4.5:1 against their own tint background (4.54:1 and 4.35:1)
-- close enough to look fine by eye, but a real AA failure. The darker
-shades keep the same hue and pass with margin.
+### Typography, spacing, shape
 
-## 3. Typography
+- Font stack: `system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif`.
+- Desktop: body 15px, tables 14px, H1 24px, H2 18px, H3 16px.
+- Mobile: body 16px (inputs too, so iOS does not zoom on focus), small
+  14px, H1 22px, H2 18px.
+- Line height 1.5. Numbers in tables use `font-variant-numeric: tabular-nums`.
+- 4px base grid (4, 8, 12, 16, 24, 32). Card radius 8px desktop, 12px
+  mobile. Shadow `0 1px 2px rgba(0,0,0,.08)`.
+- Focus: a 3px outline in `--primary` with a 2px offset, on everything
+  focusable.
 
-- Body text: 16px minimum, line-height 1.5 (spec section 9).
-- Headings use weight and size together to build hierarchy, not size
-  alone (`apple-design` skill, section 15): `h1` is 1.75rem/700,
-  `h2` is 1.375rem/600.
-- `h1` gets slightly negative tracking (`-0.01em`) as a large heading;
-  body text stays at normal tracking, which is more legible at small
-  sizes - the skill's "tracking is size-specific" rule.
-- No fixed widths on text or buttons, so text that runs 40% longer
-  (German, Indonesian) wraps instead of clipping (spec section 8).
+## 4. Adaptation per country
 
-## 4. Status design
+The German column is binding. The Indonesian column holds our
+hypotheses from the culture model; the Indonesian team keeps, changes or
+drops them in `spec/09` and in the small test of Task 9. National scores
+are averages, not descriptions of people.
 
-Every status is color + icon + text together (spec section 9). This
-also serves Nielsen's "visibility of system status" heuristic and
-helps colorblind users, who cannot rely on hue alone. See
-`docs/heuristics-checklist.md` for where this shows up on each screen.
+| Aspect | German label (desktop) | Indonesian side (mobile) – hypothesis | Level | Reason |
+|---|---|---|---|---|
+| Device and layout | Desktop dashboard, side navigation, tables, many items at once | Mobile-first, one task per screen, cards, bottom navigation, touch targets ≥ 44px | Surface | Task 1 user attributes (laptops vs. smartphones) |
+| Default view | Full checklist and all styles | "Next step" first, "All tasks" one tap away | Deep | Uncertainty avoidance DE 65 vs. ID 48, NFR07 |
+| Hierarchy | Staff act alone | Optional owner approval, private approvals list | Deep | Power distance DE 35 vs. ID 78, UC6 |
+| Communication | Direct, factual, formal "Sie" | Polite, warm, "Anda", greetings with "Ibu"/"Bapak", every request shows the person and company behind it | Surface + deep | Hall: low vs. high context; trust through relationships |
+| Problems and feedback | Blockers listed explicitly | Neutral words, reminders only to the person responsible, no ranking, no alarm banners | Deep | Face-saving, indirect criticism, NFR06 |
+| Language | EN / DE | EN / ID | Surface | NFR01–NFR03 |
+| Formats and time | de-DE / en-GB, Berlin time first | id-ID, Jakarta time (WIB) first | Surface | NFR04 |
+| Working hours | – | A reminder goes out only 08:00–20:00 local time, not on public holidays | Deep | NFR08 |
+| Learning | Learn cards and case library (codification) | Learning circles with examples in Bahasa Indonesia (personalisation) | Deep | Individualism DE 79 vs. ID 5; SECI |
+| Confidentiality | Sees only the status of restricted documents | Decides who sees each document; the mill's name is hidden from the label | Deep | Supplier confidentiality |
 
-## 5. Spacing, shape and components
+Where this shows up in the code:
 
-- 8px spacing grid (`--space-1` 4px through `--space-6` 48px - the
-  first step is a half-step for tight contexts like icon gaps).
-- Rounded corners (`--radius` 12px for cards/panels/dialogs,
-  `--radius-small` 8px for buttons/inputs/chips), soft shadows, and
-  generous white space, per spec section 9.
-- Shared components live in `js/ui.js` (header, toast, confirmation
-  dialog, badges, empty states) so every screen looks and behaves the
-  same way - Nielsen's "consistency and standards".
-- Touch targets are at least 44x44px on every interactive element
-  (buttons, nav links, checkboxes, chips).
+- `js/rules.js` `knittingText()` — the label reads "Indonesia (mill name
+  held by the producer)" unless the producer shared the invoice.
+- `js/rules.js` `itemStateFor()` — the label reads "In progress at the
+  producer" where the producer reads "Returned with comment".
+- `js/ui.js` `historyList()` — the label's history names no mill and no
+  return; an approval reaches it as the producer's decision.
+- `js/views/mobile.js` `producerTasks()` — "Next step" is the default.
+- `js/views/shared.js` `approvalSwitchCard()` — owner approval, on for
+  the producer, fixed off for the mill.
 
-## 6. Icons
+## 5. Internationalisation
 
-Lucide icons, inlined as SVG in `js/icons.js` with the ISC license
-note (see that file's header comment). Icons are never shown without a
-visible text label next to them, so meaning never depends on
-recognizing a symbol alone. SF Symbols are not used - only Lucide's
-open icon set, per spec section 9's explicit instruction.
+- Codes: `en` (master), `de`, `id`. Formatting locales: en-GB, de-DE,
+  id-ID. `xx` is a pseudo-locale for testing text expansion, reachable
+  only from the control panel.
+- One sentence per key with `{placeholders}`; sentences are never built
+  by joining fragments, because word order differs between languages.
+- A key missing in the active language falls back to English and is
+  recorded, so the control panel's translation check can list it.
+- `<html lang>` follows the chosen language.
+- Layouts hold at 40 % longer text: the pseudo-locale produces no
+  overflow at 1366px desktop or 360px mobile.
 
-## 7. Cultural and platform adaptation
+### Who writes which language
 
-The brand (teal, system font, spacing, component shapes) is identical
-in both interfaces, so the product reads as one app in both countries
-- but the two layouts are tuned for how each role actually works
-(the prototype's core adaptation hypothesis, spec section 9):
+This follows the brief's single rule (spec/06 §4):
 
-- **German label (laptop-optimized):** a sidebar, a dense data table
-  on the dashboard, and the full evidence checklist visible at once.
-  Desktop users doing sourcing work expect to scan a lot of
-  information quickly.
-- **Indonesian producer, owner and mill (phone-optimized):** a bottom
-  navigation bar, one step per screen for the upload flow (request to
-  upload to check fields to visibility to submitted), and a single large
-  "next step" card instead of a full list by default. This matches
-  touch-first, often on-the-move use, and reduces the chance of
-  mis-tapping a small target.
-- Both layouts share the exact same data and the same shared screens
-  (Learn, Glossary, Case library, Learning circles) - only the chrome
-  (sidebar vs. bottom nav) and information density change.
+| | Who writes it | State in this build |
+|---|---|---|
+| English | the builder | complete |
+| German | texts fixed by the brief used verbatim; the rest drafted and marked `// REVIEW` | complete for the label side, 9 entries await review |
+| Bahasa Indonesia | **the Indonesian team only** | only the terms the brief itself supplies; everything else falls back to English on purpose |
 
-## 8. Internationalization approach
+`lang/id.js` is deliberately short. The brief forbids the builder from
+writing new Indonesian text, so the mobile interface stays English until
+the Indonesian members supply their strings. An older set of unreviewed
+Indonesian drafts is kept in `lang/id.draft-unreviewed.js`, which
+`index.html` does **not** load; it is a starting point only if `spec/09`
+decides that drafts are welcome.
 
-- Three languages: English (default/fallback), German, Bahasa
-  Indonesia. See `js/i18n.js` for the lookup/fallback engine and
-  `README.md` for how to edit the `lang/*.js` files.
-- No hard-coded UI text - every string goes through `t("some.key")`.
-  The start screen's "Translation check" (`js/i18n.js`
-  `findMissingKeys`) statically audits every key in English against
-  German and Indonesian, so gaps are caught even on screens nobody
-  has clicked through yet.
-- Content (learn cards, cases, forum posts) stays English by default;
-  spec section 8 asks for German and Indonesian specifically for the
-  main learn card, the label's request message, and the Indonesian
-  forum post - those three are fully trilingual, authored directly in
-  `data/mock-data.js` (learn cards, forum posts) or `lang/*.js` (the
-  request message template).
-- Machine translation is always simulated, never a real service
-  (spec's explicit rule): prepared translations are shown with the
-  "Machine translation" label and the original text collapsed below
-  it, one tap to expand.
-- Date, number and currency formatting uses the native `Intl` API with
-  the three locale tags from spec section 8 (`de-DE`, `id-ID`,
-  `en-GB`) - see `FOC.i18n.format` in `js/i18n.js`.
-- Deadlines show both time zones, viewer's own first, with the zone
-  abbreviation written literally (`WIB`, `CET`/`CEST`) rather than
-  trusting `Intl`'s time zone name, which spec section 8 warns is
-  inconsistent across browsers (e.g. "GMT+1" instead of "CET"). CEST
-  vs. CET is resolved with the real EU daylight-saving rule (last
-  Sunday of March to last Sunday of October), not a hardcoded guess.
+### Formats
 
-## 9. Accessibility (WCAG basics)
+| Example | en (en-GB) | de (de-DE) | id (id-ID) |
+|---|---|---|---|
+| Date | 15/09/2028 | 15.09.2028 | 15/09/2028 |
+| Weekday + date | Fri 15/09/2028 | Fr 15.09.2028 | Jum 15/09/2028 |
+| Time | 17:00 | 17:00 | 17.00 |
+| Euro | €38,400.00 | 38.400,00 € | €38.400,00 |
+| Rupiah | IDR 122,500,000 | 122.500.000 IDR | Rp122.500.000 |
+| Number | 1,250 | 1.250 | 1.250 |
 
-- Text contrast at least 4.5:1 everywhere (section 2 above).
-- Every interactive element has a visible focus ring
-  (`:focus-visible`, 3px brand-colored outline).
-- Every action is reachable by keyboard: real `<button>` and `<a>`
-  elements (never a `<div onclick>`), a skip-to-content link as the
-  first focusable element, and focus is only moved programmatically on
-  an actual route change - never on the page's initial load or a
-  same-route re-render like a language switch, which would otherwise
-  strand a keyboard user's very first Tab press past the header.
-- Every form field has a real `<label for>` (or, where a heading right
-  above it already names the field visually, a screen-reader-only
-  `.visually-hidden` label so the accessible name still exists).
-- Toasts live in an `aria-live="polite"` region so screen readers
-  announce them without interrupting whatever the user is doing.
-- Images have meaningful `alt` text where they convey information (a
-  sample document's preview) and empty `alt=""` where they are a
-  redundant enlarged duplicate whose content the dialog title already
-  states.
-- `prefers-reduced-motion: reduce` turns off all transitions and
-  animations.
+Two details `Intl` does not give for free, both handled in
+`js/format.js`:
 
-## 10. What came from the `apple-design` skill, and what didn't
+- The weekday and the date are formatted separately and joined with one
+  space, because browsers disagree about putting a comma between them.
+- id-ID must print `Rp122.500.000` with no space after `Rp`; some
+  browsers insert a non-breaking space, which is stripped.
 
-Used: instant feedback on press (`:active` scale, not waiting for
-`click`), spatial consistency (a dialog that opens from the center
-closes back to the center; a panel never exits a different way than it
-entered), translucent chrome for the header and bottom nav
-(`backdrop-filter` with content scrolling underneath, not an opaque
-bar), hierarchy built from weight + size together rather than size
-alone, and the reduced-motion handling in section 9.
+Deadlines always show both time zones, the reader's own first, and each
+part carries its own date when the two zones fall on different days.
+A deadline typed into a form is always read as Jakarta time, whatever
+the device clock says — the deadline belongs to the person who has to
+meet it.
 
-Not used, and why: the skill's gesture/drag physics (pointer capture,
-velocity handoff, momentum projection, rubber-banding) assume a
-JavaScript spring library like Motion/Framer Motion - this spec
-explicitly forbids any framework or library, and nothing in this
-prototype is a draggable, flickable, or swipeable surface, so there
-was no real interaction to apply that physics to. Where the skill
-recommends a spring curve, this prototype uses a plain CSS
-`cubic-bezier`/`ease-out` transition instead - visually similar for a
-single click-triggered transition, just without the ability to
-interrupt and re-target mid-flight that a real spring gives you. SF
-Symbols and SF Pro are explicitly excluded by spec section 9 even
-though the skill's typography section would otherwise default to
-them - Lucide icons and the system font stack are used instead, which
-the skill itself also treats as an acceptable default.
+## 6. Accessibility
+
+- Semantic HTML: `header`, `nav`, `main`, real `button`s, tables with
+  `th`, every input with a label.
+- Visible focus everywhere (3px ring, 2px offset).
+- Toasts announce through `aria-live="polite"`; dialogs move focus to
+  their title and return it to the opener, and close on Escape.
+- Touch targets at least 44 × 44px on mobile.
+- Text contrast at least 4.5:1 (see the token table).
+- `prefers-reduced-motion` is respected.
+- No horizontal scrolling at 360px or 1366px, in English, German or the
+  pseudo-locale.
+
+## 7. What came from the `apple-design` skill
+
+Adopted as principles, not as platform patterns, because many Indonesian
+users are on Android and the label side runs on a laptop:
+
+- Clear hierarchy through type and spacing rather than borders and
+  boxes.
+- Restraint with colour: one brand colour, status colour used only in
+  badges, never as a banner.
+- One primary action per screen on mobile, sticky at the bottom of a
+  flow.
+- Materials and depth kept to a single soft shadow; no decorative
+  motion.
+
+Not adopted, and why: SF Symbols and SF Pro are Apple assets and would
+break the "no external files, no web fonts" rule; iOS-only navigation
+patterns would feel foreign on Android.

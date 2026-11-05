@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 850" width="600" height="850" role="img" aria-label="Production order confirmation CGB/PO/2028/044 from PT Contoh Garmen Bandung (demo document)">
+  <!--
+    Demo document D3 of the prototype "Fabric Origin Check &amp; Learning
+    Circles". Fictional: the company, the numbers and the signature do
+    not exist. Content taken verbatim from the team brief
+    (07_Prototype, spec/02 section 9).
+
+    The "CONTOH / DEMO" watermark is part of the artwork, so the
+    document cannot be mistaken for a real one if it is printed or
+    screenshotted out of context. "Contoh" means "example".
+  -->
+  <defs>
+    <style>
+      .paper { fill: #ffffff; }
+      .edge { fill: none; stroke: #d8dde3; stroke-width: 1; }
+      .h1 { font: bold 15px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; }
+      .h2 { font: bold 13px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; letter-spacing: .5px; }
+      .tx { font: 11px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; }
+      .sm { font: 9.5px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #5a6472; }
+      .mono { font: 11px ui-monospace, Menlo, Consolas, monospace; fill: #1c2430; }
+      .rule { stroke: #1c2430; stroke-width: .75; }
+      .thin { stroke: #d8dde3; stroke-width: .75; }
+      .stamp { fill: none; stroke: #9aa3ad; stroke-width: 1.5; }
+      .stamptx { font: italic 10px system-ui, Arial, sans-serif; fill: #9aa3ad; }
+      .mark { font: bold 58px system-ui, Arial, sans-serif; fill: #1c2430; opacity: .07; }
+    </style>
+  </defs>
+
+  <rect class="paper" x="0" y="0" width="600" height="850" />
+  <rect class="edge" x="0.5" y="0.5" width="599" height="849" />
+  <text class="mark" x="300" y="440" text-anchor="middle" transform="rotate(-28 300 440)">CONTOH / DEMO</text>
+  <text class="h1" x="40" y="60">PT CONTOH GARMEN BANDUNG</text>
+  <text class="sm" x="40" y="78">Jl. Contoh Raya No. 2, Bandung, Jawa Barat</text>
+  <line class="rule" x1="40" y1="92" x2="560" y2="92" />
+  <text class="h2" x="300" y="122" text-anchor="middle">KONFIRMASI PESANAN PRODUKSI</text>
+  <text class="tx" x="40" y="158">No.: CGB/PO/2028/044</text>
+  <text class="tx" x="340" y="158">Tanggal: 05/09/2028</text>
+  <line class="thin" x1="40" y1="172" x2="560" y2="172" />
+  <text class="sm" x="40" y="200">Pembeli</text>
+  <text class="tx" x="200" y="200">Musterlabel GmbH, Köln, Jerman</text>
+  <text class="sm" x="40" y="226">PO pembeli</text>
+  <text class="tx" x="200" y="226">MUS-2028-044</text>
+  <text class="sm" x="40" y="252">Model</text>
+  <text class="tx" x="200" y="252">ST-2028-014 Basic Tee</text>
+  <text class="sm" x="40" y="278">Kain</text>
+  <text class="tx" x="200" y="278">single jersey katun, Lot RJ-2028-0906</text>
+  <text class="tx" x="200" y="304">(pemasok sesuai catatan kami)</text>
+  <text class="sm" x="40" y="330">Jumlah</text>
+  <text class="tx" x="200" y="330">6.000 pcs</text>
+  <text class="sm" x="40" y="356">Proses</text>
+  <text class="tx" x="200" y="356">potong, jahit, finishing – pabrik</text>
+  <text class="tx" x="200" y="382">PT Contoh Garmen Bandung, Jl. Contoh Raya No. 2,</text>
+  <text class="tx" x="200" y="408">Bandung, Indonesia</text>
+  <text class="sm" x="40" y="434">Rencana produksi</text>
+  <text class="tx" x="200" y="434">18/09/2028 – 13/10/2028</text>
+  <line class="thin" x1="40" y1="464" x2="560" y2="464" />
+  <text class="tx" x="40" y="500">Disetujui:</text>
+  <rect class="stamp" x="40" y="518" width="150" height="70" rx="6" />
+  <text class="stamptx" x="115" y="548" text-anchor="middle">Budi Santoso</text>
+  <text class="stamptx" x="115" y="564" text-anchor="middle">Direktur</text>
+  <text class="stamptx" x="115" y="578" text-anchor="middle">(tanda tangan &amp; cap)</text>
+  <text class="sm" x="40" y="820">Dokumen demo – perusahaan dan angka bersifat fiktif.</text>
+</svg>

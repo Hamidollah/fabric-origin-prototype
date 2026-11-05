@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 850" width="600" height="850" role="img" aria-label="Fabric invoice CRM/INV/2028/0457 from PT Contoh Rajut Majalaya (demo document)">
+  <!--
+    Demo document D1 of the prototype "Fabric Origin Check &amp; Learning
+    Circles". Fictional: the company, the numbers and the signature do
+    not exist. Content taken verbatim from the team brief
+    (07_Prototype, spec/02 section 9).
+
+    The "CONTOH / DEMO" watermark is part of the artwork, so the
+    document cannot be mistaken for a real one if it is printed or
+    screenshotted out of context. "Contoh" means "example".
+  -->
+  <defs>
+    <style>
+      .paper { fill: #ffffff; }
+      .edge { fill: none; stroke: #d8dde3; stroke-width: 1; }
+      .h1 { font: bold 15px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; }
+      .h2 { font: bold 13px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; letter-spacing: .5px; }
+      .tx { font: 11px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #1c2430; }
+      .sm { font: 9.5px system-ui, "Segoe UI", Roboto, Arial, sans-serif; fill: #5a6472; }
+      .mono { font: 11px ui-monospace, Menlo, Consolas, monospace; fill: #1c2430; }
+      .rule { stroke: #1c2430; stroke-width: .75; }
+      .thin { stroke: #d8dde3; stroke-width: .75; }
+      .stamp { fill: none; stroke: #9aa3ad; stroke-width: 1.5; }
+      .stamptx { font: italic 10px system-ui, Arial, sans-serif; fill: #9aa3ad; }
+      .mark { font: bold 58px system-ui, Arial, sans-serif; fill: #1c2430; opacity: .07; }
+    </style>
+  </defs>
+
+  <rect class="paper" x="0" y="0" width="600" height="850" />
+  <rect class="edge" x="0.5" y="0.5" width="599" height="849" />
+  <text class="mark" x="300" y="440" text-anchor="middle" transform="rotate(-28 300 440)">CONTOH / DEMO</text>
+  <text class="h1" x="40" y="60">PT CONTOH RAJUT MAJALAYA</text>
+  <text class="sm" x="40" y="78">Jl. Contoh No. 1, Majalaya, Kabupaten Bandung, Jawa Barat</text>
+  <line class="rule" x1="40" y1="92" x2="560" y2="92" />
+  <text class="h2" x="300" y="122" text-anchor="middle">FAKTUR PENJUALAN</text>
+  <text class="tx" x="40" y="155">No.: CRM/INV/2028/0457</text>
+  <text class="tx" x="340" y="155">Tanggal: 11/09/2028</text>
+  <text class="tx" x="40" y="180">Kepada: PT Contoh Garmen Bandung</text>
+  <text class="sm" x="40" y="197">Jl. Contoh Raya No. 2, Bandung</text>
+  <line class="rule" x1="40" y1="220" x2="560" y2="220" />
+  <text class="sm" x="45" y="238">No</text>
+  <text class="sm" x="75" y="238">Uraian barang</text>
+  <text class="sm" x="330" y="238">Jumlah</text>
+  <text class="sm" x="410" y="238">Harga satuan</text>
+  <text class="sm" x="560" y="238" text-anchor="end">Total</text>
+  <line class="thin" x1="40" y1="248" x2="560" y2="248" />
+  <text class="tx" x="45" y="272">1</text>
+  <text class="tx" x="75" y="272">Kain single jersey, 100% katun,</text>
+  <text class="tx" x="75" y="288">160 g/m², putih, Lot RJ-2028-0906</text>
+  <text class="tx" x="330" y="272">1.250 kg</text>
+  <text class="tx" x="410" y="272">Rp98.000/kg</text>
+  <text class="tx" x="560" y="272" text-anchor="end">Rp122.500.000</text>
+  <line class="thin" x1="40" y1="312" x2="560" y2="312" />
+  <text class="h2" x="400" y="338">Total:</text>
+  <text class="h2" x="560" y="338" text-anchor="end">Rp122.500.000</text>
+  <line class="rule" x1="40" y1="356" x2="560" y2="356" />
+  <text class="tx" x="40" y="400">Hormat kami,</text>
+  <rect class="stamp" x="40" y="418" width="150" height="70" rx="6" />
+  <text class="stamptx" x="115" y="448" text-anchor="middle">Rina Wulandari</text>
+  <text class="stamptx" x="115" y="464" text-anchor="middle">Admin</text>
+  <text class="stamptx" x="115" y="478" text-anchor="middle">(tanda tangan &amp; cap)</text>
+  <text class="sm" x="40" y="820">Dokumen demo – perusahaan dan angka bersifat fiktif.</text>
+</svg>

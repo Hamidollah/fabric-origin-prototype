@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Fabric Origin Check app icon">
-  <rect width="512" height="512" rx="96" fill="#11726d" />
+  <rect width="512" height="512" rx="96" fill="#1D4E89" />
   <path d="M256 112c-14 0-25 11-25 25v9l-66 24a20 20 0 0 0-13 19v185a20 20 0 0 0 20 20h168a20 20 0 0 0 20-20V189a20 20 0 0 0-13-19l-66-24v-9c0-14-11-25-25-25z"
         fill="none" stroke="#ffffff" stroke-width="16" stroke-linejoin="round" />
   <path d="M210 230l40 40 70-70" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />

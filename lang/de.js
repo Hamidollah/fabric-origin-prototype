@@ -1,367 +1,887 @@
 /*
- * lang/de.js
+ * lang/de.js - German interface strings.
  *
- * DRAFT, needs review by a native speaker.
+ * DRAFT, needs review by the German team members.
  *
- * German strings, formal address ("Sie"), per spec section 7. Missing
- * keys here automatically fall back to English (see js/i18n.js) and are
- * listed by the start screen's "Translation check".
+ * Where the team brief gives a German text word for word (the request
+ * message in L-04, every glossary term in spec/06 section 6), that text
+ * is used EXACTLY and is not a draft. Everything else is drafted with
+ * the glossary and marked // REVIEW; the German members review it and
+ * remove the mark.
+ *
+ * Glossary terms that must not be replaced by synonyms anywhere:
+ *   Ursprungsregeln · Erklärung zum Ursprung · Selbstprüfung ·
+ *   erfüllt die Regel (nicht) · unklar · noch benötigt · vollständig ·
+ *   nicht angefordert · Freigabe durch den Inhaber · Nachweis ·
+ *   Nachweispaket · Artikelakte · Stricken · Konfektionierung
+ *   (einschließlich Zuschneiden) · Stoffhersteller · Strickprotokoll ·
+ *   Einführer / Ausführer · Zollagent · Präferenzantrag ·
+ *   Ab-Werk-Preis · Lernkreis · Fallbibliothek · Lernkarte ·
+ *   maschinelle Übersetzung
+ *
+ * Wording rules: "Sie", short and factual. Never write: fehlt,
+ * überfällig, fehlgeschlagen, verspätet, Fehler, Warnung, abgelehnt.
  */
 
 window.FOC = window.FOC || {};
-window.FOC.lang = window.FOC.lang || {};
+FOC.lang = FOC.lang || {};
 
 FOC.lang.de = {
   app: {
     name: 'Fabric Origin Check & Learning Circles',
-    shortName: 'Origin Check',
-    tagline: 'Prüfen Sie, ob ein Kleidungsstück die CEPA-Ursprungsregeln erfüllt, und lernen Sie die Regeln gemeinsam.',
-    demoBanner: 'Prototyp mit Demodaten',
-    demoDataNote: 'Demodaten: Alle Firmen und Personen sind frei erfunden'
+    tagline:
+      'Prüfen Sie ein Kleidungsstück gemeinsam gegen die CEPA-Ursprungsregeln, sammeln Sie die Nachweise und ' +
+      'lernen Sie die Regeln kennen.',
+    protoBar: 'Prototyp · fiktive Daten',
+    controls: 'Steuerung'
   },
 
   lang: {
     en: 'English',
     de: 'Deutsch',
-    id: 'Bahasa Indonesia'
-  },
-
-  header: {
-    viewingAs: 'Ansicht als {{role}}',
-    switchRole: 'Rolle wechseln',
-    feedback: 'Feedback geben'
-  },
-
-  role: {
-    none: 'keine Rolle ausgewählt',
-    label: 'Sourcing-Mitarbeiter(in) (deutsches Label)',
-    producer: 'Merchandiser(in) (indonesischer Hersteller)',
-    owner: 'Inhaber(in) (indonesischer Hersteller)',
-    mill: 'Mitarbeiter(in) (Weberei/Strickerei)'
-  },
-
-  start: {
-    roleCardLabelTitle: 'Deutsches Label',
-    roleCardLabelDesc: 'Sourcing-Mitarbeiter(in). Optimiert für Laptops.',
-    roleCardProducerTitle: 'Indonesischer Hersteller',
-    roleCardProducerDesc: 'Merchandiser(in). Optimiert für Smartphones.',
-    roleCardOwnerTitle: 'Inhaber(in) des Herstellers',
-    roleCardOwnerDesc: 'Genehmigt und teilt Nachweise. Optimiert für Smartphones.',
-    roleCardMillTitle: 'Stoffhersteller (Mill)',
-    roleCardMillDesc: 'Mitarbeiter(in) der Mill. Optimiert für Smartphones.',
-    moderatorToggle: 'Für Testmoderatoren',
-    moderatorIntro: 'Diese Verknüpfungen setzen einen vorbereiteten Zustand und öffnen direkt den passenden Bildschirm.',
-    task1: 'Aufgabe 1 starten',
-    task1Desc: 'Label: Style KT-01 anlegen und Nachweise anfordern',
-    task2: 'Aufgabe 2 starten',
-    task2Desc: 'Merchandiser(in): Nachweise hochladen und bestätigen',
-    task3: 'Aufgabe 3 starten',
-    task3Desc: 'Inhaber(in): Dokument genehmigen oder zurückgeben',
-    task4: 'Aufgabe 4 starten',
-    task4Desc: 'Label: Evidence-Paket erstellen',
-    resetDemo: 'Demo zurücksetzen',
-    resetConfirmTitle: 'Demo zurücksetzen?',
-    resetConfirmMessage: 'Dadurch werden alle Änderungen gelöscht und die ursprünglichen Demodaten auf diesem Gerät wiederhergestellt.',
-    translationCheck: 'Übersetzungsprüfung',
-    translationCheckHeading: 'Übersetzungsprüfung',
-    translationCheckAllGood: '0 fehlende Schlüssel. Alle Texte liegen in dieser Sprache vor.',
-    translationCheckMissing: '{{count}} fehlende(r) Schlüssel in {{lang}}, hier auf Englisch angezeigt:',
-    memoryFallbackNotice: 'Ihr Browser blockiert den lokalen Speicher. Änderungen werden nach dem Schließen dieses Tabs nicht gespeichert.'
-  },
-
-  nav: {
-    dashboard: 'Dashboard',
-    evidencePacks: 'Evidence-Pakete',
-    learn: 'Lernen',
-    circles: 'Circles',
-    company: 'Unternehmen',
-    tasks: 'Aufgaben',
-    approvals: 'Genehmigungen',
-    styles: 'Styles',
-    profile: 'Profil'
+    id: 'Bahasa Indonesia',
+    xx: 'Pseudo-Sprache (Textlänge)'
   },
 
   common: {
     cancel: 'Abbrechen',
     confirm: 'Bestätigen',
-    undo: 'Rückgängig',
+    save: 'Speichern',
+    saveAndCheck: 'Speichern und Selbstprüfung ausführen',
     close: 'Schließen',
     back: 'Zurück',
-    save: 'Speichern',
-    loading: 'Wird geladen…',
-    selectOption: 'Auswählen…'
-  },
-
-  placeholder: {
-    comingSoon: 'Dieser Bildschirm wird in einer späteren Stufe des Prototyps gebaut.'
-  },
-
-  dashboard: {
-    colStyle: 'Style',
-    colProducer: 'Hersteller',
-    colRuleResult: 'Regel-Ergebnis',
-    colDocStatus: 'Dokumente',
-    colDeadline: 'Nächste Frist',
-    newStyle: 'Neuer Style',
-    empty: 'Noch keine Styles. Legen Sie Ihren ersten Style an.',
-    noDeadline: 'Noch nicht angefordert'
-  },
-
-  newStyle: {
-    title: 'Neuer Style',
-    sectionIdentity: 'Style',
-    styleId: 'Style-Nummer',
-    styleName: 'Style-Name',
-    styleNamePlaceholder: 'z. B. Basic-Strick-T-Shirt',
-    sectionGarment: 'Kleidungsstück',
-    garmentType: 'Art des Kleidungsstücks',
-    hsHeading: 'HS-Position',
-    hsHint: 'Vorschlag für diese Art: {{code}}. Sie können ihn ändern.',
-    sectionMaterials: 'Material',
-    materials: 'Material',
-    materialsPlaceholder: 'z. B. 100 % Baumwolle Single Jersey, 180 g/m²',
-    plannedOrderQty: 'Geplante Bestellmenge',
-    sectionProduction: 'Produktionsschritte',
-    stepFabric: 'Stoffherstellung (gestrickt oder gewebt)',
-    stepCutSew: 'Konfektion (Zuschnitt und Naht)',
-    country: 'Land',
-    region: 'Region',
-    regionPlaceholder: 'z. B. West-Java',
-    sectionProducer: 'Hersteller',
-    producerHint: 'In dieser Demo ist nur ein Hersteller hinterlegt.',
-    submit: 'Style anlegen',
-    errorRequired: 'Bitte füllen Sie dieses Feld aus.',
-    errorQty: 'Geben Sie mindestens 1 ein.',
-    errorDuplicateId: 'Ein Style mit dieser Nummer existiert bereits.',
-    createdToast: 'Style {{id}} angelegt.'
-  },
-
-  garmentType: {
-    knitTshirt: 'T-Shirt, gestrickt',
-    knitPolo: 'Polo-Shirt, gestrickt',
-    wovenShirt: 'Hemd, gewebt',
-    wovenDress: 'Kleid, gewebt'
-  },
-
-  country: {
-    indonesia: 'Indonesien',
-    eu: 'Europäische Union',
-    other: 'Anderes Land'
-  },
-
-  productionStep: {
-    knitting: 'Stricken',
-    weaving: 'Weben',
-    cuttingSewing: 'Zuschnitt und Naht'
-  },
-
-  styleFile: {
-    overview: 'Übersicht',
-    productionSteps: 'Produktionsschritte:',
-    ruleSelfCheck: 'Regel-Selbstprüfung',
-    evidenceChecklist: 'Nachweis-Checkliste',
-    history: 'Verlauf',
-    notFound: 'Dieser Style wurde nicht gefunden.',
-    requestEvidence: 'Nachweise anfordern',
-    createEvidencePack: 'Evidence-Paket erstellen',
-    learnMore: 'Mehr zu dieser Regel erfahren'
-  },
-
-  rule: {
-    result: {
-      meets: 'Erfüllt die Regel',
-      unclear: 'Unklar',
-      fail: 'Erfüllt die Regel nicht'
-    },
-    reason: {
-      unclear: 'Unklar, weil {{missing}}.',
-      missingBoth: 'der Strickort und der Ort von Zuschnitt und Naht noch nicht durch Nachweise bestätigt sind',
-      missingFabric: 'der Strickort noch nicht durch Nachweise bestätigt ist',
-      missingCutSew: 'der Ort von Zuschnitt und Naht noch nicht durch Nachweise bestätigt ist',
-      meets: 'Erfüllt die Regel, weil der Stoff in {{fabricCountry}} hergestellt und das Kleidungsstück in {{cutSewCountry}} zugeschnitten und genäht wird.',
-      fail: 'Erfüllt die Regel nicht, weil {{step}} in {{country}} stattfindet, außerhalb Indonesiens und der EU.'
-    },
-    selfCheckNote: 'Selbstprüfung, keine Rechtsentscheidung',
-    seeAlternatives: 'Alternativen ansehen'
-  },
-
-  docStatus: {
-    complete: 'Vollständig',
-    partial: '{{confirmed}} von {{total}} vollständig',
-    itemComplete: 'Bestätigt',
-    itemNeeded: 'Dokument noch benötigt'
-  },
-
-  evidence: {
-    productionRecord: 'Produktionsnachweis',
-    fabricInvoice: 'Stoffrechnung',
-    millStatement: 'Erklärung der Mill',
-    responsible: 'Zuständig',
-    dueOn: 'fällig am {{date}}'
-  },
-
-  visibility: {
-    labelAndBroker: 'Auch das Label und sein Zollagent',
-    producerExporterOnly: 'Nur Hersteller und Exporteur (das Label sieht nur den Status)',
-    title: 'Wer darf dieses Dokument sehen',
-    customsNote: 'Rechtmäßige Zollkontrollen bleiben in jedem Fall möglich.',
-    submit: 'Absenden'
-  },
-
-  requestEvidence: {
-    title: 'Nachweise anfordern',
-    dueDate: 'Fälligkeitsdatum',
-    message: 'Nachricht an den Hersteller',
-    messageTemplate: 'Liebes Team von {{producer}}, zur Vervollständigung der Ursprungsprüfung für diesen Style bitten wir Sie um die unten aufgeführten Nachweise. Vielen Dank für Ihre Unterstützung.',
-    responsibleCompany: 'Zuständiges Unternehmen',
-    send: 'Anfrage senden',
-    sentToast: 'Nachweise angefordert.'
-  },
-
-  evidencePack: {
-    title: 'Evidence-Paket',
-    dutyClaimCheckbox: 'Ich entscheide, diese Nachweise für eine Zollpräferenz zu nutzen. Die Selbstprüfung ist keine Rechtsentscheidung.',
-    feeInfo: 'Nur zur Information: Gebühr 1 % des Rechnungswerts, höchstens 1.500 € (hier {{fee}}).',
-    printButton: 'Drucken oder als PDF speichern',
-    copyLinkButton: 'Freigabelink kopieren (Demo)',
-    coverPage: 'Deckblatt',
-    invoiceValue: 'Rechnungswert',
-    index: 'Inhaltsverzeichnis',
-    includedDocuments: 'Enthaltene Dokumente',
-    noneIncluded: 'Für diese Sendung sind dem Label keine Dokumente freigegeben.',
-    restrictedDocuments: 'Eingeschränkte Dokumente',
-    heldByExporter: 'Beim Exporteur hinterlegt',
-    noneRestricted: 'Keine',
-    noneEligible: 'Noch kein Evidence-Paket verfügbar. Ein Style muss die Regel erfüllen und vollständige Dokumente haben.',
-    notEligible: 'Dieses Evidence-Paket ist verfügbar, sobald die Regel-Selbstprüfung die Regel erfüllt und alle Dokumente vollständig sind.',
-    linkCopiedToast: 'Link kopiert (Demo).',
-    copyFallbackHint: 'Kopieren ist in dieser Vorschau blockiert. Markieren und kopieren Sie den Link unten:'
-  },
-
-  history: {
-    styleCreated: 'hat den Style angelegt',
-    evidenceRequested: 'hat Nachweise angefordert',
-    evidenceUploaded: 'hat ein Dokument hochgeladen',
-    approved: 'hat genehmigt und freigegeben',
-    returned: 'hat ein Dokument mit Kommentar zurückgegeben',
-    fieldCorrectedDetail: 'hat {{field}} von „{{from}}" auf „{{to}}" korrigiert'
-  },
-
-  company: {
-    identityConfidential: 'Identität vertraulich',
-    vatChecked: 'USt-IdNr. geprüft ({{vatId}})',
-    team: 'Team'
-  },
-
-  deadline: {
-    jakarta: 'Jakarta',
-    berlin: 'Berlin'
-  },
-
-  tasks: {
-    title: 'Meine Aufgaben',
-    empty: 'Gerade keine offenen Anfragen.',
-    nextStep: 'Nächster Schritt',
-    viewDetails: 'Details ansehen',
-    showFullChecklist: 'Vollständige Checkliste anzeigen'
-  },
-
-  request: {
-    why: {
-      productionRecord: 'Wir benötigen einen Nachweis, wo das Kleidungsstück zugeschnitten und genäht wurde.',
-      fabricInvoice: 'Wir benötigen die Stoffrechnung zur Bestätigung des Stoffkaufs.',
-      millStatement: 'Wir benötigen eine Erklärung der Mill, wo der Stoff gestrickt wurde.'
-    },
-    learnLink: 'Mehr zu dieser Regel erfahren',
-    dueDate: 'Fälligkeitsdatum',
-    notRequestedYet: 'Dies wurde noch nicht angefordert.',
-    machineTranslation: 'Maschinelle Übersetzung',
-    original: 'Original ({{lang}})',
-    start: 'Starten',
-    waitingApproval: 'Wartet auf Genehmigung des Inhabers',
-    shared: 'Freigegeben',
-    returnedBadge: 'Mit Kommentar zurückgegeben',
-    returnedComment: 'Kommentar des Inhabers',
-    uploadNewVersion: 'Neue Version hochladen',
-    submittedSummary: 'Eingereicht am {{date}}',
-    fileLabel: 'Datei',
-    notFound: 'Diese Anfrage wurde nicht gefunden.'
-  },
-
-  upload: {
-    title: 'Hochladen',
-    takePhoto: 'Foto aufnehmen',
-    chooseFile: 'Datei auswählen',
-    useSample: 'Beispieldokument verwenden',
-    deviceNote: 'Die Datei verlässt dieses Gerät nicht.',
-    progress: 'Wird hochgeladen…',
-    offline: 'Warte auf Verbindung. Ihr Upload wird automatisch fortgesetzt.'
-  },
-
-  checkFields: {
-    title: 'Felder prüfen',
-    aiUnconfirmed: 'KI · unbestätigt',
-    pleaseCheck: 'Bitte prüfen',
-    tapToEnlarge: 'Zum Vergrößern antippen',
-    confirmCheckbox: 'Ich habe alle Felder mit dem Originaldokument verglichen',
-    confirmButton: 'Bestätigen und weiter'
-  },
-
-  aiField: {
-    cutSewLocation: 'Ort von Zuschnitt und Naht',
-    productionDate: 'Produktionsdatum',
-    invoiceAmount: 'Rechnungsbetrag (IDR)',
-    invoiceDate: 'Rechnungsdatum',
-    knitLocation: 'Strickort',
-    fabricWeight: 'Stoffgewicht',
-    knitDate: 'Strickdatum'
-  },
-
-  approvals: {
-    title: 'Genehmigungen',
-    empty: 'Gerade keine wartenden Genehmigungen.',
-    summary: 'Zusammenfassung',
-    approveShare: 'Genehmigen und freigeben',
-    returnComment: 'Mit Kommentar zurückgeben',
-    approvedToast: 'Genehmigt und freigegeben.',
-    returnDialogTitle: 'Mit Kommentar zurückgeben',
-    returnPlaceholder: 'Kurzen, freundlichen Kommentar hinzufügen…',
-    returnSend: 'Senden',
-    returnedToast: 'An die Merchandiserin zurückgegeben.',
-    uploadedBy: 'Eingereicht von',
-    chip1: 'Bitte verwenden Sie die Beispieldokument-Vorlage.',
-    chip2: 'Das Foto ist etwas unscharf - könnten Sie es erneut aufnehmen?',
-    chip3: 'Bitte prüfen Sie das Datum auf diesem Dokument noch einmal.'
-  },
-
-  profile: {
-    nibChecked: 'NIB geprüft von der Community-Managerin ({{nib}})',
-    ownerApprovalSwitch: 'Inhaber genehmigt vor Freigabe',
+    next: 'Weiter',
+    submit: 'Absenden',
+    send: 'Senden',
+    open: 'Öffnen',
+    view: 'Ansehen',
+    edit: 'Bearbeiten',
+    print: 'Drucken oder als PDF speichern',
+    copy: 'Text kopieren',
+    copied: 'Kopiert.',
+    copyFallback: 'Bitte markieren Sie den Text und kopieren Sie ihn.',
+    undo: 'Rückgängig',
+    yes: 'Ja',
+    no: 'Nein',
+    on: 'ein',
+    off: 'aus',
+    none: '–',
+    optional: 'optional',
+    required: 'Pflichtfeld',
+    readOnly: 'Nur Lesen',
+    thanks: 'Vielen Dank.',
+    notInPrototype: 'Nicht Teil des Prototyps.',
+    selfCheckNote: 'Selbstprüfung, keine rechtliche Entscheidung.',
+    importerResponsible:
+      'Selbstprüfung, keine rechtliche Entscheidung. Der Einführer ist für den Präferenzantrag verantwortlich.',
+    demoData: 'Demo-Daten: alle Unternehmen, Personen und Dokumente sind fiktiv.',
+    showMore: 'Mehr anzeigen',
+    showLess: 'Weniger anzeigen',
+    search: 'Suche',
+    searchPlaceholder: 'Suchen…',
+    noResults: 'Zu Ihrer Suche gibt es noch keine Treffer.',
+    heldLock: 'Liegt beim Produzenten',
     language: 'Sprache'
   },
 
+  nav: {
+    styles: 'Artikel',
+    shipments: 'Sendungen',
+    learn: 'Lernen',
+    glossary: 'Glossar',
+    cases: 'Fallbibliothek',
+    circles: 'Lernkreise',
+    company: 'Unternehmen',
+    tasks: 'Aufgaben',
+    approvals: 'Freigaben',
+    profile: 'Profil'
+  },
+
+  header: {
+    viewingAs: 'Ansicht als {role}',
+    switchPersona: 'Persona wechseln',
+    feedback: 'Feedback geben',
+    verified: 'Geprüft'
+  },
+
+  time: {
+    berlin: 'Berlin',
+    jakarta: 'Jakarta',
+    wib: 'WIB',
+    due: 'Fällig {when}',
+    on: 'am {date}',
+    at: 'am {when}'
+  },
+
+  country: {
+    ID: 'Indonesien',
+    DE: 'Deutschland',
+    EU: 'Europäische Union',
+    CN: 'China',
+    VN: 'Vietnam',
+    TR: 'Türkei',
+    IN: 'Indien',
+    OTHER: 'einem anderen Land'
+  },
+
+  unit: { kg: 'kg', pcs: 'Stk', gsm: 'g/m²' },
+
+  result: {
+    MEETS: 'Erfüllt die Regel',
+    DOES_NOT_MEET: 'Erfüllt die Regel nicht',
+    UNCLEAR: 'Unklar'
+  },
+
+  docStatus: {
+    complete: 'Vollständig ({complete} von {total})',
+    partial: 'Noch benötigt ({complete} von {total} vollständig)',
+    notRequested: 'Nicht angefordert'
+  },
+
+  itemState: {
+    needed: 'Noch benötigt',
+    requested: 'Beim Stoffhersteller angefordert',
+    awaitingApproval: 'Wartet auf Freigabe durch den Inhaber',
+    returned: 'Mit Kommentar zurückgegeben',
+    complete: 'Vollständig',
+    completeHeld: 'Vollständig · liegt beim Produzenten',
+    labelInProgress: 'In Bearbeitung beim Produzenten',
+    labelAwaitingApproval: 'Wartet auf Freigabe beim Produzenten'
+  },
+
+  visibility: {
+    producer: 'nur PT Contoh Garmen Bandung',
+    producerAndLabel: 'PT Contoh Garmen Bandung und Musterlabel GmbH',
+    millAndProducer: 'PT Contoh Rajut Majalaya und PT Contoh Garmen Bandung',
+    question: 'Wer darf dieses Dokument sehen?',
+    producerOption: 'Nur PT Contoh Garmen Bandung (unser Unternehmen)',
+    producerAndLabelOption: 'PT Contoh Garmen Bandung und Musterlabel GmbH',
+    fixedNote: 'Für dieses Dokument ist die Sichtbarkeit festgelegt: {value}',
+    labelWillSee: 'Musterlabel sieht: {value}',
+    labelSeesStatusOnly: '{document} – {state} – liegt bei Ihnen',
+    labelSeesDocument: 'das Dokument mit allen bestätigten Feldern',
+    // REVIEW
+    customsNote:
+      'Wenn der Zoll das Dokument später benötigt, können Sie es selbst teilen, oder die Anfrage erreicht Sie ' +
+      'über die indonesischen Behörden (CEPA Art. 3.25).',
+    // REVIEW
+    millNote:
+      'Sichtbar für: PT Contoh Garmen Bandung (Ihr Kunde). Eine Weitergabe braucht Ihre Zustimmung (nicht Teil ' +
+      'des Prototyps).'
+  },
+
+  rule: {
+    selfCheck: 'Selbstprüfung',
+    documents: 'Dokumente',
+    name: {
+      ch61: 'Kapitel 61, Stricken und Konfektionierung',
+      ch62: 'Kapitel 62, Weben und Konfektionierung oder Konfektionierung nach Bedrucken'
+    },
+    ruleLine:
+      'Regel: CEPA Anhang 3-B, Kapitel 61 – Stricken und Konfektionierung (einschließlich Zuschneiden)',
+    versionLine: 'Regeltext: Verhandlungstext von 2025 (Demo) · Regelsatz {ruleSet}',
+    productType: 'Warenart',
+    ruleText: 'Regel',
+    plainLanguage: 'In einfachen Worten',
+    // REVIEW
+    plainText:
+      'Der Stoff muss in Indonesien gestrickt und das Kleidungsstück in Indonesien zugeschnitten und genäht ' +
+      'werden. Das Garn darf importiert sein. Vormaterialien mit Ursprung in der EU zählen ebenfalls (CEPA ' +
+      'Art. 3.3); dieser Fall wird im Prototyp nicht geprüft.',
+    othersRule: 'Andere Regel in diesem Kapitel',
+    othersNotApplicable: 'Nicht anwendbar: dieses Kleidungsstück wird zugeschnitten und genäht.',
+
+    part: {
+      knitting: 'das Stricken',
+      makingUp: 'die Konfektionierung',
+      both: 'Stricken und Konfektionierung'
+    },
+
+    knitting: {
+      indonesiaWithMill: 'Indonesien ({mill})',
+      indonesiaMillHeld: 'Indonesien (Name des Stoffherstellers liegt beim Produzenten)'
+    },
+
+    makingUp: { indonesiaOwnFactory: 'Indonesien ({producer})' },
+
+    reason: {
+      // REVIEW
+      R1:
+        'Der geplante Stoff wird in {country} gestrickt und in Indonesien nicht weiterverarbeitet. Für dieses ' +
+        'zugeschnittene und genähte Kleidungsstück müssen Stricken und Konfektionierung in Indonesien erfolgen.',
+      // REVIEW
+      R2: 'Der Stoff ist noch nicht entschieden. Das Ergebnis hängt davon ab, wo der Stoff gestrickt wird.',
+      // REVIEW
+      R3:
+        'Produktionsdaten von {producer} werden noch benötigt: Wo wird der Stoff gestrickt, und wo wird das ' +
+        'Kleidungsstück zugeschnitten und genäht?',
+      // REVIEW
+      R4:
+        'Stricken: {knittingText}. Konfektionierung einschließlich Zuschneiden: {makingUpText}. Damit ist die ' +
+        'Regel erfüllt, auf Grundlage der Daten von {producer} vom {date}.',
+      // REVIEW
+      R5:
+        'Nach den Daten von {producer} vom {date} findet {failedPart} nicht in Indonesien statt.',
+      // REVIEW
+      R6:
+        'Die Dokumente passen noch nicht zueinander oder nicht zu den Produktionsdaten ({checkList}). Bitte ' +
+        'prüfen Sie die Felder und nutzen Sie beim betroffenen Dokument „Zurückziehen und erneut prüfen“.',
+      // REVIEW
+      R6Label:
+        'Die Dokumente passen noch nicht zueinander oder nicht zu den Produktionsdaten. Der Produzent prüft.',
+      R6Mill: 'Bitte prüfen Sie das Strickprotokoll erneut.'
+    },
+
+    check: {
+      sameLot: 'gleiches Stoff-Lot',
+      sameFabricQuantity: 'gleiche Stoffmenge',
+      knittingLocation: 'Strickort',
+      makingUpLocation: 'Ort des Zuschneidens und Nähens',
+      sameStyleAndQuantity: 'gleicher Artikel und gleiche Menge'
+    }
+  },
+
+  legal: {
+    ruleSource:
+      'Verhandlungstext von 2025 (Demo). Wird durch den im Amtsblatt veröffentlichten Text ersetzt.',
+    statementTitle: 'Erklärung zum Ursprung (CEPA Anhang 3-C)',
+    statementDraftLabel: 'Entwurf – der Ausführer vervollständigt, unterschreibt und ist verantwortlich',
+    // REVIEW
+    statementFootnote:
+      'Referenznummer des Ausführers: Das Feld darf leer bleiben, wenn nach indonesischen Vorschriften keine ' +
+      'Nummer zugeteilt wurde (Anhang 3-C, Fußnote 4). Ist eine Nummer zugeteilt, ist keine Unterschrift ' +
+      'erforderlich (Fußnote 7). Die indonesischen Vorschriften zum CEPA sind noch nicht veröffentlicht.',
+    // REVIEW
+    dutyLine:
+      'Zoll ohne CEPA-Präferenz: {without} %. Mit CEPA-Präferenz: {with} %. Bitte bestätigen Sie den Code mit ' +
+      'Ihrem Zollagenten.',
+    // REVIEW
+    retentionImporter:
+      'Bewahren Sie die Erklärung zum Ursprung mindestens bis {date} auf ({years} Jahre ab dem ' +
+      'Präferenzantrag, CEPA Art. 3.22; nationales Recht kann längere Fristen verlangen).',
+    // REVIEW
+    retentionExporter:
+      'Bewahren Sie Ihre Unterlagen mindestens bis {date} auf ({years} Jahre ab der Erklärung; nationales ' +
+      'Recht kann längere Fristen verlangen).',
+    // REVIEW
+    retentionStorageNote:
+      'In der echten App bleiben die Unterlagen für die Aufbewahrungsfrist gespeichert. In diesem Prototyp ' +
+      'liegen sie nur in Ihrem Browser.'
+  },
+
+  item: {
+    E0: { title: 'Geplante Produktionsdaten', short: 'Daten eingeben' },
+    E1: { title: 'Stoff-Einkaufsrechnung', short: 'Hochladen' },
+    E2: { title: 'Strickprotokoll des Stoff-Lots', short: 'Stoffhersteller fragen' },
+    E3: { title: 'Produktionsauftragsbestätigung', short: 'Hochladen' },
+    E4: { title: 'Bestätigung der tatsächlichen Produktion', short: 'Bestätigen' },
+    E5: { title: 'Handelsrechnung mit der Erklärung zum Ursprung', short: 'Hochladen' },
+    providedBy: 'Bereitgestellt von',
+    responsible: 'Zuständiges Unternehmen',
+    millViaProducer: 'Ihr Produzent fragt seinen Stoffhersteller',
+    requiredForRule: 'Für diese Regel erforderlich'
+  },
+
+  doc: {
+    D1: { title: 'Stoffrechnung' },
+    D2: { title: 'Strickprotokoll' },
+    D3: { title: 'Produktionsauftragsbestätigung' },
+    D4: { title: 'Handelsrechnung mit Erklärung zum Ursprung' },
+    demoOnly: 'Prototyp: nur Demo-Dokumente.',
+    chooseDemo: 'Demo-Dokument auswählen',
+    takePhoto: 'Foto aufnehmen',
+    chooseFile: 'Datei auswählen',
+    // REVIEW
+    neverLeavesDevice: 'Die Datei verlässt Ihr Gerät nicht. Es wird nichts auf einen Server geladen.',
+    reading: 'Dokument wird gelesen … (KI)',
+    tapToEnlarge: 'Tippen Sie auf das Dokument, um es zu vergrößern.',
+    aiBadge: 'Von KI gelesen · nicht bestätigt',
+    confirmedByYou: 'Von Ihnen bestätigt',
+    correctedByYou: 'Von Ihnen korrigiert',
+    correctedBy: 'Von {name} korrigiert',
+    // REVIEW
+    confirmBanner:
+      'Bitte vergleichen Sie jedes Feld mit dem Dokument. Nur bestätigte Felder zählen.',
+    confirmCount: '{done} von {total} bestätigt',
+    withdraw: 'Zurückziehen und erneut prüfen',
+    // REVIEW
+    withdrawHint:
+      'Sie können das Dokument zurückziehen, die Felder erneut prüfen und es noch einmal absenden.'
+  },
+
+  field: {
+    supplier: 'Lieferant',
+    mill: 'Stoffhersteller',
+    invoiceNumber: 'Rechnungsnummer',
+    invoiceDate: 'Rechnungsdatum',
+    orderNumber: 'Auftragsnummer',
+    buyerPo: 'Käufer und Bestellnummer',
+    fabric: 'Stoff',
+    fabricLot: 'Stoff-Lot',
+    lotNumber: 'Lot-Nummer',
+    fabricQuantityKg: 'Menge',
+    quantityPcs: 'Menge',
+    totalValue: 'Gesamtwert',
+    knittingPeriod: 'Strickzeitraum',
+    knittingLocation: 'Strickort',
+    knittingCountry: 'Strickland',
+    makingUpCountry: 'Land des Zuschneidens und Nähens',
+    plannedPeriod: 'Geplanter Produktionszeitraum',
+    style: 'Artikel',
+    statementFound: 'Erklärung zum Ursprung gefunden'
+  },
+
+  role: {
+    label: 'Sourcing-Managerin, deutsches Label',
+    producer: 'Export und Merchandising, indonesischer Produzent',
+    owner: 'Inhaber, indonesischer Produzent',
+    mill: 'Verwaltung, indonesischer Stoffhersteller',
+    none: 'Keine Persona gewählt'
+  },
+
+  person: {
+    role: {
+      sourcing: 'Sourcing-Managerin',
+      compliance: 'Compliance',
+      exportStaff: 'Export und Merchandising',
+      owner: 'Inhaber',
+      productionManager: 'Produktionsleiter',
+      millAdmin: 'Verwaltung',
+      knittingSupervisor: 'Strickmeister',
+      customsBroker: 'Zollagent',
+      communityManager: 'Community-Managerin',
+      ftaAdvisor: 'FTA-Berater'
+    },
+    twoStepActive: 'Zwei-Schritt-Anmeldung aktiv',
+    anonymousMember: 'Anonymes Mitglied (geprüftes Unternehmen)'
+  },
+
+  honorific: {
+    ibu: 'Ibu',
+    bapak: 'Bapak',
+    // REVIEW
+    tip:
+      'Viele Indonesierinnen und Indonesier führen einen Namen oder werden mit dem Vornamen und „Ibu“ (Frau) ' +
+      'oder „Bapak“ (Herr) angesprochen.'
+  },
+
+  company: {
+    type: {
+      label: 'Modelabel (Einführer)',
+      producer: 'Konfektionsbetrieb und Ausführer',
+      mill: 'Stoffhersteller',
+      broker: 'Zollagent'
+    },
+    typeLabel: 'Art',
+    location: 'Standort',
+    identifiers: 'Kennungen',
+    verification: 'Prüfung',
+    verifiedOn: 'Geprüft am {date}',
+    team: 'Team',
+    ownerApprovalTitle: 'Freigabe durch den Inhaber vor der Weitergabe',
+    // REVIEW
+    ownerApprovalExplain:
+      'In vielen Unternehmen entscheidet der Inhaber, was an Kunden weitergegeben wird. Sie können das ein- ' +
+      'oder ausschalten.',
+    ownerApprovalOwnerOnly: 'Wird nur vom Inhaber geändert.',
+    ownerApprovalFixedOff: 'Freigabe durch den Inhaber: aus (im Prototyp festgelegt).',
+    // REVIEW
+    ownerApprovalEffect:
+      'Eine Änderung gilt für Dokumente, die nach der Änderung abgesendet werden. Dokumente, die bereits ' +
+      'warten, warten weiter, bis der Inhaber entscheidet.',
+    inviteColleague: 'Kollegin oder Kollegen einladen (nicht im Prototyp)'
+  },
+
+  verify: {
+    method: {
+      // The brief fixes these texts.
+      musterlabel:
+        'USt-IdNr. automatisch geprüft (EU VIES); EORI und Handelsregister von Hand geprüft; Berechtigung der ' +
+        'Administratorin durch Sari Putri (Community-Managerin) geprüft.',
+      contohgarmen:
+        'NIB-Dokument von Sari Putri mit der OSS-Suche verglichen; Berechtigung des Administrators geprüft ' +
+        '(Videoanruf).',
+      contohrajut:
+        'NIB-Dokument von Sari Putri mit der OSS-Suche verglichen; Berechtigung der Administratorin geprüft.',
+      contohbusana: 'NIB-Dokument von Sari Putri mit der OSS-Suche verglichen.'
+    }
+  },
+
+  history: {
+    title: 'Verlauf',
+    provided: 'hat',
+    changed: 'hat',
+    approved: 'freigegeben',
+    returned: 'mit Kommentar zurückgegeben',
+    waitingApproval: 'Wartet auf Freigabe durch den Inhaber.',
+    complete: 'Vollständig.',
+    // REVIEW - all history templates
+    H1: '{user} hat die Artikelakte angelegt. Fallgebühr {fee} erfasst.',
+    H2: 'Selbstprüfung: {result}.',
+    H3: '{user} hat den Stoffplan auf „{plan}“ geändert. Selbstprüfung: {result}.',
+    H4: 'Anfrage an {company} gesendet, fällig {deadline}. Stoffplan gesperrt.',
+    H5: '{user} hat die Produktionsdaten gespeichert. Selbstprüfung: {result}.',
+    H6: '{user} hat die {document} abgesendet ({fields} Felder bestätigt, {corrected} korrigiert). Sichtbar für: {visibility}. {followUp}',
+    H7: '{user} hat {mill} um das Strickprotokoll gebeten.',
+    H8: '{user} hat die {document} abgesendet ({fields} Felder bestätigt, {corrected} korrigiert). Sichtbar für: {visibility}. {followUp}',
+    H9: '{user} hat das {document} abgesendet. Sichtbar für: {visibility}.',
+    H10: '{user} hat die {document} {decision}.',
+    H11: '{user} hat die {document} erneut bestätigt und abgesendet.',
+    H12: '{company} hat die Sendung {shipmentId} angemeldet ({quantity} Stk, Rechnung {invoice}).',
+    H13: '{user} hat die tatsächliche Produktion bestätigt (wie geplant abgeschlossen).',
+    H14: '{user} hat die {document} abgesendet. {followUp}',
+    H15: '{user} hat das Nachweispaket für {shipmentId} erstellt und die Nutzung für einen Präferenzantrag bestätigt. Gebühr {fee}.',
+    H16: '{user} hat das Antragsdatum {date} erfasst.',
+    HX_withdraw: '{user} hat die {document} zur erneuten Prüfung zurückgezogen.',
+    HX_approvalSetting: '{user} hat die Freigabe durch den Inhaber {state}geschaltet.',
+    HX_export: '{user} hat eigene Unterlagen exportiert.',
+    theFabricMill: 'der Stoffhersteller',
+    labelApprovedByProducer: 'Dokument vom Produzenten freigegeben.',
+    empty: 'In dieser Artikelakte ist noch nichts passiert.'
+  },
+
+  mt: {
+    label: 'Maschinelle Übersetzung',
+    fromLang: 'Originalsprache: {lang}',
+    showOriginal: 'Original anzeigen',
+    hideOriginal: 'Original ausblenden',
+    original: 'Original',
+    // REVIEW
+    simulatedOnly: 'Die maschinelle Übersetzung ist nur für die Demo-Texte simuliert.'
+  },
+
+  start: {
+    subtitle: 'Klickbarer Prototyp · alle Unternehmen, Personen und Dokumente sind fiktiv',
+    choosePersona: 'Wählen Sie eine Persona zum Start',
+    device: { desktop: 'Desktop', mobile: 'Mobil' },
+    personaAnna: 'Deutsches Label, Desktop',
+    personaDewi: 'Produzent, mobil',
+    personaBudi: 'Inhaber des Produzenten, mobil',
+    personaRina: 'Stoffhersteller, mobil',
+    footer:
+      'Fallstudie Global Information and Knowledge Management · Hochschule Ruhr West und Telkom University · 2026',
+    // REVIEW
+    memoryFallbackNotice:
+      'Ihr Browser speichert den Demo-Zustand nicht; der Fortschritt bleibt nur für diese Sitzung erhalten.'
+  },
+
+  signin: {
+    title: 'Anmelden',
+    email: 'E-Mail',
+    password: 'Passwort',
+    submit: 'Anmelden',
+    twoStepTitle: 'Zwei-Schritt-Verifizierung',
+    twoStepIntro: 'Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.',
+    code: '6-stelliger Code',
+    usePasskey: 'Passkey verwenden',
+    anyCodeWorks: 'Prototyp: jeder Code funktioniert.',
+    codeTooShort: 'Bitte geben Sie sechs Ziffern ein.'
+  },
+
   learn: {
-    glossaryLink: 'Glossar',
-    casesLink: 'Fallbibliothek',
-    searchLabel: 'Suche',
-    glossaryEmpty: 'Keine Begriffe gefunden.',
-    notFound: 'Dies wurde nicht gefunden.'
+    title: 'Lernkarten',
+    // REVIEW
+    intro: 'Kurze Karten zu den Regeln, geschrieben für Menschen ohne Zoll-Fachwissen.',
+    read: 'Lesen',
+    example: 'Beispiel',
+    source: 'Quelle',
+    related: 'Verwandte Karten',
+    contentNote: 'Inhalt zur Selbstprüfung, keine Rechtsberatung.',
+    tag: { ch61: 'Kapitel 61', ch62: 'Kapitel 62', procedures: 'Verfahren' }
+  },
+
+  glossary: {
+    title: 'Glossar',
+    // REVIEW
+    intro: 'Die Begriffe dieser App in allen drei Sprachen. Verwenden Sie diese Wörter, keine Synonyme.',
+    localTerms: 'Lokale Stoff- und Handelswörter',
+    needsReview: 'Indonesischer Begriff, vom indonesischen Team zu bestätigen',
+    colEn: 'English',
+    colDe: 'Deutsch',
+    colId: 'Bahasa Indonesia'
   },
 
   cases: {
-    filterLabel: 'Nach Ergebnis filtern',
-    filterAll: 'Alle Ergebnisse',
-    empty: 'Keine Fälle gefunden.'
+    title: 'Fallbibliothek',
+    intro: 'Anonymisierte Demo-Fälle, vor der Veröffentlichung geprüft.',
+    filterAll: 'Alle',
+    filterCh61: 'Kapitel 61',
+    filterCh62: 'Kapitel 62',
+    filterCurrent: 'Aktuell',
+    filterOutdated: 'Veraltet',
+    statusCurrent: 'Aktuell',
+    statusOutdated: 'Veraltet',
+    situation: 'Situation',
+    whatHappened: 'Was geschah',
+    lesson: 'Erkenntnis',
+    ruleSet: 'Regelsatz: {ruleSet}',
+    review: 'Demo-Prüfung: {name} ({role}, fiktiv) · Regelsatz {ruleSet}',
+    // REVIEW
+    outdatedBanner:
+      'Veraltet: Dieser Fall beruht auf dem Demo-Regelsatz {ruleSet}. Nutzen Sie ihn nicht für neue ' +
+      'Entscheidungen.',
+    tag: {
+      ch61: 'Kapitel 61',
+      ch62: 'Kapitel 62',
+      knitting: 'Stricken',
+      printing: 'Bedrucken',
+      westJava: 'West-Java',
+      valueLimit: 'Wertgrenze',
+      outdated: 'veraltet'
+    }
   },
 
   circles: {
-    writeTitle: 'Beitrag schreiben',
-    postingAs: 'Veröffentlichen als {{name}}',
-    placeholder: 'Teilen Sie eine Frage oder einen Tipp mit dem Circle…',
-    localOnly: 'Nur auf diesem Gerät gespeichert.',
-    postButton: 'Veröffentlichen',
-    postedToast: 'Veröffentlicht.',
-    anonymous: 'Anonym',
-    turnedIntoCase: 'Zu einem Fall geworden'
+    title: 'Lernkreise',
+    // REVIEW
+    intro: 'Stellen Sie Fragen und lesen Sie, was andere gelernt haben. Moderiert von Beraterinnen und Beratern.',
+    members: '{count} Mitglieder',
+    lastActivity: 'Letzte Aktivität {date}',
+    languages: 'Sprachen: {list}',
+    newQuestion: 'Neue Frage',
+    goodAnswer: 'Gute Antwort · für die Fallbibliothek vorgeschlagen',
+    moderatorBadge: 'Moderation',
+    postPlaceholder: 'Schreiben Sie Ihre Frage oder Antwort…',
+    anonymousToggle: 'Für andere Nutzende anonym veröffentlichen',
+    // REVIEW
+    anonymousNote:
+      'Ihr Unternehmen bleibt im Hintergrund geprüft. Die Moderation kann sehen, wer Sie sind.',
+    post: 'Veröffentlichen',
+    savedLocally: 'Nur auf diesem Gerät gespeichert.',
+    emptyThread: 'In diesem Thread gibt es noch keine Beiträge.'
+  },
+
+  thread: {
+    // REVIEW
+    thread1: { title: 'In Majalaya aus importiertem Garn gestrickt – ist die Regel erfüllt?' },
+    thread2: { title: 'Unser Zollagent fragt nach der Erklärung zum Ursprung' },
+    thread3: { title: 'Reicht ein Logo-Druck für die Druck-Regel?' }
+  },
+
+  style: {
+    garmentType: { knitTeeCutSewn: 'T-Shirt, gestrickt, zugeschnitten und genäht' },
+    garmentTypeLabel: 'Warenart',
+    shipmentMonth: { nov2028: 'Versand November 2028' },
+    name: 'Name',
+    id: 'Artikel',
+    hs: 'HS-Unterposition',
+    cn: 'KN-Code',
+    material: 'Material',
+    producer: 'Produzent (Ausführer)',
+    order: 'Bestellung',
+    fabricPlan: 'Stoffplan',
+    createdBy: 'Angelegt am {date} von {name}',
+    lastUpdate: 'Letzte Änderung',
+    fixedInPrototype: 'Im Prototyp sind diese Daten fest.',
+    caseFeeRecorded: 'Fallgebühr {fee} erfasst.',
+    planLocked: 'Der Stoffplan ist gesperrt, weil die Anfrage gesendet wurde.'
+  },
+
+  fabricPlan: {
+    imported: 'Importierter Strickstoff, in Indonesien nicht weiterverarbeitet',
+    importedWithCountry: 'Importierter Strickstoff aus {country}, in Indonesien nicht weiterverarbeitet',
+    indonesia: 'In Indonesien gestrickter Stoff (der Produzent wählt den Stoffhersteller)',
+    undecided: 'Noch nicht entschieden',
+    countryLabel: 'Land, in dem der Stoff gestrickt wird',
+    helper: 'Wo der Stoff gestrickt wird, entscheidet bei Strickbekleidung über das Ergebnis.',
+    change: 'Stoffplan ändern'
+  },
+
+  shipment: {
+    terms: { fobTanjungPriok: 'FOB Tanjung Priok, Jakarta' },
+    id: 'Sendung',
+    invoice: 'Handelsrechnung',
+    value: 'Rechnungswert',
+    broker: 'Zollagent',
+    quantity: 'Menge',
+    registered: 'Angemeldet {when}',
+    claimDate: 'Antragsdatum',
+    claimDateNotRecorded: 'noch nicht erfasst',
+    recordClaimDate: 'Antragsdatum erfassen',
+    // REVIEW
+    claimDateHint: 'Datum der Einfuhranmeldung mit dem Präferenzantrag (von Ihrem Zollagenten).',
+    statementOnInvoice:
+      'Erklärung zum Ursprung: auf der Handelsrechnung {invoice} (abgegeben vom Ausführer)'
+  },
+
+  readonly: {
+    note: 'Nur lesbarer Demo-Artikel.',
+    // REVIEW - all three reasons
+    'ST-2028-009': {
+      reason:
+        'Stricken in Indonesien und Konfektionierung in Indonesien bestätigt. Sendung SH-2028-024 für einen ' +
+        'Präferenzantrag genutzt (bestätigt am 18.08.2028).'
+    },
+    'ST-2028-011': {
+      reason:
+        'Gewebtes Kleidungsstück (Kapitel 62). Die Alternativregel „Konfektionierung nach Bedrucken (als ' +
+        'eigenständiger Arbeitsgang)“ verlangt mindestens zwei vorbereitende oder veredelnde Arbeitsgänge, und ' +
+        'der Wert aller Vormaterialien ohne Ursprungseigenschaft darf höchstens 50 % des Ab-Werk-Preises ' +
+        'betragen. Wertangaben werden noch benötigt.'
+    },
+    'ST-2028-012': {
+      reason:
+        'Der Stoff wird in China gestrickt und in Indonesien nicht weiterverarbeitet. Entscheidung von ' +
+        'Musterlabel: kein Präferenzantrag für diesen Artikel.'
+    }
+  },
+
+  label: {
+    dashboard: {
+      title: 'Artikel',
+      newStyle: 'Neue Artikelakte',
+      alreadyCreated: '(bereits angelegt)',
+      counterStyles: 'Artikel',
+      counterMeets: 'Erfüllt die Regel',
+      counterUnclear: 'Unklar',
+      counterNotMeet: 'Erfüllt die Regel nicht',
+      counterOpenItems: 'Offene Nachweise',
+      filterAll: 'Alle',
+      filterDocsNeeded: 'Dokumente noch benötigt',
+      colStyle: 'Artikel',
+      colHs: 'HS',
+      colProducer: 'Produzent',
+      colRule: 'Selbstprüfung',
+      colDocs: 'Dokumente',
+      colDeadline: 'Nächste Frist',
+      colUpdate: 'Letzte Änderung',
+      // REVIEW
+      empty: 'Noch keine Artikelakten. Legen Sie die erste an, um eine Selbstprüfung auszuführen.',
+      narrowHint: 'Diese Ansicht ist für Desktop-Bildschirme gemacht.'
+    },
+
+    newStyle: {
+      title: 'Neue Artikelakte',
+      summary: 'Artikeldaten',
+      feeBox: 'Eine neue Artikelakte kostet {fee}. Sie wird einmal berechnet, unabhängig vom Ergebnis.',
+      create: 'Artikelakte anlegen und Selbstprüfung ausführen'
+    },
+
+    styleFile: {
+      tabOverview: 'Überblick',
+      tabRule: 'Regel',
+      tabChecklist: 'Nachweisliste',
+      tabHistory: 'Verlauf',
+      openChecklist: 'Nachweisliste öffnen',
+      howToMeet: 'Wie kann dieser Artikel die Regel erfüllen?',
+      // REVIEW
+      howToMeetBody:
+        'Der Stoff entscheidet über das Ergebnis. Ändern Sie den Stoffplan, bevor Sie die Bestellung aufgeben, ' +
+        'oder versenden Sie ohne CEPA-Präferenz.',
+      requestEvidence: 'Produktionsdaten und Nachweise anfordern',
+      requestSent: 'Anfrage an {name} ({company}) gesendet am {date} · fällig {deadline}',
+      sendReminder: 'Erinnerung senden',
+      // The brief fixes this text.
+      reminderBody:
+        'In der echten App geht eine Erinnerung nur innerhalb der Arbeitszeiten von {name} ({from}–{to} {zone}) ' +
+        'und nicht an Feiertagen heraus.',
+      // REVIEW
+      doesNotMeetAfterData:
+        'Die Daten des Produzenten erfüllen die Regel nicht. Möglichkeiten: beim Produzenten nachfragen, ob die ' +
+        'Daten richtig sind, oder entscheiden, für diesen Artikel keine CEPA-Präferenz zu beantragen.',
+      unclearR6: 'Die Dokumente passen noch nicht zueinander. Der Produzent prüft.',
+      readyForShipment: 'Bereit für eine Sendung.',
+      openShipment: 'Sendung {id} öffnen',
+      exportRecords: 'Eigene Unterlagen exportieren',
+      exportRecordsNote: 'Kostenlos. Auch möglich, wenn das Ergebnis negativ oder unklar ist.',
+      e0Text: 'Stricken: {knitting}. Zuschneiden und Nähen: {makingUp}.',
+      e0Needed: 'Produktionsdaten des Produzenten werden noch benötigt.'
+    },
+
+    request: {
+      title: 'Produktionsdaten und Nachweise anfordern',
+      recipient: 'Empfängerin',
+      items: 'Erforderliche Positionen',
+      deadline: 'Frist',
+      // REVIEW
+      deadlineZoneNote:
+        'Die Uhrzeit wird immer als Jakarta-Zeit (WIB) gelesen, unabhängig von Ihrer Zeitzone.',
+      deadlineResult: '= {timePair}',
+      message: 'Nachricht',
+      // The brief fixes this text.
+      translationHint:
+        'Dewi liest die App auf Bahasa Indonesia. Sie sieht eine maschinelle Übersetzung und Ihren ' +
+        'Originaltext.',
+      send: 'Anfrage senden'
+    },
+
+    shipments: {
+      title: 'Sendungen',
+      previous: 'Nutzung für einen Präferenzantrag bestätigt am {date}',
+      noPackView: 'Im Prototyp nur als Zusammenfassung.',
+      statusRuleNotMet: 'Selbstprüfung: {result} – kein Nachweispaket möglich',
+      statusWaitingExporter: 'Wartet auf den Ausführer',
+      statusReady: 'Bereit für das Nachweispaket',
+      statusPackCreated: 'Nachweispaket erstellt',
+      checkReadiness: 'Bereitschaft prüfen',
+      createPack: 'Nachweispaket erstellen',
+      viewPack: 'Paket ansehen',
+      // REVIEW
+      empty: 'Noch keine Sendungen. Eine Sendung erscheint, sobald die Produktion abgeschlossen ist.'
+    },
+
+    company: { title: 'Unternehmen' }
+  },
+
+  pack: {
+    checkTitle: 'Prüfung',
+    checkRule: 'Selbstprüfung: erfüllt die Regel.',
+    checkItems: 'Nachweise {items} vollständig.',
+    checkActualProduction: 'Tatsächliche Produktion vom Ausführer bestätigt.',
+    checkInvoice: 'Handelsrechnung mit Erklärung zum Ursprung erhalten.',
+    checkRuleVersion: 'Regelversion seit der Selbstprüfung unverändert.',
+    blockersTitle: 'Noch offen',
+    blocker: {
+      noShipment: 'Es ist noch keine Sendung angemeldet.',
+      ruleNotMet: 'Die Selbstprüfung zeigt noch nicht „erfüllt die Regel“.',
+      noActualProduction: 'Tatsächliche Produktion: vom Ausführer noch nicht bestätigt.',
+      noCommercialInvoice: 'Handelsrechnung mit Erklärung zum Ursprung: noch nicht erhalten.',
+      item: {
+        E1: {
+          needed: 'Stoff-Einkaufsrechnung: noch benötigt.',
+          labelInProgress: 'Stoff-Einkaufsrechnung: in Bearbeitung beim Produzenten.',
+          labelAwaitingApproval: 'Stoff-Einkaufsrechnung: wartet auf Freigabe beim Produzenten.',
+          completeHeld: 'Stoff-Einkaufsrechnung: vollständig.'
+        },
+        E2: {
+          needed: 'Strickprotokoll: noch benötigt.',
+          labelInProgress: 'Strickprotokoll: in Bearbeitung beim Produzenten.',
+          labelAwaitingApproval: 'Strickprotokoll: wartet auf Freigabe beim Produzenten.',
+          completeHeld: 'Strickprotokoll: vollständig.'
+        },
+        E3: {
+          needed: 'Produktionsauftragsbestätigung: noch benötigt.',
+          labelInProgress: 'Produktionsauftragsbestätigung: in Bearbeitung beim Produzenten.',
+          labelAwaitingApproval: 'Produktionsauftragsbestätigung: wartet auf Freigabe beim Produzenten.',
+          completeHeld: 'Produktionsauftragsbestätigung: vollständig.'
+        }
+      }
+    },
+    confirmTitle: 'Bestätigung',
+    // REVIEW
+    feeBox:
+      'Gebühr für diese Sendung: {rate} % von {value} = {fee} (höchstens {cap} pro Sendung). Sie wird einmal ' +
+      'berechnet. Ein erneuter Export des gleichen Pakets ist kostenlos.',
+    // The brief fixes this text.
+    claimCheckbox:
+      'Wir nutzen diese Nachweise für einen Präferenzantrag. Die Selbstprüfung ist keine rechtliche ' +
+      'Entscheidung; als Einführer sind wir für den Antrag verantwortlich.',
+    create: 'Nachweispaket erstellen',
+
+    title: 'Nachweispaket – CEPA-Ursprung, EU–Indonesien',
+    coverLanguage: 'Sprache des Deckblatts',
+    share: 'Mit dem Zollagenten teilen',
+    shareDialogTitle: 'Mit dem Zollagenten teilen',
+    shareDialogBody: 'Sicherer Link für {name} ({company}), 30 Tage gültig.',
+    shareDialogNote: 'Im Prototyp funktioniert der Link nicht.',
+    importer: 'Einführer',
+    exporter: 'Ausführer',
+    createdBy: 'Erstellt am {date} von {name}',
+    preparedFor:
+      'Selbstprüfung, keine rechtliche Entscheidung. Erstellt für den Einführer und seinen Zollagenten.',
+    statementIncluded: 'Erklärung zum Ursprung: auf der Handelsrechnung (enthalten, Seite 3)',
+    sectionProductRule: 'Ware und Regel',
+    sectionInvoice: 'Handelsrechnung mit der Erklärung zum Ursprung',
+    sectionIndex: 'Nachweisverzeichnis',
+    sectionHistory: 'Verlauf',
+    sectionRecords: 'Aufbewahrung',
+    included: 'Enthalten',
+    // REVIEW
+    heldByExporter:
+      'Liegt beim Ausführer. Der Ausführer kann es berechtigten Empfängern zur Verfügung stellen, zum Beispiel ' +
+      'dem Zoll auf Anfrage.',
+    // REVIEW
+    recordsNote:
+      'Der Einführer bewahrt die Erklärung zum Ursprung mindestens drei Jahre ab dem Präferenzantrag auf (CEPA ' +
+      'Art. 3.22; nationales Recht kann längere Fristen verlangen). Wir empfehlen, dieses Paket ebenso lange ' +
+      'aufzubewahren.',
+    e0Line: 'Geplante Produktionsdaten: Stricken {knitting}, Zuschneiden und Nähen {makingUp}.',
+    e4Line: 'Tatsächliche Produktion am {date} bestätigt.'
+  },
+
+  controls: {
+    title: 'Prototyp-Steuerung',
+    // REVIEW
+    notProduct:
+      'Diese Steuerung ist nicht Teil des Produkts. Sie hilft, den Prototyp zu zeigen.',
+    persona: 'Persona',
+    language: 'Sprache',
+    preset: 'Startpunkt',
+    presetConfirm: 'Demo auf diesen Startpunkt zurücksetzen?',
+    presetConfirmTitle: 'Startpunkt wechseln',
+    reset: 'Demo zurücksetzen',
+    resetConfirm: 'Das löscht den Demo-Fortschritt und geht zurück zu Startpunkt A.',
+    resetConfirmTitle: 'Demo zurücksetzen',
+    translationCheck: 'Übersetzungsprüfung',
+    translationCheckTitle: 'Übersetzungsprüfung',
+    translationNoGaps: 'Keine Lücken in {lang} innerhalb des vereinbarten Umfangs.',
+    translationGaps: '{count} Schlüssel fallen in {lang} auf Englisch zurück:',
+    reviewMarks: '{count} Inhalte in {lang} sind noch zur Prüfung markiert.',
+    about: 'Über',
+    aboutSpec: 'Briefing-Version {version}',
+    presetDesc: {
+      A: 'Mo 04.09.2028 – das Label beginnt: die Artikelakte gibt es noch nicht.',
+      B: 'Mo 04.09.2028 – der Produzent hat die Anfrage gerade erhalten.',
+      C: 'Mi 13.09.2028 – zwei Dokumente warten auf den Inhaber, der Stoffhersteller ist gefragt.',
+      D: 'Fr 03.11.2028 – Nachweise vollständig, Sendung angemeldet, der Ausführer hat noch Arbeit.',
+      E: 'Fr 03.11.2028 – der Ausführer ist fertig; das Label kann das Nachweispaket erstellen.',
+      F: 'Mo 06.11.2028 – das Paket liegt vor; nur das Antragsdatum ist offen.'
+    }
+  },
+
+  toast: {
+    requestSent: 'Anfrage an {name} gesendet.',
+    millRequestSent: 'Anfrage an {name} gesendet.',
+    styleCreated: 'Artikelakte angelegt.',
+    planChanged: 'Stoffplan geändert. Die Selbstprüfung wurde erneut ausgeführt.',
+    productionSaved: 'Vielen Dank. Die Produktionsdaten sind gespeichert.',
+    documentSubmitted: 'Vielen Dank. Das Dokument ist abgesendet.',
+    approved: 'Dokument freigegeben.',
+    returned: 'Dokument mit Ihrem Kommentar zurückgegeben.',
+    withdrawn: 'Dokument zurückgezogen. Bitte prüfen Sie die Felder erneut.',
+    actualProductionConfirmed: 'Vielen Dank. Die tatsächliche Produktion ist bestätigt.',
+    packCreated: 'Nachweispaket erstellt.',
+    claimDateRecorded: 'Antragsdatum erfasst.',
+    approvalSetting: 'Freigabe durch den Inhaber {state}geschaltet.',
+    posted: 'Ihr Beitrag ist nur auf diesem Gerät gespeichert.',
+    exported: 'Ihre Unterlagen sind druckfertig.',
+    // The brief fixes this text.
+    timeJump: 'Demo: Zeitsprung auf den 03.11.2028 – Produktion fertig, Sendung angemeldet.',
+    languageSwitched: 'Sprache auf {lang} gewechselt.'
+  },
+
+  error: {
+    styleExists: 'Die Artikelakte gibt es schon.',
+    noStyle: 'Es gibt noch keine Artikelakte.',
+    planLocked: 'Der Stoffplan ist gesperrt, weil die Anfrage gesendet wurde.',
+    planNotIndonesia:
+      'Eine Anfrage ist erst möglich, wenn der Stoff in Indonesien gestrickt werden soll.',
+    requestAlreadySent: 'Die Anfrage wurde schon gesendet.',
+    noRequest: 'Es gibt noch keine Anfrage.',
+    productionLocked:
+      'Die Produktionsdaten sind gesperrt, weil die tatsächliche Produktion bestätigt ist.',
+    unknownItem: 'Diese Nachweisposition gibt es nicht.',
+    notYourUpload: 'Dieses Dokument wird von einem anderen Unternehmen hochgeladen.',
+    itemNotOpen: 'Dieses Dokument ist gerade nicht zum Hochladen offen.',
+    noDraft: 'Es läuft gerade kein Upload.',
+    fieldsNotConfirmed: 'Bitte bestätigen Sie jedes Feld, bevor Sie absenden.',
+    visibilityFixed: 'Für dieses Dokument ist die Sichtbarkeit festgelegt.',
+    nothingToApprove: 'Dieses Dokument wartet nicht auf eine Freigabe.',
+    commentNeeded: 'Bitte schreiben Sie einen kurzen Kommentar.',
+    ownerOnly: 'Nur der Inhaber kann diese Einstellung ändern.',
+    settingFixed: 'Diese Einstellung ist im Prototyp festgelegt.',
+    noShipment: 'Es gibt noch keine Sendung.',
+    exporterGateClosed:
+      'Die Daten für die Erklärung stehen nicht zur Verfügung, solange die Selbstprüfung nicht „erfüllt die ' +
+      'Regel“ mit vollständigen Dokumenten zeigt.',
+    actualProductionNeeded: 'Bitte bestätigen Sie zuerst die tatsächliche Produktion.',
+    claimUseNotConfirmed:
+      'Bitte bestätigen Sie, dass Sie diese Nachweise für einen Präferenzantrag nutzen.',
+    exportCheckBlocked: 'Einige Positionen sind noch offen. Bitte prüfen Sie die Liste.',
+    noPack: 'Das Nachweispaket gibt es noch nicht.',
+    cannotWithdraw: 'Dieses Dokument kann gerade nicht zurückgezogen werden.',
+    emptyPost: 'Bitte schreiben Sie etwas, bevor Sie veröffentlichen.',
+    notInPrototype: 'Nicht Teil des Prototyps.',
+    requiredField: 'Bitte füllen Sie dieses Feld aus.'
   }
 };
