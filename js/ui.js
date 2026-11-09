@@ -36,8 +36,13 @@ FOC.ui = (function () {
     return FOC.state.get('persona');
   }
 
-  function isMobilePersona() {
-    return persona() && persona() !== 'label';
+  /**
+   * The actual viewport, not who is signed in - device-dependent
+   * presentation must follow the screen, never the persona (same
+   * breakpoint as the sidebar/bottom-nav switch in css/style.css).
+   */
+  function isNarrowViewport() {
+    return window.matchMedia('(max-width: 1023px)').matches;
   }
 
   // ------------------------------------------------------- prototype bar
@@ -73,11 +78,8 @@ FOC.ui = (function () {
     var p = persona();
     if (!p) {
       el.innerHTML = '';
-      document.body.setAttribute('data-view', 'start');
       return;
     }
-
-    document.body.setAttribute('data-view', p === 'label' ? 'desktop' : 'mobile');
 
     var person = FOC.mockData.personaPerson(p);
     var company = FOC.mockData.companyOf(person.key);
@@ -108,9 +110,13 @@ FOC.ui = (function () {
     }
   }
 
-  /** The persona's own allowed languages, never more (brief spec/06 §4). */
+  /**
+   * All three languages, always - switching languages is not tied to
+   * which persona is signed in. A German label user can read the app
+   * in Bahasa Indonesia and back, same as anyone else.
+   */
   function languageSwitch() {
-    var allowed = FOC.i18n.languagesForPersona(persona());
+    var allowed = FOC.i18n.supported;
     var current = FOC.i18n.current;
     var options = allowed
       .map(function (code) {
@@ -180,18 +186,19 @@ FOC.ui = (function () {
     return t(person.honorificKey) + ' ' + person.firstName;
   }
 
-  // ------------------------------------------------------- the left nav
+  // ------------------------------------------------------- navigation
 
-  function renderSidebar(activeKey) {
-    var el = document.getElementById('app-sidebar');
-    if (!el) {
-      return;
-    }
-    if (persona() !== 'label') {
-      el.innerHTML = '';
-      return;
-    }
-    var links = [
+  /**
+   * Nav items per persona. Which chrome renders them (sidebar vs.
+   * bottom nav) is a pure CSS media-query decision - see #app-sidebar /
+   * #app-bottomnav in css/style.css - so every persona needs an item
+   * set that works in both. The label's full set (7 items) is fine for
+   * a sidebar but over the "at most 5 items" bottom-nav limit, so the
+   * bottom nav gets a condensed version; glossary and case library stay
+   * reachable from the Learn screen in that case.
+   */
+  var navSets = {
+    label: [
       { key: 'styles', icon: 'layers', route: '#/label/dashboard' },
       { key: 'shipments', icon: 'truck', route: '#/label/shipments' },
       { key: 'learn', icon: 'bookOpen', route: '#/label/learn' },
@@ -199,26 +206,69 @@ FOC.ui = (function () {
       { key: 'cases', icon: 'folder', route: '#/label/cases' },
       { key: 'circles', icon: 'users', route: '#/label/circles' },
       { key: 'company', icon: 'building', route: '#/label/company' }
-    ];
+    ],
+    producer: [
+      { key: 'tasks', icon: 'checkSquare', route: '#/producer/tasks' },
+      { key: 'styles', icon: 'layers', route: '#/producer/styles' },
+      { key: 'learn', icon: 'bookOpen', route: '#/producer/learn' },
+      { key: 'circles', icon: 'users', route: '#/producer/circles' }
+    ],
+    owner: [
+      { key: 'approvals', icon: 'checkSquare', route: '#/owner/approvals' },
+      { key: 'tasks', icon: 'list', route: '#/owner/tasks' },
+      { key: 'learn', icon: 'bookOpen', route: '#/owner/learn' },
+      { key: 'circles', icon: 'users', route: '#/owner/circles' }
+    ],
+    mill: [
+      { key: 'tasks', icon: 'checkSquare', route: '#/mill/tasks' },
+      { key: 'learn', icon: 'bookOpen', route: '#/mill/learn' },
+      { key: 'circles', icon: 'users', route: '#/mill/circles' }
+    ]
+  };
+
+  var navSetsCondensed = {
+    label: [
+      { key: 'styles', icon: 'layers', route: '#/label/dashboard' },
+      { key: 'shipments', icon: 'truck', route: '#/label/shipments' },
+      { key: 'learn', icon: 'bookOpen', route: '#/label/learn' },
+      { key: 'circles', icon: 'users', route: '#/label/circles' },
+      { key: 'company', icon: 'building', route: '#/label/company' }
+    ]
+  };
+
+  function renderNavList(links, activeKey, linkClass, iconClass) {
+    return links
+      .map(function (l) {
+        var active = l.key === activeKey;
+        return (
+          '<li><a href="' + l.route + '" class="' + linkClass + (active ? ' is-active' : '') + '"' +
+          (active ? ' aria-current="page"' : '') + '>' +
+          FOC.icon(l.icon, iconClass) + '<span>' + t('nav.' + l.key) + '</span></a></li>'
+        );
+      })
+      .join('');
+  }
+
+  function renderSidebar(activeKey) {
+    var el = document.getElementById('app-sidebar');
+    if (!el) {
+      return;
+    }
+    var p = persona();
+    if (!p) {
+      el.innerHTML = '';
+      return;
+    }
     el.innerHTML =
       '<nav aria-label="' + esc(t('nav.styles')) + '"><ul class="sidenav">' +
-      links
-        .map(function (l) {
-          var active = l.key === activeKey;
-          return (
-            '<li><a href="' + l.route + '" class="sidenav-link' + (active ? ' is-active' : '') + '"' +
-            (active ? ' aria-current="page"' : '') + '>' +
-            FOC.icon(l.icon, 'icon-small') + '<span>' + t('nav.' + l.key) + '</span></a></li>'
-          );
-        })
-        .join('') +
+      renderNavList(navSets[p], activeKey, 'sidenav-link', 'icon-small') +
       '</ul></nav>';
   }
 
   /**
-   * The mobile bottom navigation. At most five items, and the first one
-   * differs per persona: the owner starts on Approvals, the mill has no
-   * styles of its own to look at.
+   * The bottom navigation shown on a narrow screen. At most five items,
+   * and the first one differs per persona: the owner starts on
+   * Approvals, the mill has no styles of its own to look at.
    */
   function renderBottomNav(activeKey) {
     var el = document.getElementById('app-bottomnav');
@@ -226,44 +276,12 @@ FOC.ui = (function () {
       return;
     }
     var p = persona();
-    if (!p || p === 'label') {
+    if (!p) {
       el.innerHTML = '';
       return;
     }
-
-    var sets = {
-      producer: [
-        { key: 'tasks', icon: 'checkSquare', route: '#/producer/tasks' },
-        { key: 'styles', icon: 'layers', route: '#/producer/styles' },
-        { key: 'learn', icon: 'bookOpen', route: '#/producer/learn' },
-        { key: 'circles', icon: 'users', route: '#/producer/circles' }
-      ],
-      owner: [
-        { key: 'approvals', icon: 'checkSquare', route: '#/owner/approvals' },
-        { key: 'tasks', icon: 'list', route: '#/owner/tasks' },
-        { key: 'learn', icon: 'bookOpen', route: '#/owner/learn' },
-        { key: 'circles', icon: 'users', route: '#/owner/circles' }
-      ],
-      mill: [
-        { key: 'tasks', icon: 'checkSquare', route: '#/mill/tasks' },
-        { key: 'learn', icon: 'bookOpen', route: '#/mill/learn' },
-        { key: 'circles', icon: 'users', route: '#/mill/circles' }
-      ]
-    };
-
-    el.innerHTML =
-      '<ul class="bottomnav">' +
-      sets[p]
-        .map(function (l) {
-          var active = l.key === activeKey;
-          return (
-            '<li><a href="' + l.route + '" class="bottomnav-link' + (active ? ' is-active' : '') + '"' +
-            (active ? ' aria-current="page"' : '') + '>' +
-            FOC.icon(l.icon, 'icon-nav') + '<span>' + t('nav.' + l.key) + '</span></a></li>'
-          );
-        })
-        .join('') +
-      '</ul>';
+    var links = (navSetsCondensed[p] || navSets[p]);
+    el.innerHTML = '<ul class="bottomnav">' + renderNavList(links, activeKey, 'bottomnav-link', 'icon-nav') + '</ul>';
   }
 
   // ------------------------------------------------------------- badges
@@ -397,7 +415,7 @@ FOC.ui = (function () {
       '<p class="mt-label">' + FOC.icon('languages', 'icon-small') + ' ' + t('mt.label') +
       ' · ' + t('mt.fromLang', { lang: t('lang.' + originalLang) }) + '</p>' +
       '<p class="mt-translation">' + esc(translation) + '</p>' +
-      '<details class="mt-original"' + (isMobilePersona() ? '' : ' open') + '>' +
+      '<details class="mt-original"' + (isNarrowViewport() ? '' : ' open') + '>' +
       '<summary>' + t('mt.showOriginal') + '</summary>' +
       '<p>' + esc(originalText) + '</p>' +
       '</details>' +
@@ -727,7 +745,7 @@ FOC.ui = (function () {
   return {
     esc: esc,
     persona: persona,
-    isMobilePersona: isMobilePersona,
+    isNarrowViewport: isNarrowViewport,
 
     renderProtoBar: renderProtoBar,
     renderHeader: renderHeader,

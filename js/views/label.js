@@ -42,7 +42,7 @@ FOC.views.label = (function () {
   function shell(activeKey, html) {
     FOC.ui.renderHeader();
     FOC.ui.renderSidebar(activeKey);
-    FOC.ui.renderBottomNav(null);
+    FOC.ui.renderBottomNav(activeKey);
     document.getElementById('app-main').innerHTML = html;
   }
 
@@ -106,7 +106,7 @@ FOC.views.label = (function () {
       '</ul>';
 
     var body = rows.length
-      ? '<table class="styles-table">' +
+      ? '<div class="table-scroll"><table class="styles-table">' +
         '<thead><tr>' +
         '<th scope="col">' + t('label.dashboard.colStyle') + '</th>' +
         '<th scope="col">' + t('label.dashboard.colHs') + '</th>' +
@@ -117,14 +117,13 @@ FOC.views.label = (function () {
         '<th scope="col">' + t('label.dashboard.colUpdate') + '</th>' +
         '</tr></thead><tbody>' +
         rows.map(renderRow).join('') +
-        '</tbody></table>'
+        '</tbody></table></div>'
       : FOC.ui.emptyState('layers', t('label.dashboard.empty'));
 
     shell(
       'styles',
       FOC.ui.pageTitle(t('label.dashboard.title'), newStyleBtn) +
         counterHtml +
-        '<p class="narrow-hint">' + t('label.dashboard.narrowHint') + '</p>' +
         body +
         FOC.ui.notice('info', t('common.importerResponsible'))
     );
@@ -559,12 +558,12 @@ FOC.views.label = (function () {
     }).join('');
 
     return (
-      '<table class="checklist-table"><thead><tr>' +
+      '<div class="table-scroll"><table class="checklist-table"><thead><tr>' +
       '<th scope="col">' + t('rule.documents') + '</th>' +
       '<th scope="col">' + t('item.providedBy') + '</th>' +
       '<th scope="col">' + t('rule.selfCheck') + '</th>' +
       '<th scope="col">' + t('common.view') + '</th>' +
-      '</tr></thead><tbody>' + e0Row + rows + '</tbody></table>' +
+      '</tr></thead><tbody>' + e0Row + rows + '</tbody></table></div>' +
       exportRecordsBlock()
     );
   }

@@ -297,6 +297,18 @@ textarea:focus-visible,
   /* Keeps focus-triggered scrolling (see js/router.js) from hiding content
      under the sticky header; js/ui.js keeps this in sync with its height. */
   scroll-margin-top: var(--header-height, 0px);
+  /* #app-main is a flex item (.app-shell) at every width, not just
+     >=1024px. A flex item's default min-width is auto, which lets it
+     grow to fit a wide descendant's content instead of being
+     constrained to the viewport - that is what was pushing the whole
+     page wider than the screen on a narrow label dashboard (a row of
+     stat counters wanting more room than it had before wrapping).
+     width:100% is the belt to min-width:0's suspenders: with a
+     nowrap-forcing descendant inside, align-items:stretch alone did
+     not reliably resolve #app-main's auto width down to its
+     container's actual width in testing. */
+  min-width: 0;
+  width: 100%;
 }
 
 /* ---------- Buttons ---------- */
@@ -633,7 +645,13 @@ textarea:focus-visible,
   align-items: stretch;
 }
 
-#app-sidebar:empty {
+/*
+ * Which chrome shows (sidebar vs. bottom nav) depends on the actual
+ * viewport width, never on which persona is signed in - every persona
+ * can use the app comfortably on a laptop or a phone. See the
+ * matching #app-bottomnav rule in the >=1024px block below.
+ */
+#app-sidebar {
   display: none;
 }
 
@@ -999,6 +1017,7 @@ textarea:focus-visible,
   }
 
   #app-sidebar:not(:empty) {
+    display: block;
     width: 220px;
     flex-shrink: 0;
     position: sticky;
@@ -1036,6 +1055,18 @@ textarea:focus-visible,
   backdrop-filter: blur(16px) saturate(160%);
   border-top: 1px solid var(--color-border);
   padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+/*
+ * Must come after the unconditional rule above: with equal specificity
+ * (both plain #app-bottomnav), the later declaration wins regardless
+ * of the earlier one's own @media block, so this has to physically
+ * follow display:flex above it to actually override it at this width.
+ */
+@media (min-width: 1024px) {
+  #app-bottomnav {
+    display: none;
+  }
 }
 
 .bottomnav-link {
@@ -1568,6 +1599,20 @@ textarea:focus-visible,
 }
 
 /* ---------- Tables ---------- */
+
+/*
+ * A dense data table is now reachable by any persona on a narrow
+ * screen (device no longer follows persona - see the app-shell rules
+ * above). Rather than inventing a bespoke card layout for every table
+ * use (styles, checklist, glossary, fields), this lets the table
+ * itself scroll horizontally within its own box, so the page never
+ * does - the table stays genuinely usable instead of either breaking
+ * the layout or being redesigned from scratch.
+ */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
 .styles-table,
 .checklist-table,
@@ -2350,28 +2395,27 @@ textarea:focus-visible,
 /* ---------- Mobile frame ---------- */
 
 /*
- * On a phone the mobile view fills the screen. On a desktop browser it
- * sits in a 390x844 frame, so the team can show the Indonesian view
- * next to the German one on one laptop.
+ * This is a real layout, not a phone mockup: it fills the screen at
+ * any width it actually gets. On a wide window it keeps a comfortable
+ * reading width instead of stretching a one-step-at-a-time flow across
+ * the whole screen, but it is never boxed into a fake device bezel -
+ * which persona you are does not decide which device you are on.
  */
 .mobile-frame {
   padding: var(--space-3);
 }
 
-@media (min-width: 768px) {
-  body[data-view='mobile'] .mobile-frame {
-    width: 390px;
-    min-height: 844px;
-    margin: var(--space-4) auto;
-    border: 1px solid var(--border);
-    border-radius: 28px;
-    background: var(--bg);
-    box-shadow: var(--shadow-medium);
+@media (min-width: 1024px) {
+  .mobile-frame {
+    max-width: 640px;
+    margin: 0 auto;
   }
 }
 
-body[data-view='mobile'] .foc-card {
-  border-radius: var(--radius-mobile);
+@media (max-width: 1023px) {
+  .foc-card {
+    border-radius: var(--radius-mobile);
+  }
 }
 
 .placeholder-note {
@@ -2847,25 +2891,25 @@ summary:focus-visible,
 /* ---------- Desktop type scale (team brief spec/06 section 3) ---------- */
 
 @media (min-width: 1024px) {
-  body[data-view='desktop'] {
+  body {
     font-size: 15px;
   }
 
-  body[data-view='desktop'] h1 {
+  h1 {
     font-size: 24px;
   }
 
-  body[data-view='desktop'] h2 {
+  h2 {
     font-size: 18px;
   }
 
-  body[data-view='desktop'] h3 {
+  h3 {
     font-size: 16px;
   }
 
-  body[data-view='desktop'] .styles-table,
-  body[data-view='desktop'] .checklist-table,
-  body[data-view='desktop'] .glossary-table {
+  .styles-table,
+  .checklist-table,
+  .glossary-table {
     font-size: 14px;
   }
 }

@@ -82,7 +82,7 @@ FOC.views.shared = (function () {
       })
       .join('');
 
-    return '<table class="field-table"><tbody>' + rows + '</tbody></table>';
+    return '<div class="table-scroll"><table class="field-table"><tbody>' + rows + '</tbody></table></div>';
   }
 
   /** Field values go through format.js like every other number or date. */
@@ -350,9 +350,9 @@ FOC.views.shared = (function () {
         '<p class="intro">' + t('glossary.intro') + '</p>' +
         '<div class="field"><label for="glossary-search">' + t('common.search') + '</label>' +
         '<input type="search" id="glossary-search" placeholder="' + esc(t('common.searchPlaceholder')) + '" /></div>' +
-        '<table class="glossary-table">' + head + '<tbody>' + rows(md().glossary) + '</tbody></table>' +
+        '<div class="table-scroll"><table class="glossary-table">' + head + '<tbody>' + rows(md().glossary) + '</tbody></table></div>' +
         '<h2>' + t('glossary.localTerms') + '</h2>' +
-        '<table class="glossary-table">' + head + '<tbody>' + rows(md().localFabricTerms) + '</tbody></table>' +
+        '<div class="table-scroll"><table class="glossary-table">' + head + '<tbody>' + rows(md().localFabricTerms) + '</tbody></table></div>' +
         '<p class="muted">* ' + t('glossary.needsReview') + '</p>'
     );
 

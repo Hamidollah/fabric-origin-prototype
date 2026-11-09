@@ -140,16 +140,17 @@ FOC.i18n = {
     FOC.state.set('lang', code);
   },
 
-  /** The languages the current persona may switch between. */
-  languagesForPersona: function (persona) {
-    return FOC.config.languagesByPersona[persona || 'none'] || FOC.config.languagesByPersona.none;
+  /**
+   * All three languages, for any persona. Earlier this was restricted
+   * per persona (team brief spec/06 §4); that restriction was removed
+   * on direct request - the language switch must never depend on which
+   * profile is signed in.
+   */
+  languagesForPersona: function () {
+    return FOC.i18n.supported;
   },
 
-  /**
-   * Keeps the language valid when the persona changes: if the new
-   * persona does not offer the current language, fall back to English
-   * (brief spec/07 section 2).
-   */
+  /** No-op kept so existing call sites (a persona switch) stay valid; nothing to enforce anymore. */
   ensureLanguageForPersona: function (persona) {
     var allowed = FOC.i18n.languagesForPersona(persona);
     if (FOC.i18n.current === FOC.config.pseudoLocale) {

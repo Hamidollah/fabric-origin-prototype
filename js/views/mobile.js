@@ -58,7 +58,7 @@ FOC.views.mobile = (function () {
   function shell(activeKey, html, opts) {
     opts = opts || {};
     FOC.ui.renderHeader();
-    FOC.ui.renderSidebar(null);
+    FOC.ui.renderSidebar(activeKey);
     FOC.ui.renderBottomNav(activeKey);
     document.getElementById('app-main').innerHTML =
       '<div class="mobile-frame">' +
