@@ -877,9 +877,7 @@ FOC.lang.en = {
       doneBody: '{company} has received the knitting record.'
     },
 
-    profile: { title: 'Profile' },
-
-    placeholderNote: 'Placeholder – design by the Indonesian team'
+    profile: { title: 'Profile' }
   },
 
   // ------------------------------------------------------ prototype controls

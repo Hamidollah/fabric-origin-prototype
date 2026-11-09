@@ -34,15 +34,16 @@ FOC.i18n = {
   missingKeys: [],
 
   /**
-   * Which key prefixes must exist in which language (brief spec/06 §4).
-   * The translation check only reports gaps inside this coverage, so it
-   * does not flag the mobile strings as "missing in German" when the
-   * brief says the label side is the German side.
+   * No per-language scope restriction anymore: the language switch is
+   * no longer tied to persona (direct request), so every persona can
+   * reach every screen in any language, and the translation check
+   * should honestly audit all of it rather than hide gaps outside a
+   * language's old "assigned side". German is fully covered after this
+   * change; Indonesian still has real, substantial gaps outside the
+   * mobile side it originally covered - those need a native speaker,
+   * not a guess from Claude Code (see README/lang/id.js).
    */
-  coverage: {
-    de: ['label.', 'shared.', 'common.', 'rule.', 'pack.', 'doc.', 'item.', 'field.', 'result.', 'start.'],
-    id: ['mobile.', 'shared.', 'common.', 'rule.', 'pack.', 'start.']
-  },
+  coverage: {},
 
   _flattenKeys: function (obj, prefix) {
     var keys = [];

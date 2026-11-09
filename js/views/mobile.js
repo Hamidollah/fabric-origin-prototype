@@ -50,11 +50,7 @@ FOC.views.mobile = (function () {
     return FOC.state.get('persona');
   }
 
-  /**
-   * The mobile shell. The placeholder note is part of it on purpose: it
-   * must be visible on every screen the Indonesian team has not yet
-   * designed, not hidden on a settings page.
-   */
+  /** The mobile shell: header, nav, breadcrumb, and the screen's own content. */
   function shell(activeKey, html, opts) {
     opts = opts || {};
     FOC.ui.renderHeader();
@@ -67,7 +63,6 @@ FOC.views.mobile = (function () {
           FOC.icon('arrowLeft', 'icon-small') + '<span>' + t('common.back') + '</span></a></nav>'
         : '') +
       html +
-      '<p class="placeholder-note">' + t('mobile.placeholderNote') + '</p>' +
       '</div>';
   }
 

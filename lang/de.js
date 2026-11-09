@@ -883,5 +883,140 @@ FOC.lang.de = {
     emptyPost: 'Bitte schreiben Sie etwas, bevor Sie veröffentlichen.',
     notInPrototype: 'Nicht Teil des Prototyps.',
     requiredField: 'Bitte füllen Sie dieses Feld aus.'
+  },
+
+  // REVIEW - new block, added when the language switch stopped being
+  // tied to persona (any role can now read German, including the
+  // mobile side, which previously never needed a German translation).
+  mobile: {
+    tasks: {
+      title: 'Aufgaben',
+      viewNext: 'Nächster Schritt',
+      viewAll: 'Alle Aufgaben',
+      nextStep: 'Ihr nächster Schritt',
+      emptyNext: 'Sie haben keine offenen Aufgaben. Vielen Dank!',
+      emptyApprovals: 'Keine Dokumente warten auf Ihre Freigabe. Vielen Dank!',
+      start: 'Starten',
+      requestCard: 'Anfrage von {name} ({company})',
+      requestCardBody: '{style} · Produktionsdaten und 3 Dokumente',
+      returnedCard: 'Mit Kommentar zurückgegeben von {name}',
+      shipmentCard: 'Sendung {id}: tatsächliche Produktion und Ursprungserklärung',
+      millCard: 'Anfrage von {name} ({company})',
+      millCardBody: 'Strickprotokoll für Stoffcharge {lot}',
+      groupStyle: 'Style {style}',
+      openItem: 'Öffnen'
+    },
+
+    request: {
+      title: 'Anfrage',
+      requester: 'Angefragt von',
+      steps: 'Ihre Schritte',
+      progress: '{done} von {total} Ihrer Schritte erledigt',
+      whatAndWhy:
+        'Musterlabel muss wissen, wo der Stoff gestrickt und wo das Kleidungsstück zugeschnitten und genäht ' +
+        'wird, sowie die Dokumente, die das belegen.',
+      learnMore: 'Lernkarte lesen'
+    },
+
+    production: {
+      title: 'Produktionsdaten',
+      knittingQuestion: 'Wo wird der Stoff gestrickt?',
+      knittingIndonesia: 'Indonesien',
+      knittingOther: 'Anderes Land',
+      knittingEu: 'In der EU – im Prototyp nicht geprüft',
+      millQuestion: 'Welche Mill?',
+      millOption: '{name} (geprüft)',
+      addMill: 'Neue Mill hinzufügen (nicht im Prototyp)',
+      makingUpQuestion: 'Wo wird das Kleidungsstück zugeschnitten und genäht?',
+      makingUpOwn: 'In unserer Fabrik in Bandung (Indonesien)',
+      makingUpOutside: 'Außerhalb Indonesiens',
+      makingUpOther: 'Bei einem anderen Unternehmen in Indonesien – nicht im Prototyp',
+      millPrivacy: 'Musterlabel sieht die Länder, nicht den Namen Ihrer Mill.',
+      resultTitle: 'Ergebnis der Selbstprüfung',
+      nextStep: 'Nächster Schritt'
+    },
+
+    millRequest: {
+      title: 'Mill anfragen',
+      mill: 'Mill',
+      contact: 'Kontakt',
+      item: 'Strickprotokoll für Stoffcharge {lot} (Single Jersey, {quantity} kg)',
+      deadline: 'Frist',
+      message: 'Nachricht',
+      privacy: 'Das Dokument der Mill ist nur für Ihr Unternehmen und die Mill sichtbar.',
+      send: 'Anfrage senden'
+    },
+
+    submitted: {
+      title: 'Eingereicht',
+      sentForApproval: 'An {name} zur Freigabe gesendet. Vielen Dank!',
+      complete: 'Vielen Dank. Das Dokument ist vollständig.',
+      waitingApproval: 'Wartet auf Freigabe des Inhabers',
+      shared: 'Freigegeben',
+      returnedTitle: 'Mit Kommentar zurückgegeben',
+      uploadNewVersion: 'Felder erneut prüfen',
+      backToTasks: 'Zurück zu Aufgaben'
+    },
+
+    shipment: {
+      title: 'Sendung {id}',
+      gateClosed:
+        'Die Daten für eine Ursprungserklärung sind nicht verfügbar, da die Selbstprüfung nicht „erfüllt die ' +
+        'Regel“ mit vollständigen Dokumenten zeigt.',
+      e4Title: 'Tatsächliche Produktion bestätigen',
+      e4Text:
+        'Zuschnitt und Naht von {quantity} Stück (Style {style}, Stoffcharge {lot}) wurden in unserer Fabrik in ' +
+        'Bandung, Indonesien, von {from} bis {to} abgeschlossen.',
+      e4Yes: 'Ja, wie geplant abgeschlossen',
+      e4No: 'Nein, etwas hat sich geändert',
+      e4NoNote: 'Bitte kontaktieren Sie Musterlabel. Nicht Teil des Prototyps.',
+      preparedTitle: 'Vorbereitete Daten für die Erklärung',
+      preparedOrigin: 'Ursprung: Indonesien',
+      preparedEvidence: 'Nachweise',
+      e5Title: 'Handelsrechnung mit Ihrer Erklärung hochladen',
+      responsibility:
+        'Sie erstellen und unterschreiben die Ursprungserklärung auf Ihrer Rechnung und sind dafür ' +
+        'verantwortlich. Die App bereitet nur die Daten vor.'
+    },
+
+    styles: {
+      title: 'Styles',
+      empty: 'Noch keine Styles.'
+    },
+
+    approvals: {
+      title: 'Freigaben',
+      needed: 'Ihre Freigabe ist erforderlich',
+      count: '{count} wartend',
+      privateList: 'Nur Sie sehen diese Liste.',
+      submittedBy: 'Eingereicht von {name}, {when}',
+      usedFor: 'Verwendet für: {style} für {company}',
+      whoWillSee: 'Wer wird es sehen',
+      approve: 'Freigeben',
+      return: 'Mit Kommentar zurückgeben',
+      commentLabel: 'Kommentar',
+      commentPlaceholder: 'Zum Beispiel: Bitte das Rechnungsdatum prüfen.',
+      commentNeeded:
+        'Bitte schreiben Sie einen kurzen Kommentar, damit Ihr Kollege weiß, worauf zu achten ist.',
+      doneTitle: 'Vielen Dank, {name}. Die Dokumente sind freigegeben.',
+      suggestion: {
+        checkDate: 'Bitte das Rechnungsdatum prüfen.',
+        checkLot: 'Bitte die Stoffcharge prüfen.'
+      }
+    },
+
+    companyTasks: {
+      title: 'Aufgaben des Unternehmens',
+      note: 'Die Aufgabenliste Ihres Unternehmens, nur lesbar.'
+    },
+
+    mill: {
+      doneTitle: 'Vielen Dank, {name}.',
+      doneBody: '{company} hat das Strickprotokoll erhalten.'
+    },
+
+    profile: {
+      title: 'Profil'
+    }
   }
 };

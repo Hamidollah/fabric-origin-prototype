@@ -583,6 +583,14 @@ textarea:focus-visible,
   padding: var(--space-3);
   border-radius: var(--radius-small);
   box-shadow: var(--shadow-medium);
+  animation: toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .toast-undo {
@@ -607,6 +615,7 @@ textarea:focus-visible,
   justify-content: center;
   padding: var(--space-3);
   z-index: 60;
+  animation: scrim-in 180ms ease-out;
 }
 
 .dialog {
@@ -618,6 +627,20 @@ textarea:focus-visible,
   width: 100%;
   max-height: 85vh;
   overflow-y: auto;
+  animation: dialog-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
 }
 
 .dialog-actions {
@@ -2418,16 +2441,6 @@ textarea:focus-visible,
   }
 }
 
-.placeholder-note {
-  margin-top: var(--space-4);
-  padding: var(--space-1) var(--space-2);
-  border: 1px dashed var(--border-input);
-  border-radius: var(--radius-small);
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  text-align: center;
-}
-
 /* ---------- Tasks ---------- */
 
 .segmented {
@@ -2750,10 +2763,16 @@ textarea:focus-visible,
 .ctrl-scrim {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  /* Lower than .dialog-scrim's z-index: 60 on purpose. A confirmation
+     dialog (e.g. "change start point?") opens while this panel is
+     still open and must sit above it - equal z-index let #controls-root
+     win on DOM order alone, silently swallowing every click meant for
+     the dialog underneath it. */
+  z-index: 50;
   display: flex;
   justify-content: flex-end;
   background: rgba(28, 36, 48, 0.4);
+  animation: scrim-in 180ms ease-out;
 }
 
 .ctrl-panel {
@@ -2762,6 +2781,15 @@ textarea:focus-visible,
   overflow-y: auto;
   background: var(--surface);
   border-left: 4px solid var(--proto-bar);
+  /* Enters from the right edge it lives on, same path it leaves by. */
+  animation: ctrl-panel-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes ctrl-panel-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
 }
 
 .ctrl-head {
@@ -2938,7 +2966,6 @@ summary:focus-visible,
   #controls-root,
   .pack-toolbar,
   .breadcrumb,
-  .placeholder-note,
   .skip-link {
     display: none !important;
   }
