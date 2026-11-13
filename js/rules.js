@@ -303,29 +303,6 @@ FOC.rules = (function () {
     });
   }
 
-  /**
-   * How far the producer is through the request: four own steps, counted
-   * as the brief counts them (E0 saved, E1 submitted, E2 asked for,
-   * E3 submitted).
-   */
-  function producerProgress() {
-    var s = style();
-    var done = 0;
-    if (s && s.productionData) {
-      done++;
-    }
-    if (item('E1') && item('E1').state !== 'needed' && item('E1').state !== 'returned') {
-      done++;
-    }
-    if (item('E2') && item('E2').state !== 'needed') {
-      done++;
-    }
-    if (item('E3') && item('E3').state !== 'needed' && item('E3').state !== 'returned') {
-      done++;
-    }
-    return { done: done, total: 4 };
-  }
-
   // --------------------------------------------------- shipment and export
 
   /**
@@ -414,11 +391,177 @@ FOC.rules = (function () {
     if (it.state !== 'awaitingApproval' && it.state !== 'complete') {
       return false;
     }
-    var uploader = itemId === 'E2' ? 'mill' : 'producer';
-    return persona === uploader;
+    // The knitting record belongs to the fabric mill, which has no
+    // account in the prototype; only the producer's own uploads can be
+    // taken back.
+    return persona === 'producer' && itemId !== 'E2';
   }
 
-  /** Dashboard counters for L-01. */
+  // ------------------------------------------------ the process as a whole
+
+  /** Evidence complete AND rule met: production can run, a shipment can follow. */
+  function readyForShipment() {
+    return !!style() && docStatus().state === 'complete' && ruleResult('producer').result === MEETS;
+  }
+
+  /**
+   * The five stages of the process. Both companies see the same five,
+   * so "where are we, and whose turn is it?" has one answer everywhere.
+   */
+  var STAGES = [
+    { key: 'fabric', owner: 'label' },
+    { key: 'evidence', owner: 'producer' },
+    { key: 'shipment', owner: 'producer' },
+    { key: 'pack', owner: 'label' },
+    { key: 'claim', owner: 'label' }
+  ];
+
+  /** Which stage the process is in. index 5 means: finished. */
+  function stage() {
+    var s = style();
+    var ship = demo().shipment;
+    var index;
+    if (!s || !s.request) {
+      index = 0;
+    } else if (!ship) {
+      index = readyForShipment() ? 2 : 1;
+    } else if (ship.claimDate) {
+      index = 5;
+    } else if (ship.packCreatedAt) {
+      index = 4;
+    } else {
+      index = exportCheck().ok ? 3 : 2;
+    }
+    return {
+      index: index,
+      stages: STAGES,
+      finished: index >= STAGES.length,
+      current: STAGES[index] || null
+    };
+  }
+
+  /**
+   * What the German importer should do next, as one keyword. The
+   * screen turns it into a sentence and a button.
+   */
+  function nextLabelStep() {
+    var s = style();
+    var ship = demo().shipment;
+    if (!s) {
+      return 'create';
+    }
+    if (!s.request) {
+      return { imported: 'notMet', undecided: 'undecided', indonesia: 'request' }[s.fabricPlan] || 'undecided';
+    }
+    if (!ship) {
+      if (ruleResult('label').result === DOES_NOT_MEET) {
+        return 'notMetData';
+      }
+      return readyForShipment() ? 'waitShipment' : 'waitEvidence';
+    }
+    if (ship.claimDate) {
+      return 'done';
+    }
+    if (ship.packCreatedAt) {
+      return 'claim';
+    }
+    return exportCheck().ok ? 'pack' : 'waitExporter';
+  }
+
+  /**
+   * The Indonesian exporter's steps, in order, each with its state:
+   *   open | done | locked | returned | waitingApproval | waitingMill
+   */
+  function producerSteps() {
+    var s = style();
+    if (!s || !s.request) {
+      return [];
+    }
+    var ship = demo().shipment;
+    var gateOpen = !!exporterData();
+
+    function docStep(id) {
+      return {
+        needed: 'open',
+        requested: 'waitingMill',
+        awaitingApproval: 'waitingApproval',
+        returned: 'returned',
+        complete: 'done'
+      }[item(id).state];
+    }
+
+    var e5 = docStep('E5');
+    if (e5 === 'open' && !(s.actualProduction && gateOpen)) {
+      e5 = 'locked';
+    }
+
+    return [
+      { id: 'E0', group: 'evidence', state: s.productionData ? 'done' : 'open' },
+      { id: 'E1', group: 'evidence', state: docStep('E1') },
+      { id: 'E2', group: 'evidence', state: docStep('E2') },
+      { id: 'E3', group: 'evidence', state: docStep('E3') },
+      {
+        id: 'shipment',
+        group: 'shipment',
+        state: ship ? 'done' : readyForShipment() ? 'open' : 'locked',
+        lockKey: 'exp.lock.shipment'
+      },
+      {
+        id: 'E4',
+        group: 'shipment',
+        state: s.actualProduction ? 'done' : ship && gateOpen ? 'open' : 'locked',
+        lockKey: ship ? 'exp.lock.gate' : 'exp.lock.needShipment'
+      },
+      { id: 'E5', group: 'shipment', state: e5, lockKey: 'exp.lock.needE4' }
+    ];
+  }
+
+  /**
+   * The exporter's single next step. Order of priority: a returned
+   * document first (someone is waiting on it), then approvals, then
+   * the first open step of the list.
+   */
+  function nextProducerStep() {
+    var steps = producerSteps();
+    if (!steps.length) {
+      return { kind: 'none' };
+    }
+    var returned = steps.filter(function (st) {
+      return st.state === 'returned';
+    })[0];
+    if (returned) {
+      return { kind: 'returned', id: returned.id };
+    }
+    var pending = pendingApprovals();
+    if (pending.length) {
+      return { kind: 'approval', count: pending.length };
+    }
+    var result = ruleResult('producer');
+    if (style().productionData && result.result === DOES_NOT_MEET) {
+      return { kind: 'notMet' };
+    }
+    var open = steps.filter(function (st) {
+      return st.state === 'open';
+    })[0];
+    if (open) {
+      return { kind: 'step', id: open.id };
+    }
+    if (result.code === 'R6') {
+      return { kind: 'inconsistent' };
+    }
+    var waiting = steps.filter(function (st) {
+      return st.state === 'waitingMill';
+    })[0];
+    if (waiting) {
+      return { kind: 'waitingMill' };
+    }
+    var allDone = steps.every(function (st) {
+      return st.state === 'done';
+    });
+    return { kind: allDone ? 'done' : 'none' };
+  }
+
+  /** Dashboard counters for the importer's overview. */
   function dashboardCounters(rows) {
     var counters = { total: rows.length, meets: 0, unclear: 0, notMeet: 0, openItems: 0 };
     rows.forEach(function (r) {
@@ -466,12 +609,17 @@ FOC.rules = (function () {
     labelMaySee: labelMaySee,
     itemStateFor: itemStateFor,
     pendingApprovals: pendingApprovals,
-    producerProgress: producerProgress,
 
     exporterData: exporterData,
     exportCheck: exportCheck,
     packCreated: packCreated,
     canWithdraw: canWithdraw,
+
+    readyForShipment: readyForShipment,
+    stage: stage,
+    nextLabelStep: nextLabelStep,
+    producerSteps: producerSteps,
+    nextProducerStep: nextProducerStep,
 
     dashboardCounters: dashboardCounters,
     nextDeadline: nextDeadline

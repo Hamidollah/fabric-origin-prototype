@@ -2,12 +2,24 @@
  * js/actions.js
  *
  * Every change to the demo state goes through an action here. Screens
- * never write to the state themselves (team brief spec/10 section 2),
- * which keeps three things in one place: the preconditions, the history
- * entry, and the time-jump check.
+ * never write to the state themselves, which keeps three things in one
+ * place: the preconditions, the history entry, and the save.
  *
  * Each action returns { ok: true } or { ok: false, error: '<i18n key>' },
  * so a screen can show a neutral message without knowing the rules.
+ *
+ * Two accounts act in the prototype:
+ *   'label'     the German importer (Musterlabel GmbH)
+ *   'producer'  the Indonesian exporter (PT Contoh Garmen Bandung)
+ *
+ * Two other parties are part of the story but have no account, so the
+ * app plays their part:
+ *   - the fabric mill answers a request automatically after a moment
+ *     (receiveMillDocument);
+ *   - the owner's approval is given inside the exporter's own account.
+ *
+ * History entries store KEYS and raw values, never finished sentences:
+ * the same entry must read correctly after the language is switched.
  */
 
 window.FOC = window.FOC || {};
@@ -18,7 +30,6 @@ FOC.actions = (function () {
   }
 
   function ok() {
-    FOC.actions._afterChange();
     FOC.state.commit();
     return { ok: true };
   }
@@ -31,71 +42,16 @@ FOC.actions = (function () {
     return FOC.mockData.itemDefs[itemId];
   }
 
-  function approvalOnFor(companyKey) {
-    return !!demo().approvalSetting[companyKey];
-  }
-
-  /** Which company uploads a given item. */
-  function uploaderCompany(itemId) {
-    return itemDef(itemId).uploader === 'mill' ? 'contohrajut' : 'contohgarmen';
-  }
-
-  /** The persona allowed to upload a given item. */
-  function uploaderPersona(itemId) {
-    return itemDef(itemId).uploader;
-  }
-
-  // ------------------------------------------------------- the time jump
-
-  /**
-   * The demo jumps forward exactly once: the first time the early-check
-   * evidence is complete AND the rule result is "meets the rule", the
-   * story moves to 03.11.2028 and the shipment is registered (H12).
-   *
-   * While the result is anything else, the story stays in September, so
-   * a problem can still be fixed. If the result later turns away from
-   * MEETS again (for instance R6 after the E5 upload), the exporter
-   * data and the export check close again on their own - they are
-   * computed, never stored.
-   */
-  function checkTimeJump() {
-    var d = demo();
-    if (d.timeJumpDone || !d.style) {
-      return;
-    }
-    if (FOC.rules.docStatus().state !== 'complete') {
-      return;
-    }
-    if (FOC.rules.ruleResult('producer').result !== FOC.rules.MEETS) {
-      return;
-    }
-
-    d.timeJumpDone = true;
-    d.demoNow = '2028-11-03T01:00:00Z';
-    d.shipment = {
-      id: FOC.mockData.shipment.id,
-      registeredAt: null,
-      packCreatedAt: null,
-      claimDate: null
-    };
-    d.shipment.registeredAt = FOC.state.addHistory('H12', null, {
-      company: FOC.mockData.companies.contohgarmen.name,
-      shipmentId: FOC.mockData.shipment.id,
-      quantity: FOC.mockData.shipment.quantity,
-      invoice: FOC.mockData.shipment.invoiceNumber
-    });
-
-    if (FOC.ui && FOC.ui.toast) {
-      FOC.ui.toast(t('toast.timeJump'), { kind: 'info' });
-    }
+  function approvalOn() {
+    return !!demo().approvalSetting.contohgarmen;
   }
 
   // --------------------------------------------------------- label actions
 
   /**
    * Creates the one clickable style file. The case fee is recorded at
-   * once, whatever the result: the brief is explicit that a negative
-   * self-check still costs the same, because the work is the same.
+   * once, whatever the result: a negative self-check costs the same,
+   * because the work is the same.
    */
   function createStyle(plan, country) {
     if (demo().style) {
@@ -111,15 +67,12 @@ FOC.actions = (function () {
       productionData: null,
       actualProduction: null
     };
-    recordSelfCheck('H2');
+    FOC.state.addHistory('H2', 'anna', { resultKey: resultKey('label') });
     return ok();
   }
 
-  /** A self-check line in the history, with the result it produced. */
-  function recordSelfCheck(templateId, extraParams) {
-    var r = FOC.rules.ruleResult('label');
-    var params = Object.assign({ result: t('result.' + r.result) }, extraParams || {});
-    FOC.state.addHistory(templateId, 'anna', params);
+  function resultKey(viewer) {
+    return 'result.' + FOC.rules.ruleResult(viewer).result;
   }
 
   function changeFabricPlan(plan, country) {
@@ -131,12 +84,11 @@ FOC.actions = (function () {
       return fail('error.planLocked');
     }
     s.fabricPlan = plan;
-    s.fabricCountry = country || null;
-    var r = FOC.rules.ruleResult('label');
+    s.fabricCountry = plan === 'imported' ? country || null : null;
     FOC.state.addHistory('H3', 'anna', {
-      plan: t(plan === 'imported' ? 'fabricPlan.importedWithCountry' : 'fabricPlan.' + plan,
-        { country: country ? t('country.' + country) : '' }),
-      result: t('result.' + r.result)
+      planKey: plan === 'imported' ? 'fabricPlan.importedWithCountry' : 'fabricPlan.' + plan,
+      countryCode: s.fabricCountry,
+      resultKey: resultKey('label')
     });
     return ok();
   }
@@ -161,12 +113,8 @@ FOC.actions = (function () {
     s.request = {
       sentAt: null,
       dueAt: dueAtUtc,
-      message: {
-        text: messageText,
-        lang: messageLang,
-        // Only an UNCHANGED prefill has a prepared translation.
-        fixture: messageText === prefill
-      }
+      // Only an UNCHANGED prefill has a prepared translation.
+      message: { text: messageText, lang: messageLang, fixture: messageText === prefill }
     };
     s.planLocked = true;
     s.request.sentAt = FOC.state.addHistory('H4', 'anna', {
@@ -179,7 +127,7 @@ FOC.actions = (function () {
   /** Undo for the request toast: puts the style back as it was. */
   function undoSendRequest() {
     var s = demo().style;
-    if (!s || !s.request) {
+    if (!s || !s.request || s.productionData) {
       return fail('error.noRequest');
     }
     s.request = null;
@@ -216,26 +164,23 @@ FOC.actions = (function () {
       makingUp: makingUp,
       savedAt: FOC.state.now()
     };
-    var r = FOC.rules.ruleResult('producer');
     s.productionData.savedAt = FOC.state.addHistory('H5', 'dewi', {
-      action: isChange ? t('history.changed') : t('history.provided'),
-      result: t('result.' + r.result)
+      actionKey: isChange ? 'history.changed' : 'history.provided',
+      resultKey: resultKey('producer')
     });
     return ok();
   }
 
   /** Starts an upload draft. Nothing is stored on the item until submit. */
-  function startUpload(itemId, persona) {
+  function startUpload(itemId) {
     var it = demo().items[itemId];
-    if (!it) {
+    if (!it || itemDef(itemId).uploader !== 'producer') {
       return fail('error.unknownItem');
     }
-    if (persona !== uploaderPersona(itemId)) {
-      return fail('error.notYourUpload');
+    if (!demo().style || !demo().style.request) {
+      return fail('error.noRequest');
     }
-
-    var allowedStates = itemId === 'E2' ? ['requested', 'returned'] : ['needed', 'returned'];
-    if (allowedStates.indexOf(it.state) === -1) {
+    if (it.state !== 'needed' && it.state !== 'returned') {
       return fail('error.itemNotOpen');
     }
     if (itemId === 'E5') {
@@ -247,18 +192,13 @@ FOC.actions = (function () {
       }
     }
 
-    // A returned document keeps the fields the user had corrected, but
-    // every confirmation is cleared: the owner asked for a new look.
+    // A returned document keeps the values the user had corrected, but
+    // every confirmation is cleared: someone asked for a new look.
     var fields = it.state === 'returned'
       ? clearConfirmations(it.fields)
       : FOC.mockData.freshFields(itemId);
 
-    demo().draft = {
-      itemId: itemId,
-      step: 'choose',
-      fields: fields,
-      visibility: it.visibility
-    };
+    demo().draft = { itemId: itemId, step: 'choose', fields: fields, visibility: it.visibility };
     return ok();
   }
 
@@ -312,8 +252,11 @@ FOC.actions = (function () {
 
   /** Leaving the flow without submitting throws the draft away. */
   function cancelDraft() {
-    demo().draft = null;
-    return ok();
+    if (demo().draft) {
+      demo().draft = null;
+      FOC.state.commit();
+    }
+    return { ok: true };
   }
 
   /**
@@ -335,44 +278,40 @@ FOC.actions = (function () {
     }
 
     var wasReturned = it.state === 'returned';
-    var company = uploaderCompany(draft.itemId);
-    var needsApproval = itemDef(draft.itemId).needsApproval && approvalOnFor(company);
+    var needsApproval = itemDef(draft.itemId).needsApproval && approvalOn();
 
     it.fields = draft.fields;
     it.visibility = draft.visibility;
     it.state = needsApproval ? 'awaitingApproval' : 'complete';
 
-    var confirmedCount = Object.keys(draft.fields).length;
-    var correctedCount = Object.keys(draft.fields).filter(function (k) {
-      return draft.fields[k].edited;
-    }).length;
-
-    var actor = uploaderPersona(draft.itemId) === 'mill' ? 'rina' : 'dewi';
     var templateId = wasReturned
       ? 'H11'
-      : draft.itemId === 'E1'
-      ? 'H6'
-      : draft.itemId === 'E3'
-      ? 'H8'
-      : draft.itemId === 'E2'
-      ? 'H9'
-      : 'H14';
+      : { E1: 'H6', E3: 'H8', E5: 'H14' }[draft.itemId];
 
-    it.submittedAt = FOC.state.addHistory(templateId, actor, {
-      document: t('doc.' + it.docId + '.title'),
-      fields: confirmedCount,
-      corrected: correctedCount,
-      visibility: t('visibility.' + it.visibility),
-      followUp: needsApproval ? t('history.waitingApproval') : t('history.complete')
+    it.submittedAt = FOC.state.addHistory(templateId, 'dewi', {
+      documentKey: 'doc.' + it.docId + '.title',
+      fields: Object.keys(draft.fields).length,
+      corrected: Object.keys(draft.fields).filter(function (k) {
+        return draft.fields[k].edited;
+      }).length,
+      visibilityKey: 'visibility.' + it.visibility,
+      followUpKey: needsApproval ? 'history.waitingApproval' : 'history.complete'
     });
 
     demo().draft = null;
     return ok();
   }
 
-  /** The producer asks the mill for the knitting record (E2). */
+  /**
+   * The producer asks the mill for the knitting record (E2). The mill
+   * has no account here, so its answer is scheduled: replyDueAt is a
+   * real clock time, and app.js delivers the answer once it has passed.
+   */
   function sendMillRequest(dueAtUtc, messageText, messageLang) {
     var it = demo().items.E2;
+    if (!demo().style || !demo().style.request) {
+      return fail('error.noRequest');
+    }
     if (it.state !== 'needed') {
       return fail('error.itemNotOpen');
     }
@@ -380,6 +319,7 @@ FOC.actions = (function () {
     demo().millRequest = {
       sentAt: null,
       dueAt: dueAtUtc,
+      replyDueAt: Date.now() + FOC.config.millReplyMs,
       message: { text: messageText, lang: messageLang, fixture: messageText === prefill }
     };
     it.state = 'requested';
@@ -390,42 +330,59 @@ FOC.actions = (function () {
   }
 
   /**
-   * "Withdraw and check again". This is how R6 can always be fixed: if
-   * two documents contradict each other, the company that uploaded one
-   * of them can take it back, look at the fields again and resubmit.
-   * Closed once the document has gone into an evidence pack.
+   * The simulated answer of the fabric mill: the knitting record
+   * arrives, checked and complete. It stays between the mill and the
+   * producer - the label only ever sees its status.
    */
-  function withdrawDocument(itemId, persona) {
-    if (!FOC.rules.canWithdraw(itemId, persona)) {
+  function receiveMillDocument() {
+    var it = demo().items.E2;
+    if (it.state !== 'requested') {
+      return fail('error.itemNotOpen');
+    }
+    it.fields = FOC.mockData.freshFields('E2', { confirmed: true, corrected: true });
+    it.visibility = 'millAndProducer';
+    it.state = 'complete';
+    it.submittedAt = FOC.state.addHistory('H9', 'rina', {
+      documentKey: 'doc.D2.title',
+      visibility: FOC.mockData.companies.contohgarmen.name
+    });
+    return ok();
+  }
+
+  /**
+   * "Withdraw and check again". This is how a consistency problem (R6)
+   * can always be fixed: the producer takes a document back, looks at
+   * the fields again and resubmits. Closed once the document has gone
+   * into an evidence pack.
+   */
+  function withdrawDocument(itemId) {
+    if (!FOC.rules.canWithdraw(itemId, 'producer')) {
       return fail('error.cannotWithdraw');
     }
     var it = demo().items[itemId];
     it.state = 'returned';
     it.fields = clearConfirmations(it.fields);
-    var actor = persona === 'mill' ? 'rina' : 'dewi';
-    FOC.state.addHistory('HX_withdraw', actor, { document: t('doc.' + it.docId + '.title') });
+    FOC.state.addHistory('HX_withdraw', 'dewi', { documentKey: 'doc.' + it.docId + '.title' });
     return ok();
   }
 
-  // --------------------------------------------------------- owner actions
-
   /**
    * The owner approves or returns a document. A return clears every
-   * confirmation on that document and hands it back to the uploader
-   * with a comment - it never deletes anything.
+   * confirmation on that document and hands it back with a comment -
+   * it never deletes anything.
    */
   function decideApproval(itemId, decision, commentText, commentLang) {
     var it = demo().items[itemId];
     if (!it || it.state !== 'awaitingApproval') {
       return fail('error.nothingToApprove');
     }
-    if (decision === 'return' && !commentText) {
+    if (decision === 'return' && !(commentText || '').trim()) {
       return fail('error.commentNeeded');
     }
 
     it.decisions.push({
       decision: decision,
-      comment: decision === 'return' ? { text: commentText, lang: commentLang } : null,
+      comment: decision === 'return' ? { text: commentText.trim(), lang: commentLang } : null,
       at: FOC.state.now()
     });
 
@@ -438,39 +395,60 @@ FOC.actions = (function () {
 
     FOC.state.addHistory('H10', 'budi', {
       decisionKind: decision,
-      decision: decision === 'approve' ? t('history.approved') : t('history.returned'),
-      document: t('doc.' + it.docId + '.title')
+      documentKey: 'doc.' + it.docId + '.title'
     });
     return ok();
   }
 
   /**
    * The owner approval switch. A change applies only to documents
-   * submitted after it: anything already waiting stays waiting, because
-   * the staff member submitted it expecting an approval step.
+   * submitted after it: anything already waiting stays waiting,
+   * because it was submitted expecting an approval step.
    */
-  function setApprovalSetting(companyKey, on, persona) {
-    if (persona !== 'owner') {
-      return fail('error.ownerOnly');
-    }
-    if (companyKey !== 'contohgarmen') {
-      return fail('error.settingFixed');
-    }
-    demo().approvalSetting[companyKey] = !!on;
-    FOC.state.addHistory('HX_approvalSetting', 'budi', {
-      state: on ? t('common.on') : t('common.off')
-    });
+  function setApprovalSetting(on) {
+    demo().approvalSetting.contohgarmen = !!on;
+    FOC.state.addHistory('HX_approvalSetting', 'budi', { on: !!on });
     return ok();
   }
 
   // ------------------------------------------------------ shipment actions
 
   /**
+   * The producer registers the shipment once production is finished.
+   * This is also where the demo story moves forward in time: production
+   * runs from mid-September to mid-October, so the registration is
+   * dated 3 November 2028. Only possible when the evidence is complete
+   * and the self-check says "meets the rule".
+   */
+  function registerShipment() {
+    var d = demo();
+    if (!d.style) {
+      return fail('error.noStyle');
+    }
+    if (d.shipment) {
+      return fail('error.shipmentExists');
+    }
+    if (!FOC.rules.readyForShipment()) {
+      return fail('error.shipmentNotReady');
+    }
+    var ship = FOC.mockData.shipment;
+    d.demoNow = FOC.state.SCRIPTED_TIMES.H12;
+    d.shipment = { id: ship.id, registeredAt: null, packCreatedAt: null, claimDate: null };
+    d.shipment.registeredAt = FOC.state.addHistory('H12', null, {
+      company: FOC.mockData.companies.contohgarmen.name,
+      shipmentId: ship.id,
+      quantity: ship.quantity,
+      invoice: ship.invoiceNumber
+    });
+    return ok();
+  }
+
+  /**
    * E4: the exporter confirms that cutting and sewing really happened
    * as planned. From here E0 is locked - the planned data have become
    * a statement about what was actually done.
    */
-  function confirmActualProduction(asPlanned) {
+  function confirmActualProduction() {
     var s = demo().style;
     if (!s || !demo().shipment) {
       return fail('error.noShipment');
@@ -478,31 +456,26 @@ FOC.actions = (function () {
     if (!FOC.rules.exporterData()) {
       return fail('error.exporterGateClosed');
     }
-    if (!asPlanned) {
-      return fail('error.notInPrototype');
-    }
     s.actualProduction = { asPlanned: true, confirmedAt: null };
     s.actualProduction.confirmedAt = FOC.state.addHistory('H13', 'dewi', {});
     return ok();
   }
 
   /**
-   * The label creates the evidence pack. The confirmation checkbox is
-   * required: the importer, not the app, is responsible for the duty
-   * claim, and the app must not let that pass unnoticed.
+   * The label creates the evidence pack. The confirmation is required:
+   * the importer, not the app, is responsible for the duty claim, and
+   * the app must not let that pass unnoticed.
    */
   function createEvidencePack(confirmed) {
     if (!confirmed) {
       return fail('error.claimUseNotConfirmed');
     }
-    var check = FOC.rules.exportCheck();
-    if (!check.ok) {
+    if (!FOC.rules.exportCheck().ok) {
       return fail('error.exportCheckBlocked');
     }
-    var fee = FOC.mockData.shipmentFee(FOC.mockData.shipment.invoiceValueEur);
     demo().shipment.packCreatedAt = FOC.state.addHistory('H15', 'anna', {
       shipmentId: FOC.mockData.shipment.id,
-      fee: FOC.format.eur(fee)
+      fee: FOC.mockData.shipmentFee(FOC.mockData.shipment.invoiceValueEur)
     });
     return ok();
   }
@@ -514,7 +487,7 @@ FOC.actions = (function () {
       return fail('error.noPack');
     }
     ship.claimDate = isoDate;
-    FOC.state.addHistory('H16', 'anna', { date: FOC.format.date(isoDate) });
+    FOC.state.addHistory('H16', 'anna', { dateIso: isoDate });
     return ok();
   }
 
@@ -536,14 +509,9 @@ FOC.actions = (function () {
       author: person ? person.key : null,
       anonymous: !!anonymous,
       text: text.trim(),
-      lang: FOC.i18n.current,
+      lang: FOC.i18n.current === 'xx' ? 'en' : FOC.i18n.current,
       at: FOC.state.now()
     });
-    return ok();
-  }
-
-  function setProducerView(view) {
-    demo().ui.producerView = view;
     return ok();
   }
 
@@ -552,14 +520,11 @@ FOC.actions = (function () {
     if (!demo().style) {
       return fail('error.noStyle');
     }
-    var actor = persona === 'label' ? 'anna' : 'dewi';
-    FOC.state.addHistory('HX_export', actor, {});
+    FOC.state.addHistory('HX_export', persona === 'label' ? 'anna' : 'dewi', {});
     return ok();
   }
 
   return {
-    _afterChange: checkTimeJump,
-
     createStyle: createStyle,
     changeFabricPlan: changeFabricPlan,
     sendRequest: sendRequest,
@@ -574,17 +539,18 @@ FOC.actions = (function () {
     cancelDraft: cancelDraft,
     submitUpload: submitUpload,
     sendMillRequest: sendMillRequest,
+    receiveMillDocument: receiveMillDocument,
     withdrawDocument: withdrawDocument,
 
     decideApproval: decideApproval,
     setApprovalSetting: setApprovalSetting,
 
+    registerShipment: registerShipment,
     confirmActualProduction: confirmActualProduction,
     createEvidencePack: createEvidencePack,
     recordClaimDate: recordClaimDate,
 
     addPost: addPost,
-    setProducerView: setProducerView,
     exportOwnRecords: exportOwnRecords
   };
 })();

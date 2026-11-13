@@ -380,31 +380,6 @@ FOC.lang.id = {
     simulatedOnly: 'Terjemahan mesin hanya disimulasikan untuk teks demo.'
   },
 
-  start: {
-    subtitle: 'Prototipe yang dapat diklik · semua perusahaan, orang, dan dokumen bersifat fiktif',
-    choosePersona: 'Pilih persona untuk memulai',
-    device: { desktop: 'Desktop', mobile: 'Seluler' },
-    personaAnna: 'Label Jerman, desktop',
-    personaDewi: 'Produsen, seluler',
-    personaBudi: 'Pemilik produsen, seluler',
-    personaRina: 'Pabrik kain, seluler',
-    footer: 'Studi kasus Global Information and Knowledge Management · Hochschule Ruhr West dan Telkom University · 2026',
-    memoryFallbackNotice: 'Peramban Anda tidak menyimpan status demo, sehingga progres hanya disimpan untuk sesi ini.'
-  },
-
-  signin: {
-    title: 'Masuk',
-    email: 'E-mail',
-    password: 'Kata sandi',
-    submit: 'Masuk',
-    twoStepTitle: 'Verifikasi dua langkah',
-    twoStepIntro: 'Masukkan kode 6 digit dari aplikasi autentikator Anda.',
-    code: 'Kode 6 digit',
-    usePasskey: 'Gunakan passkey',
-    anyCodeWorks: 'Prototipe: kode apa pun berfungsi.',
-    codeTooShort: 'Mohon masukkan enam digit.'
-  },
-
   learn: {
     title: 'Kartu belajar',
     intro: 'Kartu singkat tentang aturan, ditulis untuk orang yang bukan ahli kepabeanan.',
@@ -605,6 +580,7 @@ FOC.lang.id = {
       send: 'Kirim permintaan'
     },
     shipments: {
+      emptyTitle: 'Belum ada pengiriman',
       title: 'Pengiriman',
       previous: 'Digunakan untuk klaim bea masuk dikonfirmasi {date}',
       noPackView: 'Hanya ringkasan dalam prototipe.',
@@ -807,35 +783,243 @@ FOC.lang.id = {
     profile: { title: 'Profil' }
   },
 
-  controls: {
-    title: 'Kontrol prototipe',
-    notProduct: 'Kontrol ini bukan bagian dari produk. Kontrol ini membantu mendemonstrasikan prototipe.',
-    persona: 'Persona',
-    language: 'Bahasa',
-    preset: 'Titik awal',
-    presetConfirm: 'Atur ulang demo ke titik awal ini?',
-    presetConfirmTitle: 'Ubah titik awal',
-    reset: 'Atur ulang demo',
-    resetConfirm: 'Ini akan menghapus semua progres demo dan kembali ke titik awal A.',
-    resetConfirmTitle: 'Atur ulang demo',
-    translationCheck: 'Periksa terjemahan',
-    translationCheckTitle: 'Periksa terjemahan',
-    translationNoGaps: 'Tidak ada celah dalam {lang} di dalam cakupan yang disepakati.',
-    translationGaps: '{count} kunci beralih ke bahasa Inggris dalam {lang}:',
-    reviewMarks: '{count} entri konten dalam {lang} masih ditandai untuk ditinjau.',
-    about: 'Tentang',
-    aboutSpec: 'Versi brief {version}',
-    presetDesc: {
-      A: 'Sen 04.09.2028 – label memulai: berkas style belum ada.',
-      B: 'Sen 04.09.2028 – produsen baru saja menerima permintaan.',
-      C: 'Rab 13.09.2028 – dua dokumen menunggu pemilik, mill sudah diminta.',
-      D: 'Jum 03.11.2028 – bukti lengkap, pengiriman terdaftar, eksportir masih punya pekerjaan.',
-      E: 'Jum 03.11.2028 – eksportir sudah selesai; label dapat membuat paket bukti.',
-      F: 'Sen 06.11.2028 – paket sudah ada; hanya tanggal klaim yang terbuka.'
+  // ---- two-account interface: sign-in, shell, process, next steps ----
+
+  brand: {
+    short: 'Origin Check',
+    demo: 'Demo'
+  },
+
+  auth: {
+    heroTitle: 'Periksa asal barang sebelum Anda memesan.',
+    heroText: 'Satu pakaian, dua perusahaan, satu berkas bersama: periksa ketentuan asal barang CEPA sejak awal, kumpulkan bukti bersama, dan siapkan klaim tarif preferensi.',
+    chooseAccount: 'Masuk dengan akun demo',
+    importerRole: 'Perusahaan Jerman · importir',
+    exporterRole: 'Perusahaan Indonesia · eksportir',
+    importerDoes: 'Periksa model, minta bukti, buat paket bukti.',
+    exporterDoes: 'Jawab permintaan, unggah dokumen, buat pernyataan asal barang.',
+    title: 'Masuk',
+    email: 'E-mail',
+    password: 'Kata sandi',
+    submit: 'Masuk',
+    signInAs: 'Masuk sebagai {name}',
+    prefilled: 'Akun demo: data masuk sudah terisi.',
+    twoStepNote: 'Pada produk sebenarnya, verifikasi dua langkah ditambahkan di sini.',
+    otherAccount: 'Akun lain',
+    resetDemo: 'Atur ulang demo',
+    resetTitle: 'Atur ulang demo?',
+    resetBody: 'Semua kemajuan dihapus untuk kedua akun dan demo dimulai dari awal.',
+    resetDone: 'Demo dimulai dari awal.',
+    footer: 'Studi kasus Global Information and Knowledge Management · Hochschule Ruhr West dan Telkom University · 2026',
+    memoryNotice: 'Browser Anda tidak menyimpan demo, sehingga kemajuan hanya tersimpan selama kunjungan ini.',
+    progress: 'Demo sedang berjalan: langkah {n} dari {total}, {stage}. Berikutnya: {company}.',
+    progressDone: 'Demo sedang berjalan: proses sudah selesai. Atur ulang demo untuk memulai lagi.'
+  },
+
+  shell: {
+    circlesShort: 'Kelompok',
+    menu: {
+      company: 'Profil perusahaan',
+      switch: 'Ganti akun'
+    },
+    feedback: 'Beri masukan'
+  },
+
+  flow: {
+    title: 'Proses',
+    stage: {
+      fabric: 'Periksa kain',
+      evidence: 'Kumpulkan bukti',
+      shipment: 'Pengiriman',
+      pack: 'Paket bukti',
+      claim: 'Klaim tarif'
+    },
+    stepOf: 'Langkah {n} dari {total}',
+    yourTurn: 'Giliran Anda',
+    withCompany: 'Di {company}',
+    finished: 'Proses selesai'
+  },
+
+  next: {
+    heading: 'Langkah berikutnya',
+    waiting: 'Menunggu',
+    openStyle: 'Buka berkas model',
+    demoSwitch: 'Dalam demo ini Anda memerankan kedua perusahaan. Untuk melanjutkan, masuk sebagai {company}.',
+    switchCta: 'Ganti akun',
+    create: {
+      title: 'Periksa model baru',
+      text: 'Buat berkas model untuk {style} dan lihat langsung apakah kain yang direncanakan memenuhi ketentuan CEPA.',
+      cta: 'Buat berkas model'
+    },
+    notMet: {
+      title: 'Rencana kain tidak memenuhi ketentuan',
+      text: 'Ubah rencana kain sebelum memesan, atau kirim tanpa preferensi CEPA.',
+      cta: 'Buka berkas model'
+    },
+    undecided: {
+      title: 'Tentukan rencana kain',
+      text: 'Hasilnya bergantung pada tempat kain dirajut. Pilih rencana kain untuk melanjutkan.',
+      cta: 'Buka berkas model'
+    },
+    request: {
+      title: 'Minta bukti',
+      text: 'Hasilnya belum jelas sampai {producer} memberikan data produksi dan dokumen.',
+      cta: 'Buka berkas model'
+    },
+    waitEvidence: {
+      title: 'Menunggu {producer}',
+      text: 'Produsen sedang mengumpulkan data produksi dan dokumen. {complete} dari {total} dokumen sudah lengkap.'
+    },
+    notMetData: {
+      title: 'Data produsen tidak memenuhi ketentuan',
+      text: 'Tanyakan kepada produsen apakah datanya benar, atau putuskan untuk tidak mengklaim preferensi CEPA.',
+      cta: 'Buka berkas model'
+    },
+    waitShipment: {
+      title: 'Bukti sudah lengkap',
+      text: 'Ketentuan terpenuhi dan semua dokumen lengkap. {producer} mendaftarkan pengiriman setelah produksi selesai.'
+    },
+    waitExporter: {
+      title: 'Menunggu eksportir',
+      text: 'Pengiriman sudah terdaftar. {producer} masih perlu mengonfirmasi produksi dan mengunggah faktur komersial.',
+      cta: 'Periksa kesiapan'
+    },
+    pack: {
+      title: 'Buat paket bukti',
+      text: 'Semuanya sudah lengkap. Periksa pengiriman dan buat paket untuk agen kepabeanan Anda.',
+      cta: 'Buat paket bukti'
+    },
+    claim: {
+      title: 'Catat tanggal klaim',
+      text: 'Paket bukti sudah ada. Catat tanggal pemberitahuan impor setelah agen kepabeanan Anda mengajukannya.',
+      cta: 'Buka pengiriman'
+    },
+    done: {
+      title: 'Semua sudah selesai',
+      text: 'Tanggal klaim sudah dicatat. Simpan pernyataan asal barang setidaknya sampai {date}.'
+    }
+  },
+
+  imp: {
+    allStyles: 'Semua model',
+    docsAfterRequest: 'Dokumen muncul di sini setelah Anda meminta bukti.'
+  },
+
+  exp: {
+    approvalCount: '{count} menunggu persetujuan',
+    empty: {
+      title: 'Belum ada permintaan',
+      text: 'Saat {importer} meminta bukti untuk sebuah model, tugas Anda muncul di sini.'
+    },
+    requestFrom: 'Permintaan dari',
+    showMessage: 'Pesan dari {name}',
+    allSteps: 'Semua langkah',
+    progress: '{done} dari {total} selesai',
+    detailsLink: 'Pemeriksaan mandiri, dokumen, dan riwayat',
+    backToTasks: 'Kembali ke tugas',
+    step: {
+      shipment: 'Daftarkan pengiriman'
+    },
+    group: {
+      evidence: 'Bukti untuk pemeriksaan awal',
+      shipment: 'Pengiriman dan pernyataan asal barang'
+    },
+    state: {
+      open: 'Belum dikerjakan',
+      done: 'Selesai',
+      locked: 'Nanti',
+      returned: 'Dikembalikan',
+      waitingApproval: 'Menunggu persetujuan',
+      waitingMill: 'Sudah diminta'
+    },
+    lock: {
+      shipment: 'Tersedia setelah semua dokumen lengkap dan pemeriksaan mandiri menunjukkan "memenuhi ketentuan".',
+      gate: 'Tersedia setelah pemeriksaan mandiri menunjukkan "memenuhi ketentuan" dengan dokumen lengkap.',
+      needShipment: 'Tersedia setelah pengiriman didaftarkan.',
+      needE4: 'Tersedia setelah produksi aktual dikonfirmasi.'
+    },
+    next: {
+      returned: {
+        title: 'Dikembalikan: {document}',
+        text: 'Pemilik mengembalikan dokumen dengan komentar. Mohon periksa kembali kolomnya.'
+      },
+      approval: {
+        title: 'Perlu persetujuan pemilik',
+        text: '{count} dokumen menunggu persetujuan pemilik sebelum dihitung.',
+        cta: 'Buka persetujuan'
+      },
+      notMet: {
+        title: 'Data produksi tidak memenuhi ketentuan',
+        text: 'Mohon periksa datanya. Jika sudah benar, {importer} memutuskan langkah selanjutnya.',
+        cta: 'Periksa data produksi'
+      },
+      E0: {
+        text: 'Beri tahu {importer} di mana kain dirajut dan di mana pakaian dipotong serta dijahit.',
+        cta: 'Isi data produksi'
+      },
+      E1: {
+        text: 'Unggah faktur dari pabrik kain Anda. Anda yang menentukan siapa yang dapat melihatnya.',
+        cta: 'Unggah faktur kain'
+      },
+      E2: {
+        text: 'Minta laporan produksi rajut untuk lot kain kepada {mill}.',
+        cta: 'Minta ke pabrik kain'
+      },
+      E3: {
+        text: 'Unggah konfirmasi pesanan produksi Anda untuk model ini.',
+        cta: 'Unggah konfirmasi'
+      },
+      shipment: {
+        text: 'Semua bukti lengkap dan ketentuan terpenuhi. Daftarkan pengiriman setelah produksi selesai.',
+        cta: 'Daftarkan pengiriman'
+      },
+      E4: {
+        text: 'Konfirmasikan bahwa pemotongan dan penjahitan selesai sesuai rencana.',
+        cta: 'Konfirmasi produksi'
+      },
+      E5: {
+        text: 'Buat pernyataan asal barang pada faktur komersial Anda dan unggah.',
+        cta: 'Unggah faktur komersial'
+      },
+      inconsistent: {
+        title: 'Dokumen belum cocok satu sama lain',
+        cta: 'Buka dokumen'
+      },
+      waitingMill: {
+        title: 'Menunggu pabrik kain Anda',
+        text: '{mill} sudah menerima permintaan Anda. Dalam demo ini pabrik kain menjawab otomatis setelah beberapa saat.'
+      },
+      done: {
+        title: 'Semua sudah selesai. Terima kasih!',
+        text: '{importer} sekarang dapat membuat paket bukti.'
+      }
+    },
+    upload: {
+      choose: 'Dokumen',
+      confirm: 'Periksa kolom',
+      visibility: 'Visibilitas',
+      addTitle: 'Tambahkan dokumen',
+      goesToApproval: 'Setelah Anda mengirim, {name} menyetujui dokumen sebelum dihitung.'
+    },
+    mill: {
+      simNote: 'Demo: pabrik kain tidak memiliki akun di sini. Jawabannya tiba otomatis setelah beberapa saat.'
+    },
+    approvals: {
+      emptyTitle: 'Tidak ada yang perlu disetujui',
+      emptyText: 'Dokumen muncul di sini setelah dikirim.',
+      offText: 'Persetujuan pemilik dinonaktifkan. Dokumen yang dikirim langsung dihitung.',
+      demoNote: 'Pada aplikasi sebenarnya, pemilik, {name}, menyetujui dari akunnya sendiri. Dalam demo ini Anda memutuskan untuknya.',
+      settingLink: 'Aktifkan atau nonaktifkan persetujuan pemilik'
+    },
+    shipment: {
+      registerText: 'Produksi {quantity} pcs sudah selesai. Daftarkan pengiriman {id} dengan faktur komersial {invoice}.',
+      registerNote: 'Demo: cerita berlanjut pada {date}, setelah produksi.'
     }
   },
 
   toast: {
+    shipmentRegistered: 'Pengiriman {id} terdaftar.',
+    millReplied: '{mill} mengunggah laporan produksi rajut.',
     requestSent: 'Permintaan dikirim ke {name}.',
     millRequestSent: 'Permintaan dikirim ke {name}.',
     styleCreated: 'Berkas style dibuat.',
@@ -902,6 +1086,8 @@ FOC.lang.id = {
   },
 
   error: {
+    shipmentExists: 'Pengiriman sudah terdaftar.',
+    shipmentNotReady: 'Pengiriman dapat didaftarkan setelah semua dokumen lengkap dan ketentuan terpenuhi.',
     styleExists: 'Berkas style sudah ada.',
     noStyle: 'Belum ada berkas style.',
     planLocked: 'Rencana kain dikunci karena permintaan telah dikirim.',

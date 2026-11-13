@@ -1,253 +1,180 @@
-# Fabric Origin Check & Learning Circles — clickable prototype
+# Origin Check — Fabric Origin Check & Learning Circles
 
 A clickable web prototype for the COIL case study *Global Information
 and Knowledge Management* (Hochschule Ruhr West and Telkom University).
 
-It shows how a German fashion label, its Indonesian garment producer and
-the producer's fabric mill check one garment against the CEPA rules of
-origin, collect the evidence, prepare the statement on origin, and learn
-the rules.
+It shows how a German fashion label and its Indonesian producer check
+one garment against the CEPA rules of origin, collect the evidence,
+prepare the statement on origin, and learn the rules.
 
 **All companies, people and documents are fictional.** "Muster",
-"Contoh" and "Beispiel" all mean "example". Sign-in addresses use the
-reserved `.example` domain, so they can never reach a real mailbox.
+"Contoh" and "Beispiel" all mean "example".
 
 The app never makes a legal decision. It reports a self-check and says
-so on every screen that shows a result.
+so wherever a result is shown.
 
 ## Start it
 
-Double-click `index.html`. That is the whole installation: no server, no
-build step, no npm, no internet connection.
+Double-click `index.html`. No server, no build step, no npm, no
+internet connection. To open it on a phone, put the folder on any
+static web host (GitHub Pages, Cloudflare Pages, Netlify …).
 
-For the Indonesian mobile view on a desktop browser, the app draws a
-390 × 844 phone frame so both views can be shown side by side on one
-laptop.
+## How it is used
 
-### Publish it on GitHub Pages
+The prototype is used like a real web app: sign in, start the process,
+carry it through. There are two accounts.
 
-1. Create a repository, for example `fabric-origin-prototype`, and push
-   this folder to it.
-2. On GitHub: **Settings → Pages**.
-3. Under **Source** choose **Deploy from a branch**.
-4. Branch `main`, folder `/ (root)`. Save.
-5. After a minute the page is at
-   `https://<user>.github.io/<repository>/`.
+| Account | Company | What it does |
+|---|---|---|
+| German company · importer | Musterlabel GmbH, Cologne | checks a style, requests the evidence, creates the evidence pack, records the duty claim |
+| Indonesian company · exporter | PT Contoh Garmen Bandung | enters production data, uploads documents, approves them, registers the shipment, makes out the statement on origin |
 
-Hash routing is used precisely so that both ways work with no
-server-side routing.
+One browser holds the whole demo, so one person can play both sides:
+do a step as the importer, choose **Switch account** in the account
+menu (top right), sign in as the exporter, continue. Whenever the other
+company has the turn, the screen says so and offers the switch.
 
-## The demo story
+### The process, five stages
 
-The story runs September–December 2028, with fixed dates. The app never
-uses today's real date for content, so the demo never looks out of date.
+Both accounts show the same five stages at the top of the process, with
+the current stage and whose turn it is:
 
-| | |
-|---|---|
-| Mon 04.09.2028 | Anna Becker (Musterlabel GmbH, Cologne) creates the style file for a basic T-shirt with jersey knitted in China. Self-check: **does not meet the rule**. She reads the learn card, switches to fabric knitted in Indonesia, and sends the request to the producer. |
-| Tue 12.09.2028 | Dewi Lestari (PT Contoh Garmen Bandung) enters the production data (**meets the rule**), uploads the fabric invoice — correcting one wrongly read field — asks the mill for the knitting record, and uploads the production order confirmation. |
-| Wed 13.09.2028 | Rina Wulandari (PT Contoh Rajut Majalaya) uploads the knitting record. Budi Santoso, the owner, approves the two documents. Documents **complete (3 of 3)**, all referring to fabric lot RJ-2028-0906. |
-| Fri 03.11.2028 | Production is finished, shipment SH-2028-031 is registered. Dewi confirms the actual production, opens the prepared statement data, and uploads the commercial invoice carrying the signed statement. |
-| Mon 06.11.2028 | Anna checks the shipment, confirms she will use the evidence for a duty claim (fee €384.00) and shares the evidence pack with the customs broker. |
-| Mon 04.12.2028 | Anna records the claim date. The app shows the retention periods. |
+| # | Stage | Whose turn | Steps |
+|---|---|---|---|
+| 1 | Check fabric | importer | create the style file → self-check → change the fabric plan → request evidence |
+| 2 | Collect evidence | exporter | production data → fabric invoice → knitting record from the mill → production order confirmation → owner approval |
+| 3 | Shipment | exporter | register the shipment → confirm actual production → statement on origin → commercial invoice |
+| 4 | Evidence pack | importer | export check → confirm use for a duty claim → evidence pack |
+| 5 | Duty claim | importer | record the claim date → retention period |
 
-## Driving the prototype
+Every home screen leads with **one next step** — a sentence and a
+button — and keeps the full list right below it.
 
-The dark bar at the top of every screen is **not part of the product**.
-Its **Controls** button (or Alt+P) opens the control panel:
+### Two parties without an account
 
-- **Persona** — switch between Anna, Dewi, Budi and Rina. The demo state
-  is kept; an unfinished upload is discarded.
-- **Language** — the languages the current persona offers, plus a
-  pseudo-locale that makes English 40 % longer to test text expansion.
-- **Start point A–F** — jump to one situation without replaying the
-  earlier ones (see `docs/task-flows.md` for what each one opens).
-- **Reset demo** — back to start point A.
-- **Translation check** — which keys fall back to English, and how much
-  content still waits for review.
+- **The fabric mill** (PT Contoh Rajut Majalaya) is a third company.
+  When the exporter asks it for the knitting record, the answer arrives
+  automatically after a few seconds.
+- **The owner's approval** (Budi Santoso) is given inside the exporter's
+  account, under *Approvals*. The screen says that the real app gives
+  the owner his own account. The approval step can be switched off in
+  the company profile.
 
-### Direct links
+### Reset
 
-`index.html?persona=producer&lang=en&preset=B`
-
-- `persona` = `label` | `producer` | `owner` | `mill`
-- `lang` = `en` | `de` | `id`
-- `preset` = `A`–`F`
-- Add a hash to land on one screen:
-  `index.html?preset=F&persona=label#/label/pack/SH-2028-031`
-
-The parameters are removed from the address bar after they are applied,
-so reloading keeps your progress instead of resetting to the preset.
+*Reset demo* is in the account menu and at the bottom of the welcome
+page. It clears the progress of both accounts.
 
 ## What is real and what is simulated
 
-**Really working:** navigation, routing, the language switch, the
-persona switch, the rule engine, the consistency check, all status
-changes, forms and validation, owner approval and return, visibility
-rules, the evidence pack, printing, the demo clock, localStorage.
+**Really working:** sign-in flow, navigation, three languages, the rule
+engine (R1–R6), the consistency check, all status changes, forms,
+approval and return, visibility rules, the evidence pack, printing,
+the demo clock, storage in the browser.
 
-**Simulated with prepared data, and labelled as such:** reading a
-document ("AI"), machine translation, the share link, the fee. These are
-simulations, not stubs: the app says what is simulated rather than
-pretending.
+**Simulated and labelled as such:** reading a document ("AI"), machine
+translation, the fabric mill's answer, the share link, the fee.
 
-**Not part of the prototype**, and not faked either:
+**Not part of the prototype:** real authentication, any backend or sync
+between devices, real OCR/AI/translation services, real uploads,
+notifications, billing, administration.
 
-- Real sign-in. The sign-in and two-step screens demonstrate the concept
-  and accept any six digits; they say so.
-- Any backend, any data sync between devices. One browser holds the
-  whole demo, which is what lets one person play all four roles.
-- Real OCR, AI or translation services.
-- Real file upload, camera, PDF generation on a server.
-- Notifications, billing and payment, administration, the explanation
-  assistant. The fee is shown as information only.
+## Languages
+
+English, German and Bahasa Indonesia, switchable at any time from the
+globe menu, in either account. German and Indonesian are drafts written
+with Claude Code and are **not reviewed by native speakers**; the
+Indonesian draft was written on the team's explicit instruction,
+overriding the brief's original rule (see the header of `lang/id.js`).
 
 ## Folder structure
 
 ```
 index.html              load order of every script
-manifest.json           PWA basics (no service worker)
 css/style.css           tokens, components, print layout
 js/config.js            settings the team may change
 js/icons.js             inline SVG icons (Lucide, ISC licence)
-js/i18n.js              t(), language handling, pseudo-locale
+js/i18n.js              t(), language handling
 js/format.js            dates, two time zones, numbers, money
 js/state.js             state, storage, the demo clock, history
-js/rules.js             the rule engine R1-R6 and every selector
+js/rules.js             rule engine, process stages, next steps
 js/actions.js           every change to the state goes through here
-js/presets.js           the six start points
-js/router.js            hash routing
-js/ui.js                shared components
-js/controls.js          the prototype control panel
-js/views/start.js       S-00 start, S-01 sign in
-js/views/label.js       L-01 .. L-07 (the German desktop side)
-js/views/mobile.js      P-, O- and M-screens (the Indonesian side)
-js/views/shared.js      S-02 .. S-09 (company, learn, glossary, cases, circles)
-lang/en.js              English, the master
-lang/de.js              German
-lang/id.js              Bahasa Indonesia (see the note below)
-lang/id.draft-unreviewed.js   NOT loaded; see the note below
+js/presets.js           prepared states for development (address bar only)
+js/router.js            hash routing with a sign-in guard
+js/ui.js                header, navigation, stepper, badges, dialogs
+js/views/start.js       welcome page and sign-in
+js/views/label.js       the importer's screens
+js/views/producer.js    the exporter's screens
+js/views/shared.js      learn, learning circles, company profile
+lang/en.js de.js id.js  interface strings
 data/mock-data.js       all demo data and content
-assets/docs/*.svg       the four demo documents D1-D4
+assets/docs/*.svg       the four demo documents D1–D4
+brief/                  the team brief (reference)
 docs/                   design guidelines, task flows, heuristics, screenshots
 ```
 
 ## How it works
 
-**State.** One object in `localStorage` under `foc-state`, wrapped in
-`try/catch` with an in-memory fallback. Screens never write to it: they
-call an action in `js/actions.js`, which checks its preconditions, writes
-the history entry and saves. Screens never read another role's data
-directly either: they ask a selector in `js/rules.js`, which applies the
-visibility rules centrally. That is why the label can never accidentally
-be shown the mill's name.
+**State.** One object in `localStorage` (`foc-state`), with an
+in-memory fallback. Screens never write to it: they call an action in
+`js/actions.js`, which checks its preconditions, writes the history
+entry and saves. Screens read through selectors in `js/rules.js`, which
+apply the visibility rules in one place — that is why the importer can
+never be shown the mill's name by accident.
 
-**The demo clock.** Each start point has a fixed "demo today", and each
-action has a scripted time. The time stored is the later of the scripted
-time and "the previous event plus two minutes", so the history always
-reads in the order things really happened in the session.
+**History.** Entries store keys and raw values, never finished
+sentences, so the whole history re-reads correctly after a language
+switch.
 
-**Routing.** Hash routes, `#/{persona}/{screen}`. A `?tab=` or
-`?filter=` tail is not part of the path.
+**The demo clock.** The story runs September–December 2028 on scripted
+times; the app never uses today's date for content. Registering the
+shipment moves the story to 3 November 2028, after production.
 
-**i18n.** `t('some.key')` with `{placeholders}`. One sentence per key —
-never built by joining fragments, because word order differs between
-languages. A missing key falls back to English and is recorded for the
-translation check.
+**Routing.** Hash routes, `#/label/…` and `#/producer/…`. A guard sends
+anyone who is not signed in to that account to its sign-in page.
 
-## Editing the prototype
+**Development shortcuts.** `index.html?preset=C&persona=producer&lang=de`
+opens a prepared state (A–F, see `js/presets.js`). These are not part
+of the interface; they exist for testing and for the screenshots.
 
-| What | Where |
-|---|---|
-| Interface text | `lang/en.js`, `lang/de.js`, `lang/id.js` |
-| Companies, people, styles, documents, fees | `data/mock-data.js` |
-| Learn cards, cases, circles, glossary | `data/mock-data.js` |
-| The rule texts and the statement on origin | `data/mock-data.js`, under `legal` |
-| Colours, spacing, type | the `:root` block in `css/style.css` |
-| Feedback link, timings, language coverage | `js/config.js` |
+## Where this build departs from the team brief
 
-## The team brief
+`brief/` holds the team brief (spec 1.4). Demo data, rule logic, legal
+texts and visibility rules follow it. These points were changed
+afterwards, on the product owner's decision:
 
-`brief/` holds the team's own brief (spec version 1.4), copied in so
-that everybody has it after a clone — above all the Indonesian members,
-who own `spec/09` and cannot fill it in if they never receive it.
-
-It is reference material, not a build instruction: `brief/CLAUDE.md`
-carries a note saying so, and it deliberately does **not** sit in the
-repository root, where Claude Code would read it automatically and
-start building against a file structure this repository does not use.
-
-Where the brief and this build disagree about data, rules or texts, the
-brief wins — that is what the last round of changes was about.
+| Brief | This build | Why |
+|---|---|---|
+| four personas (label, producer staff, owner, mill) | two company accounts | one view per company is easier to follow and to test |
+| prototype bar with a control panel and start points A–F | none in the interface; real sign-in, account menu, reset | the prototype should behave like a real web app |
+| automatic time jump when evidence is complete | "Register the shipment" is a step of the exporter | an explicit step is clearer than a silent jump |
+| the mill uploads in its own account | the mill is simulated | only two accounts |
+| the owner approves in his own account | approval inside the exporter's account | only two accounts |
+| two-step sign-in screen | one sign-in screen with a note | less friction in a test |
+| language tied to the persona; no Indonesian by Claude Code | all three languages everywhere | product owner's decision |
+| desktop view for the label, phone frame for the others | one responsive layout for both | must work on a phone and a laptop for either company |
 
 ## Open points for the team
 
-### The Indonesian side
-
-`lang/id.js` is deliberately short. The team brief gives one rule about
-who writes which language, and it says the builder must not write new
-Indonesian text. So this file holds only the Indonesian terms the brief
-itself supplies, and every other key falls back to English on purpose.
-The mobile screens carry a visible note — "Placeholder – design by the
-Indonesian team" — because `spec/09` has not been filled in yet.
-
-What the Indonesian members decide:
-
-1. Which languages the mobile view offers, and which is the default.
-2. The Indonesian column of the glossary. Terms marked `*` in the
-   glossary screen are proposals awaiting confirmation. Two open
-   questions from the brief: is a statement on origin *pernyataan asal
-   barang* or *Deklarasi Asal Barang (DAB)*? Is a customs broker *agen
-   kepabeanan* or *PPJK*?
-3. Colours, layout, navigation and how much goes on one screen.
-4. Form of address and tone, and how a returned document is shown so
-   that nobody loses face.
-5. Which of our cultural hypotheses to keep (see
-   `docs/design-guidelines.md` §4).
-
-An older set of unreviewed Indonesian drafts is kept in
-`lang/id.draft-unreviewed.js`. `index.html` does **not** load it. It is a
-starting point only if the Indonesian team decides drafts are welcome.
-
-### Placeholders to fill in
-
-| Placeholder | Where | Needed for |
-|---|---|---|
-| Feedback form URL | `js/config.js`, `feedbackUrl` | before anyone outside the team uses the prototype |
-| German texts marked `// REVIEW` | `lang/de.js`, `data/mock-data.js` | review by the German members (9 content entries) |
-| Indonesian texts marked `// REVIEW` | `data/mock-data.js` | review by the Indonesian members (22 entries) |
-| The Indonesian interface strings | `lang/id.js` | the mobile view in Bahasa Indonesia |
-| `spec/09` design decisions | the team brief | removing the placeholder note from the mobile screens |
-
-The control panel's **Translation check** lists both the keys that fall
-back to English and the number of entries still marked for review, so
-these never have to be counted by hand.
-
-### Rule texts are provisional
-
-The rule set is `R61-CS v0.1`, quoted from the CEPA text negotiated in
-2025 and published by the European Commission. It is provisional until
-signature, and every screen that shows it says so. When the text appears
-in the Official Journal, replace the quotes in `data/mock-data.js` under
-`legal` and raise the version.
+| What | Where |
+|---|---|
+| Feedback form URL (the link stays hidden until it is set) | `js/config.js` |
+| Native-speaker review of German and Indonesian | `lang/de.js`, `lang/id.js`, `data/mock-data.js` |
+| Two glossary questions: *pernyataan asal barang* vs. *DAB*; *agen kepabeanan* vs. *PPJK* | `data/mock-data.js` glossary |
+| Indonesian team's design decisions (`brief/spec/09`) | still empty |
+| Rule texts are provisional until the CEPA text is in the Official Journal | `data/mock-data.js`, `legal` |
 
 ## Checks run on this build
 
-- Opens by double-click and over a local server with no console errors.
-- All six start points build the exact state the brief describes.
-- The whole chain plays through: create → request → production data →
-  three uploads → owner approval → time jump → E4 → statement → E5 →
-  export check → evidence pack → claim date.
-- The consistency check (R6) turns the result to "unclear" when the
-  fabric lot stops matching, and back to "meets the rule" when it is
-  fixed.
-- The label never sees the mill's name, a returned document or the
-  owner's decisions — verified on the evidence pack and in the history.
-- Every key the app composes at runtime resolves in English; German has
-  no gaps inside its agreed coverage.
-- No horizontal scrolling at 360px or 1366px, in English, German or the
-  pseudo-locale.
-- `docs/screenshots/` holds every screen at both widths.
+- The whole process plays through both accounts, start to finish,
+  through the real screens (27 checkpoints), including a returned
+  document, the simulated mill and the sign-in guard.
+- Account switch, reset, approval switch, discarded upload drafts and
+  the history after a language switch were each tested.
+- Every string key resolves in English, German and Indonesian.
+- No horizontal scrolling at 360 px across all screens of both accounts
+  in German, Indonesian and a 40 %-longer pseudo-language.
+- `docs/screenshots/` shows the main screens at 1366 px and 390 px.
 
-Not checked here, and left to the team: a screen-reader pass, and the
-small user test itself (Task 9).
+Not checked here: a screen-reader pass, real devices, and the user test
+itself (Task 9).

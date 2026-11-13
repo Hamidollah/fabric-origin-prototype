@@ -1,16 +1,16 @@
 /*
  * js/views/start.js
  *
- * S-00 Start page and S-01 Sign in.
+ * The way into the app: a welcome page with the two demo accounts, and
+ * a sign-in page.
  *
- * The start page is the only way into the app without a direct link. It
- * offers the four personas of the demo story and says plainly that
- * every company, person and document is fictional - that notice is part
- * of the screen, not fine print.
+ *   German company (importer)      Musterlabel GmbH
+ *   Indonesian company (exporter)  PT Contoh Garmen Bandung
  *
- * S-01 shows sign-in and two-step verification as a CONCEPT (function 1,
- * NFR13). There is no real authentication: any six digits are accepted,
- * and the screen says so. Presets and direct links skip it.
+ * There is no real authentication. The sign-in form is prefilled and
+ * says so; it exists so the prototype is entered the way a real web
+ * app is entered, and so that switching sides means signing in as the
+ * other company.
  */
 
 window.FOC = window.FOC || {};
@@ -21,189 +21,132 @@ FOC.views.start = (function () {
     return FOC.ui.esc(s);
   }
 
-  var personaCards = [
-    { persona: 'label', person: 'anna', icon: 'laptop', descKey: 'start.personaAnna', device: 'desktop' },
-    { persona: 'producer', person: 'dewi', icon: 'shirt', descKey: 'start.personaDewi', device: 'mobile' },
-    { persona: 'owner', person: 'budi', icon: 'store', descKey: 'start.personaBudi', device: 'mobile' },
-    { persona: 'mill', person: 'rina', icon: 'factory', descKey: 'start.personaRina', device: 'mobile' }
+  var ACCOUNTS = [
+    { persona: 'label', icon: 'building', roleKey: 'auth.importerRole', doesKey: 'auth.importerDoes' },
+    { persona: 'producer', icon: 'factory', roleKey: 'auth.exporterRole', doesKey: 'auth.exporterDoes' }
   ];
 
-  // ----------------------------------------------------------- S-00
+  function bare(html) {
+    FOC.ui.renderHeader();
+    FOC.ui.renderNav(null);
+    document.getElementById('app-main').innerHTML = html;
+  }
+
+  // ------------------------------------------------------------ welcome
 
   function render() {
-    var main = document.getElementById('app-main');
-    FOC.state.set('persona', null);
-    FOC.ui.renderHeader();
-    FOC.ui.renderSidebar(null);
-    FOC.ui.renderBottomNav(null);
+    if (FOC.state.get('persona')) {
+      FOC.state.set('persona', null);
+    }
 
     var memoryNotice = FOC.state.isUsingMemoryFallback()
-      ? FOC.ui.notice('info', t('start.memoryFallbackNotice'))
+      ? FOC.ui.notice(t('auth.memoryNotice'))
       : '';
 
-    main.innerHTML =
-      '<section class="start-screen">' +
-      '<h1>' + t('app.name') + '</h1>' +
-      '<p class="start-subtitle">' + t('start.subtitle') + '</p>' +
-      '<p class="start-tagline">' + t('app.tagline') + '</p>' +
-      startLanguageSwitch() +
-      memoryNotice +
-      '<h2 class="start-choose">' + t('start.choosePersona') + '</h2>' +
-      '<ul class="persona-grid">' +
-      personaCards.map(renderPersonaCard).join('') +
-      '</ul>' +
-      FOC.ui.notice('info', t('common.demoData')) +
-      '<footer class="start-footer">' + t('start.footer') + '</footer>' +
-      '</section>';
+    // If a demo is already under way, say where it stands.
+    var progress = '';
+    if (FOC.state.get('demo.style')) {
+      var st = FOC.rules.stage();
+      progress = FOC.ui.notice(
+        st.finished
+          ? t('auth.progressDone')
+          : t('auth.progress', {
+              n: st.index + 1,
+              total: st.stages.length,
+              stage: t('flow.stage.' + st.current.key),
+              company: esc(FOC.ui.accountCompany(st.current.owner).name)
+            })
+      );
+    }
 
-    wire();
-  }
-
-  /** The start page is the one screen that offers all three languages. */
-  function startLanguageSwitch() {
-    var current = FOC.i18n.current;
-    return (
-      '<div class="lang-switch lang-switch-start" role="group" aria-label="' + esc(t('common.language')) + '">' +
-      FOC.config.languagesByPersona.none
-        .map(function (code) {
-          var isCurrent = code === current;
-          return (
-            '<button type="button" class="lang-option' + (isCurrent ? ' is-current' : '') + '" ' +
-            'data-start-lang="' + code + '"' + (isCurrent ? ' aria-current="true"' : '') + '>' +
-            t('lang.' + code) + '</button>'
-          );
-        })
-        .join('') +
-      '</div>'
+    bare(
+      '<div class="welcome">' +
+        '<section class="welcome-hero">' +
+        '<p class="eyebrow">' + esc(t('app.name')) + '</p>' +
+        '<h1 class="display">' + t('auth.heroTitle') + '</h1>' +
+        '<p class="welcome-lead">' + t('auth.heroText') + '</p>' +
+        '</section>' +
+        '<section class="welcome-accounts" aria-labelledby="choose-account">' +
+        '<h2 id="choose-account">' + t('auth.chooseAccount') + '</h2>' +
+        progress +
+        '<ul class="account-grid">' + ACCOUNTS.map(accountCard).join('') + '</ul>' +
+        memoryNotice +
+        '</section>' +
+        '<footer class="welcome-foot">' +
+        '<p>' + t('common.demoData') + '</p>' +
+        '<p>' + t('auth.footer') + '</p>' +
+        '<button type="button" class="btn-text" id="btn-reset-demo">' +
+        FOC.icon('rotateCcw', 'icon-small') + '<span>' + t('auth.resetDemo') + '</span></button>' +
+        '</footer>' +
+        '</div>'
     );
+
+    Array.prototype.forEach.call(document.querySelectorAll('[data-account]'), function (btn) {
+      btn.addEventListener('click', function () {
+        FOC.router.navigate('#/signin/' + btn.getAttribute('data-account'));
+      });
+    });
+    document.getElementById('btn-reset-demo').addEventListener('click', FOC.ui.confirmReset);
   }
 
-  function renderPersonaCard(card) {
-    var person = FOC.mockData.people[card.person];
-    var company = FOC.mockData.companies[person.company];
+  function accountCard(acc) {
+    var person = FOC.mockData.personaPerson(acc.persona);
+    var company = FOC.ui.accountCompany(acc.persona);
     return (
-      '<li><button type="button" class="persona-card" data-persona="' + card.persona + '">' +
-      FOC.ui.avatar(person, 'avatar-large') +
-      '<span class="persona-card-name">' + esc(person.name) + '</span>' +
-      '<span class="persona-card-company">' + esc(company.name) + '</span>' +
-      '<span class="persona-card-role">' + t(person.roleKey) + '</span>' +
-      '<span class="persona-card-device">' + FOC.icon(card.icon, 'icon-small') +
-      '<span>' + t('start.device.' + card.device) + '</span></span>' +
+      '<li><button type="button" class="account-card" data-account="' + acc.persona + '">' +
+      '<span class="account-card-icon">' + FOC.icon(acc.icon) + '</span>' +
+      '<span class="account-card-role">' + t(acc.roleKey) + '</span>' +
+      '<span class="account-card-company">' + esc(company.name) + '</span>' +
+      '<span class="account-card-does">' + t(acc.doesKey) + '</span>' +
+      '<span class="account-card-person">' + FOC.ui.avatar(person) +
+      '<span>' + esc(person.name) + ' · ' + t(person.roleKey) + '</span></span>' +
+      '<span class="account-card-cta">' + t('auth.submit') + FOC.icon('arrowRight', 'icon-small') + '</span>' +
       '</button></li>'
     );
   }
 
-  function wire() {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-persona]'), function (btn) {
-      btn.addEventListener('click', function () {
-        var persona = btn.getAttribute('data-persona');
-        FOC.i18n.ensureLanguageForPersona(persona);
-        FOC.router.navigate('#/signin/' + persona);
-      });
-    });
+  // ------------------------------------------------------------ sign in
 
-    Array.prototype.forEach.call(document.querySelectorAll('[data-start-lang]'), function (btn) {
-      btn.addEventListener('click', function () {
-        FOC.i18n.setLanguage(btn.getAttribute('data-start-lang'));
-        render();
-      });
-    });
-  }
-
-  // ----------------------------------------------------------- S-01
-
-  /**
-   * Sign in, step 1. The e-mail is prefilled with the persona's
-   * fictional .example address and the password with dots: this screen
-   * demonstrates that the real product has accounts and two-step
-   * verification, and nothing more.
-   */
   function renderSignIn(params) {
-    var persona = params.persona;
-    var person = FOC.mockData.personaPerson(persona);
-    if (!person) {
+    var p = params.persona;
+    if (p !== 'label' && p !== 'producer') {
       FOC.router.navigate('#/start');
       return;
     }
-    var company = FOC.mockData.companies[person.company];
-    var main = document.getElementById('app-main');
+    var person = FOC.mockData.personaPerson(p);
+    var company = FOC.ui.accountCompany(p);
 
-    FOC.ui.renderHeader();
-    FOC.ui.renderSidebar(null);
-    FOC.ui.renderBottomNav(null);
-
-    main.innerHTML =
-      '<section class="signin-screen">' +
-      '<h1>' + t('signin.title') + '</h1>' +
-      '<p class="signin-who">' + esc(person.name) + ' · ' + esc(company.name) + '</p>' +
-      '<form id="signin-form" novalidate>' +
-      '<div class="field">' +
-      '<label for="signin-email">' + t('signin.email') + '</label>' +
-      '<input type="email" id="signin-email" value="' + esc(person.email) + '" autocomplete="off" />' +
-      '</div>' +
-      '<div class="field">' +
-      '<label for="signin-password">' + t('signin.password') + '</label>' +
-      '<input type="password" id="signin-password" value="demopassword" autocomplete="off" />' +
-      '</div>' +
-      '<button type="submit" class="btn btn-primary btn-block">' + t('signin.submit') + '</button>' +
-      '</form>' +
-      '<p class="muted">' + t('common.demoData') + '</p>' +
-      '</section>';
+    bare(
+      '<div class="signin">' +
+        FOC.ui.backLink('#/start', t('auth.otherAccount')) +
+        '<section class="foc-card signin-card">' +
+        '<div class="signin-who">' +
+        FOC.ui.avatar(person, 'avatar-large') +
+        '<div><h1>' + t('auth.title') + '</h1>' +
+        '<p class="muted">' + esc(company.name) + '</p></div>' +
+        '</div>' +
+        '<form id="signin-form" novalidate>' +
+        '<div class="field">' +
+        '<label for="signin-email">' + t('auth.email') + '</label>' +
+        '<input type="email" id="signin-email" value="' + esc(person.email) + '" autocomplete="off" />' +
+        '</div>' +
+        '<div class="field">' +
+        '<label for="signin-password">' + t('auth.password') + '</label>' +
+        '<input type="password" id="signin-password" value="demo-password" autocomplete="off" />' +
+        '</div>' +
+        '<button type="submit" class="btn btn-primary btn-block">' +
+        t('auth.signInAs', { name: esc(person.name) }) + '</button>' +
+        '</form>' +
+        '<p class="fine">' + t('auth.prefilled') + ' ' + t('auth.twoStepNote') + '</p>' +
+        '</section>' +
+        '</div>'
+    );
 
     document.getElementById('signin-form').addEventListener('submit', function (evt) {
       evt.preventDefault();
-      renderTwoStep(persona);
+      FOC.state.set('persona', p);
+      FOC.router.navigate(FOC.ui.homeRoute(p));
     });
-  }
-
-  /** Sign in, step 2: two-step verification. Any six digits are accepted. */
-  function renderTwoStep(persona) {
-    var main = document.getElementById('app-main');
-
-    main.innerHTML =
-      '<section class="signin-screen">' +
-      '<h1>' + t('signin.twoStepTitle') + '</h1>' +
-      '<p>' + t('signin.twoStepIntro') + '</p>' +
-      '<form id="twostep-form" novalidate>' +
-      '<div class="field">' +
-      '<label for="twostep-code">' + t('signin.code') + '</label>' +
-      '<input type="text" id="twostep-code" inputmode="numeric" maxlength="6" ' +
-      'autocomplete="one-time-code" aria-describedby="twostep-hint" />' +
-      '<p class="field-error" id="twostep-error" hidden></p>' +
-      '</div>' +
-      '<button type="submit" class="btn btn-primary btn-block">' + t('signin.submit') + '</button>' +
-      '<button type="button" class="btn btn-secondary btn-block" id="btn-passkey">' +
-      FOC.icon('shieldCheck', 'icon-small') + '<span>' + t('signin.usePasskey') + '</span></button>' +
-      '</form>' +
-      '<p class="muted" id="twostep-hint">' + t('signin.anyCodeWorks') + '</p>' +
-      '</section>';
-
-    var input = document.getElementById('twostep-code');
-    var error = document.getElementById('twostep-error');
-
-    document.getElementById('twostep-form').addEventListener('submit', function (evt) {
-      evt.preventDefault();
-      if (!/^\d{6}$/.test(input.value)) {
-        error.textContent = t('signin.codeTooShort');
-        error.hidden = false;
-        input.focus();
-        return;
-      }
-      finishSignIn(persona);
-    });
-
-    // A passkey needs no code: that is the point of offering it.
-    document.getElementById('btn-passkey').addEventListener('click', function () {
-      finishSignIn(persona);
-    });
-
-    input.focus();
-  }
-
-  function finishSignIn(persona) {
-    FOC.state.set('persona', persona);
-    FOC.i18n.ensureLanguageForPersona(persona);
-    FOC.router.navigate(FOC.controls.homeRoute(persona));
   }
 
   function registerRoutes() {

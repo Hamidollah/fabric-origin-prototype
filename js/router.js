@@ -17,6 +17,8 @@ window.FOC = window.FOC || {};
 FOC.router = (function () {
   var routes = [];
   var notFoundHandler = null;
+  var guard = null;
+  var lastPath = null;
 
   /**
    * Splits a hash into path segments. A "?key=value" tail is NOT part of
@@ -78,14 +80,26 @@ FOC.router = (function () {
    * had been stolen to #app-main before they pressed anything.
    */
   function render(moveFocus) {
+    // The guard may send the visitor elsewhere first, e.g. to the
+    // sign-in page when a screen needs an account.
+    var redirect = guard ? guard(currentHash()) : null;
+    if (redirect && redirect !== currentHash()) {
+      window.location.hash = redirect;
+      return;
+    }
     var actualSegments = toSegments(currentHash());
     for (var i = 0; i < routes.length; i++) {
       var params = match(routes[i].segments, actualSegments);
       if (params) {
         routes[i].render(params);
-        if (moveFocus) {
+        // A new screen starts at the top; a tab or filter change on the
+        // same screen (only the "?..." tail differs) keeps its place.
+        var path = currentHash().split('?')[0];
+        if (moveFocus && path !== lastPath) {
+          window.scrollTo(0, 0);
           focusMainForScreenReaders();
         }
+        lastPath = currentHash().split('?')[0];
         return;
       }
     }
@@ -99,7 +113,7 @@ FOC.router = (function () {
     var main = document.getElementById('app-main');
     if (main) {
       main.setAttribute('tabindex', '-1');
-      main.focus();
+      main.focus({ preventScroll: true });
     }
   }
 
@@ -107,6 +121,11 @@ FOC.router = (function () {
     /** Registers a route pattern and the function that renders it. */
     register: function (path, renderFn) {
       routes.push({ segments: toSegments(path), render: renderFn });
+    },
+
+    /** fn(hash) returns a hash to redirect to, or null to carry on. */
+    setGuard: function (fn) {
+      guard = fn;
     },
 
     registerNotFound: function (fn) {

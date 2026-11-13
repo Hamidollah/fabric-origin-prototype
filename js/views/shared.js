@@ -1,19 +1,14 @@
 /*
  * js/views/shared.js
  *
- * The screens both sides have (team brief spec/05):
+ * The screens both accounts have:
  *
- *   S-02  Company profile (L-08 for the label)
- *   S-03  Learn cards (list) / S-04 learn card
- *   S-05  Glossary
- *   S-06  Case library (list) / S-07 case
- *   S-08  Learning circles (list) / S-09 thread
+ *   Learn      learn cards, glossary and case library under one roof
+ *   Circles    learning circles and their threads
+ *   Company    profile, verification, team, owner-approval setting
  *
- * Plus two helpers that the label and mobile screens both need: the
- * confirmed-field table of a document, and the document viewer.
- *
- * On mobile these screens follow the Indonesian design; until spec/09
- * is filled in they use the same neutral components as the desktop.
+ * Plus two helpers both sides need: the confirmed-field table of a
+ * document, and the document viewer.
  */
 
 window.FOC = window.FOC || {};
@@ -36,25 +31,12 @@ FOC.views.shared = (function () {
     return '#/' + persona();
   }
 
-  function shell(activeKey, html) {
-    FOC.ui.renderHeader();
-    FOC.ui.renderSidebar(activeKey);
-    FOC.ui.renderBottomNav(activeKey);
-    document.getElementById('app-main').innerHTML = html;
-  }
-
-  /** One label/value pair in a definition list. */
-  function dataRow(label, value) {
-    return '<div class="data-row"><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>';
-  }
-
   // ------------------------------------------------- document field table
 
   /**
-   * A document's confirmed fields, read-only. Fields the user corrected
-   * are marked as corrected: that is part of the evidence trail, not a
-   * reproach - the brief's whole point about AI is that a human checked
-   * it.
+   * A document's confirmed fields, read-only. Corrected fields are
+   * marked: that is part of the evidence trail, not a reproach - the
+   * whole point of the AI step is that a human checked it.
    */
   function fieldTable(itemId, opts) {
     opts = opts || {};
@@ -63,7 +45,6 @@ FOC.views.shared = (function () {
     if (!item || !doc) {
       return '';
     }
-
     var rows = doc.fields
       .map(function (f) {
         var stored = item.fields[f.key];
@@ -72,17 +53,13 @@ FOC.views.shared = (function () {
         }
         var mark = stored.edited
           ? '<span class="field-mark">' + (opts.correctedBy
-              ? t('doc.correctedBy', { name: opts.correctedBy })
+              ? t('doc.correctedBy', { name: esc(opts.correctedBy) })
               : t('doc.correctedByYou')) + '</span>'
           : '';
-        return (
-          '<tr><th scope="row">' + t(f.labelKey) + '</th>' +
-          '<td>' + esc(formatFieldValue(f, stored.value)) + ' ' + mark + '</td></tr>'
-        );
+        return FOC.ui.dataRow(t(f.labelKey), esc(formatFieldValue(f, stored.value)) + mark, true);
       })
       .join('');
-
-    return '<div class="table-scroll"><table class="field-table"><tbody>' + rows + '</tbody></table></div>';
+    return '<dl class="data-list field-table">' + rows + '</dl>';
   }
 
   /** Field values go through format.js like every other number or date. */
@@ -114,165 +91,141 @@ FOC.views.shared = (function () {
     if (!doc) {
       return;
     }
-    var item = FOC.rules.item(itemId);
-    var correctedBy = viewer === 'owner' ? md().people.dewi.name : null;
-
     FOC.ui.dialog({
       title: t(doc.titleKey),
+      wide: true,
       bodyHtml:
-        '<figure class="doc-figure">' +
-        '<img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" />' +
-        '</figure>' +
-        fieldTable(itemId, { correctedBy: correctedBy }) +
-        (item && item.visibility
-          ? '<p class="muted">' + t('visibility.question') + ' ' + t('visibility.' + item.visibility) + '</p>'
-          : ''),
+        '<div class="doc-pair">' +
+        '<figure class="doc-figure"><img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" /></figure>' +
+        fieldTable(itemId, { correctedBy: viewer === 'label' ? md().people.dewi.name : null }) +
+        '</div>',
       hideCancel: true,
       confirmLabel: t('common.close')
     });
   }
 
-  // ------------------------------------------------------------- S-02
+  // ------------------------------------------------------------- company
 
   /**
-   * The company profile. The verification card is the one place that
-   * explains HOW a company was checked: "verified" on its own would be
-   * a claim, and the brief's trust model rests on the method being
-   * visible.
+   * The company profile. The verification card says HOW a company was
+   * checked: "verified" on its own would be a claim, and trust between
+   * the companies rests on the method being visible.
    */
   function renderCompany() {
     var p = persona();
-    var person = md().personaPerson(p);
-    var company = md().companies[person.company];
+    var company = FOC.ui.accountCompany(p);
     var team = md().teamOf(company.key);
-    var isOwner = p === 'owner';
-
-    var identifiers = company.identifiers.length
-      ? '<dd>' + company.identifiers.map(esc).join('<br />') + '</dd>'
-      : '<dd>' + t('common.none') + '</dd>';
-
-    var verification = company.verifiedOn
-      ? FOC.ui.card(
-          t('company.verification'),
-          '<div class="badge-row">' + FOC.ui.badge('verified', t('header.verified')) + '</div>' +
-            '<p>' + t('company.verifiedOn', { date: FOC.format.date(company.verifiedOn) }) + '</p>' +
-            '<p>' + t(company.verifyMethodKey) + '</p>'
-        )
-      : '';
 
     var teamList =
-      '<ul class="team-list">' +
+      '<ul class="list-card">' +
       team
         .map(function (m) {
           return (
-            '<li>' + FOC.ui.avatar(m) +
-            '<span class="team-name">' + esc(m.name) + '</span>' +
-            '<span class="team-role">' + t(m.roleKey) + '</span>' +
-            '<span class="team-2fa">' + FOC.icon('shieldCheck', 'icon-small') + ' ' +
-            t('person.twoStepActive') + '</span></li>'
+            '<li class="list-row">' + FOC.ui.avatar(m) +
+            '<div class="list-row-main"><span class="list-row-title">' + esc(m.name) + '</span>' +
+            '<span class="list-row-sub">' + t(m.roleKey) + '</span></div>' +
+            '<div class="list-row-end"><span class="fine">' + FOC.icon('shieldCheck', 'icon-small') + ' ' +
+            t('person.twoStepActive') + '</span></div></li>'
           );
         })
         .join('') +
       '</ul>';
 
-    shell(
-      p === 'label' ? 'company' : 'profile',
-      FOC.ui.pageTitle(p === 'label' ? t('label.company.title') : t('mobile.profile.title')) +
+    FOC.ui.shell(
+      'company',
+      FOC.ui.pageTitle(company.name, {
+        sub: t(company.typeKey) + ' · ' + esc(company.city) + ', ' + t('country.' + company.country)
+      }) +
         FOC.ui.card(
-          esc(company.name),
-          '<dl class="data-list">' +
-            dataRow(t('company.typeLabel'), t(company.typeKey)) +
-            dataRow(t('company.location'), company.city + ', ' + t('country.' + company.country)) +
-            '<div class="data-row"><dt>' + t('company.identifiers') + '</dt>' + identifiers + '</div>' +
+          t('company.verification'),
+          '<div class="badge-row">' + FOC.ui.badge('verified', t('header.verified')) +
+            '<span class="fine">' + t('company.verifiedOn', { date: FOC.format.date(company.verifiedOn) }) + '</span></div>' +
+            '<p>' + t(company.verifyMethodKey) + '</p>' +
+            '<dl class="data-list">' +
+            FOC.ui.dataRow(t('company.identifiers'), company.identifiers.map(esc).join('<br />'), true) +
             '</dl>'
         ) +
-        verification +
-        FOC.ui.card(t('company.team'), teamList) +
-        approvalSwitchCard(company, isOwner) +
-        (p === 'label'
-          ? FOC.ui.card('', '<button type="button" class="btn btn-secondary" disabled>' +
-              t('company.inviteColleague') + '</button>')
-          : '')
+        (p === 'producer' ? approvalCard() : '') +
+        '<h2 class="section-title">' + t('company.team') + '</h2>' +
+        teamList +
+        '<div class="quiet-action">' +
+        '<button type="button" class="btn btn-secondary btn-small" id="btn-switch-account">' +
+        FOC.icon('logOut', 'icon-small') + '<span>' + t('shell.menu.switch') + '</span></button>' +
+        '</div>',
+      { narrow: true }
     );
 
-    wireApprovalSwitch(company, isOwner);
+    document.getElementById('btn-switch-account').addEventListener('click', FOC.ui.signOut);
+
+    var toggle = document.getElementById('approval-switch');
+    if (toggle) {
+      toggle.addEventListener('change', function () {
+        FOC.ui.showActionResult(
+          FOC.actions.setApprovalSetting(toggle.checked),
+          t('toast.approvalSetting', { state: toggle.checked ? t('common.on') : t('common.off') })
+        );
+        FOC.ui.renderNav('company');
+      });
+    }
   }
 
   /**
-   * The owner approval switch (UC6). This is a culture-aware piece of
-   * business logic, not a setting for its own sake: in many Indonesian
-   * companies the owner decides what leaves the company, and the app
-   * supports that instead of assuming the German default that staff act
-   * alone.
+   * The owner-approval switch. This is business logic adapted to how
+   * many Indonesian companies work - the owner decides what leaves the
+   * company - not a setting for its own sake.
    */
-  function approvalSwitchCard(company, isOwner) {
-    if (company.key === 'contohrajut') {
-      return FOC.ui.card(
-        t('company.ownerApprovalTitle'),
-        '<p>' + t('company.ownerApprovalFixedOff') + '</p>'
-      );
-    }
-    if (company.key !== 'contohgarmen') {
-      return '';
-    }
-
+  function approvalCard() {
     var on = !!FOC.state.get('demo.approvalSetting.contohgarmen');
-    var control = isOwner
-      ? '<div class="switch-row">' +
-        '<input type="checkbox" id="approval-switch"' + (on ? ' checked' : '') + ' />' +
-        '<label for="approval-switch">' + t('company.ownerApprovalTitle') + '</label></div>'
-      : '<p>' + t('company.ownerApprovalTitle') + ': ' + (on ? t('common.on') : t('common.off')) + '</p>' +
-        '<p class="muted">' + t('company.ownerApprovalOwnerOnly') + '</p>';
-
     return FOC.ui.card(
       t('company.ownerApprovalTitle'),
-      control +
-        '<p>' + t('company.ownerApprovalExplain') + '</p>' +
-        '<p class="muted">' + t('company.ownerApprovalEffect') + '</p>'
+      '<label class="switch-row">' +
+        '<span>' + t('company.ownerApprovalExplain') + '</span>' +
+        '<input type="checkbox" role="switch" class="switch" id="approval-switch"' + (on ? ' checked' : '') + ' />' +
+        '</label>' +
+        '<p class="fine">' + t('company.ownerApprovalEffect') + '</p>'
     );
   }
 
-  function wireApprovalSwitch(company, isOwner) {
-    if (!isOwner) {
-      return;
-    }
-    var el = document.getElementById('approval-switch');
-    if (!el) {
-      return;
-    }
-    el.addEventListener('change', function () {
-      var result = FOC.actions.setApprovalSetting('contohgarmen', el.checked, 'owner');
-      FOC.ui.showActionResult(
-        result,
-        t('toast.approvalSetting', { state: el.checked ? t('common.on') : t('common.off') })
-      );
-      FOC.router.rerender();
-    });
-  }
+  // --------------------------------------------------------------- learn
 
-  // ------------------------------------------------------- S-03 / S-04
+  /** Learn cards, glossary and cases share one navigation item. */
+  function learnTabs(active) {
+    var tabs = [
+      ['learn', t('learn.title')],
+      ['glossary', t('glossary.title')],
+      ['cases', t('cases.title')]
+    ];
+    return (
+      '<nav class="tabs" aria-label="' + esc(t('nav.learn')) + '">' +
+      tabs
+        .map(function (tab) {
+          var isActive = tab[0] === active;
+          return '<a class="tab' + (isActive ? ' is-active' : '') + '"' + (isActive ? ' aria-current="page"' : '') +
+            ' href="' + base() + '/' + tab[0] + '">' + tab[1] + '</a>';
+        })
+        .join('') +
+      '</nav>'
+    );
+  }
 
   function renderLearnList() {
     var cards = md().learnCards
       .map(function (c) {
         return (
-          '<li><a class="learn-card" href="' + base() + '/learn/' + c.id + '">' +
-          '<span class="learn-card-tag">' + t(c.tagKey) + '</span>' +
-          '<span class="learn-card-title">' + esc(md().localized(c.title)) + '</span>' +
-          '<span class="learn-card-summary">' + esc(md().localized(c.summary)) + '</span>' +
-          '<span class="learn-card-read">' + t('learn.read') + ' ' +
-          FOC.icon('chevronRight', 'icon-small') + '</span>' +
+          '<li><a class="tile" href="' + base() + '/learn/' + c.id + '">' +
+          '<span class="eyebrow">' + t(c.tagKey) + '</span>' +
+          '<span class="tile-title">' + esc(md().localized(c.title)) + '</span>' +
+          '<span class="tile-text">' + esc(md().localized(c.summary)) + '</span>' +
           '</a></li>'
         );
       })
       .join('');
 
-    shell(
+    FOC.ui.shell(
       'learn',
-      FOC.ui.pageTitle(t('learn.title')) +
-        '<p class="intro">' + t('learn.intro') + '</p>' +
-        '<ul class="learn-list">' + cards + '</ul>' +
-        '<p><a href="' + base() + '/glossary">' + t('glossary.title') + '</a></p>'
+      FOC.ui.pageTitle(t('nav.learn'), { sub: t('learn.intro') }) +
+        learnTabs('learn') +
+        '<ul class="tile-grid">' + cards + '</ul>'
     );
   }
 
@@ -282,105 +235,96 @@ FOC.views.shared = (function () {
       FOC.router.navigate(base() + '/learn');
       return;
     }
-
     var related = card.related
       .map(function (id) {
         var other = md().getLearnCard(id);
         return other
-          ? '<li><a href="' + base() + '/learn/' + id + '">' + esc(md().localized(other.title)) + '</a></li>'
+          ? '<li><a class="list-row list-row-link" href="' + base() + '/learn/' + id + '">' +
+            '<span class="list-row-main"><span class="list-row-title">' + esc(md().localized(other.title)) + '</span></span>' +
+            FOC.icon('chevronRight', 'icon-small row-chevron') + '</a></li>'
           : '';
       })
       .join('');
 
-    shell(
+    FOC.ui.shell(
       'learn',
-      '<nav class="breadcrumb"><a href="' + base() + '/learn">' + t('learn.title') + '</a></nav>' +
+      '<p class="eyebrow">' + t(card.tagKey) + '</p>' +
         FOC.ui.pageTitle(md().localized(card.title)) +
-        '<p class="learn-card-tag">' + t(card.tagKey) + '</p>' +
-        FOC.ui.card(
-          '',
-          '<p>' + esc(md().localized(card.body)) + '</p>' +
-            '<h3>' + t('learn.example') + '</h3>' +
-            '<p>' + esc(md().localized(card.example)) + '</p>' +
-            '<h3>' + t('learn.source') + '</h3>' +
-            '<p class="muted">' + esc(md().localized(card.source)) + '</p>' +
-            '<p class="muted">' + t('rule.versionLine', { ruleSet: md().legal.ruleSet }) + '</p>' +
-            FOC.ui.notice('info', t('learn.contentNote'))
-        ) +
-        (related ? FOC.ui.card(t('learn.related'), '<ul class="plain-list">' + related + '</ul>') : '')
+        '<article class="foc-card prose">' +
+        '<p>' + esc(md().localized(card.body)) + '</p>' +
+        '<h2>' + t('learn.example') + '</h2>' +
+        '<p>' + esc(md().localized(card.example)) + '</p>' +
+        '<p class="fine">' + t('learn.source') + ': ' + esc(md().localized(card.source)) + '<br />' +
+        t('rule.versionLine', { ruleSet: md().legal.ruleSet }) + '</p>' +
+        FOC.ui.notice(t('learn.contentNote')) +
+        '</article>' +
+        (related ? '<h2 class="section-title">' + t('learn.related') + '</h2><ul class="list-card">' + related + '</ul>' : ''),
+      { narrow: true, back: base() + '/learn', backLabel: t('learn.title') }
     );
   }
 
-  // ------------------------------------------------------------- S-05
-
   /**
-   * The glossary: three language columns and nothing else. The brief is
-   * deliberate about this - these are the words the whole app must use,
-   * so the screen answers "what do we call this?", not "what does it
-   * mean?".
+   * The glossary: three language columns and nothing else. These are
+   * the words the whole app uses, so the screen answers "what do we
+   * call this?", not "what does it mean?".
    */
   function renderGlossary() {
-    function rows(list, idFirst) {
+    function rows(list) {
       return list
         .map(function (g) {
-          var reviewMark = g.needsIdReview
-            ? ' <span class="review-mark" title="' + esc(t('glossary.needsReview')) + '">*</span>'
-            : '';
           return (
-            '<tr class="glossary-row" data-terms="' +
-            esc((g.en + ' ' + g.de + ' ' + g.id).toLowerCase()) + '">' +
-            '<td>' + esc(g.en) + '</td>' +
-            '<td>' + esc(g.de) + '</td>' +
-            '<td>' + esc(g.id) + reviewMark + '</td></tr>'
+            '<tr class="glossary-row" data-terms="' + esc((g.en + ' ' + g.de + ' ' + g.id).toLowerCase()) + '">' +
+            '<td data-label="' + esc(t('glossary.colEn')) + '" lang="en">' + esc(g.en) + '</td>' +
+            '<td data-label="' + esc(t('glossary.colDe')) + '" lang="de">' + esc(g.de) + '</td>' +
+            '<td data-label="' + esc(t('glossary.colId')) + '" lang="id">' + esc(g.id) +
+            (g.needsIdReview ? ' <span class="review-mark" title="' + esc(t('glossary.needsReview')) + '">*</span>' : '') +
+            '</td></tr>'
           );
         })
         .join('');
     }
-
     var head =
-      '<thead><tr>' +
-      '<th scope="col">' + t('glossary.colEn') + '</th>' +
-      '<th scope="col">' + t('glossary.colDe') + '</th>' +
-      '<th scope="col">' + t('glossary.colId') + '</th>' +
-      '</tr></thead>';
+      '<thead><tr><th scope="col">' + t('glossary.colEn') + '</th><th scope="col">' + t('glossary.colDe') +
+      '</th><th scope="col">' + t('glossary.colId') + '</th></tr></thead>';
 
-    shell(
-      'glossary',
-      FOC.ui.pageTitle(t('glossary.title')) +
-        '<p class="intro">' + t('glossary.intro') + '</p>' +
-        '<div class="field"><label for="glossary-search">' + t('common.search') + '</label>' +
+    FOC.ui.shell(
+      'learn',
+      FOC.ui.pageTitle(t('nav.learn'), { sub: t('glossary.intro') }) +
+        learnTabs('glossary') +
+        '<div class="field search-field"><label for="glossary-search" class="visually-hidden">' + t('common.search') + '</label>' +
         '<input type="search" id="glossary-search" placeholder="' + esc(t('common.searchPlaceholder')) + '" /></div>' +
-        '<div class="table-scroll"><table class="glossary-table">' + head + '<tbody>' + rows(md().glossary) + '</tbody></table></div>' +
-        '<h2>' + t('glossary.localTerms') + '</h2>' +
-        '<div class="table-scroll"><table class="glossary-table">' + head + '<tbody>' + rows(md().localFabricTerms) + '</tbody></table></div>' +
-        '<p class="muted">* ' + t('glossary.needsReview') + '</p>'
+        '<div class="table-card"><table class="data-table glossary-table">' + head +
+        '<tbody>' + rows(md().glossary) + '</tbody></table></div>' +
+        '<h2 class="section-title">' + t('glossary.localTerms') + '</h2>' +
+        '<div class="table-card"><table class="data-table glossary-table">' + head +
+        '<tbody>' + rows(md().localFabricTerms) + '</tbody></table></div>' +
+        '<p class="fine">* ' + t('glossary.needsReview') + '</p>' +
+        '<p class="muted" id="glossary-empty" hidden>' + t('common.noResults') + '</p>'
     );
 
     var search = document.getElementById('glossary-search');
     search.addEventListener('input', function () {
       var q = search.value.trim().toLowerCase();
+      var shown = 0;
       Array.prototype.forEach.call(document.querySelectorAll('.glossary-row'), function (row) {
-        row.hidden = q && row.getAttribute('data-terms').indexOf(q) === -1;
+        var match = !q || row.getAttribute('data-terms').indexOf(q) !== -1;
+        row.hidden = !match;
+        shown += match ? 1 : 0;
       });
+      document.getElementById('glossary-empty').hidden = shown > 0;
     });
   }
 
-  // ------------------------------------------------------- S-06 / S-07
-
   function renderCases() {
     var filter = FOC.router.queryParam('filter') || 'all';
-
-    var filters = ['all', 'ch61', 'ch62', 'current', 'outdated'];
-    var filterChips =
+    var chips =
       '<div class="chip-row">' +
-      filters
+      ['all', 'ch61', 'ch62', 'current', 'outdated']
         .map(function (f) {
           var active = f === filter;
-          var key = 'cases.filter' + f.charAt(0).toUpperCase() + f.slice(1);
-          return (
-            '<a class="chip' + (active ? ' is-active' : '') + '" href="' + base() + '/cases?filter=' + f + '"' +
-            (active ? ' aria-current="true"' : '') + '>' + t(key) + '</a>'
-          );
+          return '<a class="chip' + (active ? ' is-active' : '') + '"' + (active ? ' aria-current="true"' : '') +
+            ' href="' + base() + '/cases?filter=' + f + '">' +
+            t('cases.filter' + f.charAt(0).toUpperCase() + f.slice(1)) + '</a>';
         })
         .join('') +
       '</div>';
@@ -396,21 +340,17 @@ FOC.views.shared = (function () {
     });
 
     var cards = list.length
-      ? '<ul class="case-list">' +
+      ? '<ul class="tile-grid">' +
         list
           .map(function (c) {
             return (
-              '<li><a class="case-card" href="' + base() + '/cases/' + c.id + '">' +
-              '<span class="case-card-title">' + esc(md().localized(c.title)) + '</span>' +
+              '<li><a class="tile" href="' + base() + '/cases/' + c.id + '">' +
               '<span class="badge-row">' +
-              FOC.ui.badge(c.status, t('cases.status' + (c.status === 'current' ? 'Current' : 'Outdated'))) +
-              '</span>' +
-              '<span class="case-card-tags">' +
-              c.tagKeys.map(function (k) {
+              FOC.ui.badge(c.status, t('cases.status' + (c.status === 'current' ? 'Current' : 'Outdated'))) + '</span>' +
+              '<span class="tile-title">' + esc(md().localized(c.title)) + '</span>' +
+              '<span class="tag-row">' + c.tagKeys.map(function (k) {
                 return '<span class="tag">' + t(k) + '</span>';
-              }).join('') +
-              '</span>' +
-              '<span class="muted">' + t('cases.ruleSet', { ruleSet: c.ruleSet }) + '</span>' +
+              }).join('') + '</span>' +
               '</a></li>'
             );
           })
@@ -418,12 +358,9 @@ FOC.views.shared = (function () {
         '</ul>'
       : FOC.ui.emptyState('folder', t('common.noResults'));
 
-    shell(
-      'cases',
-      FOC.ui.pageTitle(t('cases.title')) +
-        '<p class="intro">' + t('cases.intro') + '</p>' +
-        filterChips +
-        cards
+    FOC.ui.shell(
+      'learn',
+      FOC.ui.pageTitle(t('nav.learn'), { sub: t('cases.intro') }) + learnTabs('cases') + chips + cards
     );
   }
 
@@ -435,68 +372,57 @@ FOC.views.shared = (function () {
     }
     var reviewer = md().people[c.reviewer];
 
-    var banner = c.status === 'outdated'
-      ? FOC.ui.notice('info', t('cases.outdatedBanner', { ruleSet: c.ruleSet }))
-      : '';
-
-    shell(
-      'cases',
-      '<nav class="breadcrumb"><a href="' + base() + '/cases">' + t('cases.title') + '</a></nav>' +
-        FOC.ui.pageTitle(md().localized(c.title)) +
-        banner +
-        FOC.ui.card(
-          '',
-          '<h3>' + t('cases.situation') + '</h3><p>' + esc(md().localized(c.situation)) + '</p>' +
-            '<h3>' + t('cases.whatHappened') + '</h3><p>' + esc(md().localized(c.whatHappened)) + '</p>' +
-            '<h3>' + t('cases.lesson') + '</h3><p>' + esc(md().localized(c.lesson)) + '</p>' +
-            '<p class="case-card-tags">' +
-            c.tagKeys.map(function (k) {
-              return '<span class="tag">' + t(k) + '</span>';
-            }).join('') + '</p>' +
-            '<p class="muted">' + t('cases.review', {
-              name: reviewer.name,
-              role: t(reviewer.roleKey),
-              ruleSet: c.ruleSet
-            }) + '</p>' +
-            '<p class="muted">' + esc(md().localized(c.source)) + '</p>' +
-            FOC.ui.legalNote()
-        )
+    FOC.ui.shell(
+      'learn',
+      FOC.ui.pageTitle(md().localized(c.title)) +
+        (c.status === 'outdated' ? FOC.ui.notice(t('cases.outdatedBanner', { ruleSet: esc(c.ruleSet) })) : '') +
+        '<article class="foc-card prose">' +
+        '<h2>' + t('cases.situation') + '</h2><p>' + esc(md().localized(c.situation)) + '</p>' +
+        '<h2>' + t('cases.whatHappened') + '</h2><p>' + esc(md().localized(c.whatHappened)) + '</p>' +
+        '<h2>' + t('cases.lesson') + '</h2><p>' + esc(md().localized(c.lesson)) + '</p>' +
+        '<p class="tag-row">' + c.tagKeys.map(function (k) {
+          return '<span class="tag">' + t(k) + '</span>';
+        }).join('') + '</p>' +
+        '<p class="fine">' + t('cases.review', {
+          name: esc(reviewer.name),
+          role: t(reviewer.roleKey),
+          ruleSet: esc(c.ruleSet)
+        }) + '<br />' + esc(md().localized(c.source)) + '</p>' +
+        FOC.ui.legalNote() +
+        '</article>',
+      { narrow: true, back: base() + '/cases', backLabel: t('cases.title') }
     );
   }
 
-  // ------------------------------------------------------- S-08 / S-09
+  // ------------------------------------------------------------- circles
 
   function renderCircles() {
     var cards = md().circles
       .map(function (c) {
         return (
-          '<li><a class="circle-card" href="' + base() + '/circles/' + c.threads[0] + '">' +
-          '<span class="circle-card-name">' + esc(c.name) + '</span>' +
-          '<span class="muted">' + t('circles.languages', {
-            list: c.languages.map(function (l) {
-              return t('lang.' + l);
-            }).join(', ')
-          }) + '</span>' +
-          '<span class="muted">' + t('circles.members', { count: FOC.format.number(c.members) }) +
-          ' · ' + t('circles.lastActivity', { date: FOC.format.date(c.lastActivity) }) + '</span>' +
-          '</a></li>'
+          '<li><a class="list-row list-row-link" href="' + base() + '/circles/' + c.threads[0] + '">' +
+          '<span class="list-row-main"><span class="list-row-title">' + esc(c.name) + '</span>' +
+          '<span class="list-row-sub">' + t('circles.members', { count: FOC.format.number(c.members) }) + ' · ' +
+          c.languages.map(function (l) {
+            return t('lang.' + l);
+          }).join(', ') + ' · ' +
+          t('circles.lastActivity', { date: FOC.format.date(c.lastActivity) }) + '</span></span>' +
+          FOC.icon('chevronRight', 'icon-small row-chevron') + '</a></li>'
         );
       })
       .join('');
 
-    shell(
+    FOC.ui.shell(
       'circles',
-      FOC.ui.pageTitle(t('circles.title')) +
-        '<p class="intro">' + t('circles.intro') + '</p>' +
-        '<ul class="circle-list">' + cards + '</ul>'
+      FOC.ui.pageTitle(t('circles.title'), { sub: t('circles.intro') }) + '<ul class="list-card">' + cards + '</ul>',
+      { narrow: true }
     );
   }
 
   /**
-   * A thread. Every post is rendered through the translated-text block,
-   * so a reader always sees which language a post was written in and
-   * what the original said. Posts written during the session get no
-   * fake translation.
+   * A thread. Every post goes through the translated-text block, so a
+   * reader always sees which language it was written in and what the
+   * original said.
    */
   function renderThread(params) {
     var thread = md().getThread(params.id);
@@ -505,42 +431,35 @@ FOC.views.shared = (function () {
       return;
     }
     var circle = md().getCircle(thread.circleId);
+    var local = (FOC.state.get('demo.posts') || []).filter(function (p) {
+      return p.threadId === thread.id;
+    });
 
-    var demoPosts = thread.posts.map(renderPost).join('');
-    var localPosts = (FOC.state.get('demo.posts') || [])
-      .filter(function (p) {
-        return p.threadId === thread.id;
-      })
-      .map(renderLocalPost)
-      .join('');
-
-    shell(
+    FOC.ui.shell(
       'circles',
-      '<nav class="breadcrumb"><a href="' + base() + '/circles">' + t('circles.title') + '</a></nav>' +
-        FOC.ui.pageTitle(t(thread.titleKey)) +
-        '<p class="muted">' + esc(circle.name) + '</p>' +
-        '<ol class="post-list">' + demoPosts + localPosts + '</ol>' +
+      FOC.ui.pageTitle(t(thread.titleKey), { sub: esc(circle.name) }) +
+        '<ol class="post-list">' + thread.posts.map(renderPost).join('') + local.map(renderLocalPost).join('') + '</ol>' +
         FOC.ui.card(
           t('circles.newQuestion'),
-          '<div class="field"><label for="post-text">' + t('circles.newQuestion') + '</label>' +
-            '<textarea id="post-text" rows="4" placeholder="' +
-            esc(t('circles.postPlaceholder')) + '"></textarea></div>' +
-            '<div class="switch-row">' +
-            '<input type="checkbox" id="post-anonymous" />' +
-            '<label for="post-anonymous">' + t('circles.anonymousToggle') + '</label></div>' +
-            '<p class="muted">' + t('circles.anonymousNote') + '</p>' +
-            '<div class="form-actions">' +
-            '<button type="button" class="btn btn-primary" id="btn-post">' + t('circles.post') + '</button>' +
-            '</div>' +
-            '<p class="muted">' + t('circles.savedLocally') + '</p>'
-        )
+          '<div class="field"><label for="post-text" class="visually-hidden">' + t('circles.newQuestion') + '</label>' +
+            '<textarea id="post-text" rows="3" placeholder="' + esc(t('circles.postPlaceholder')) + '"></textarea></div>' +
+            '<label class="choice"><input type="checkbox" id="post-anonymous" />' +
+            '<span>' + t('circles.anonymousToggle') + '</span></label>' +
+            '<p class="fine">' + t('circles.anonymousNote') + ' ' + t('circles.savedLocally') + '</p>' +
+            '<div class="card-actions"><button type="button" class="btn btn-primary" id="btn-post">' +
+            t('circles.post') + '</button></div>'
+        ),
+      { narrow: true, back: base() + '/circles', backLabel: t('circles.title') }
     );
 
     document.getElementById('btn-post').addEventListener('click', function () {
-      var text = document.getElementById('post-text').value;
-      var anonymous = document.getElementById('post-anonymous').checked;
-      var result = FOC.actions.addPost(thread.id, text, anonymous, persona());
-      if (FOC.ui.showActionResult(result, t('toast.posted'))) {
+      var res = FOC.actions.addPost(
+        thread.id,
+        document.getElementById('post-text').value,
+        document.getElementById('post-anonymous').checked,
+        persona()
+      );
+      if (FOC.ui.showActionResult(res, t('toast.posted'))) {
         FOC.router.rerender();
       }
     });
@@ -548,52 +467,36 @@ FOC.views.shared = (function () {
 
   function renderPost(post) {
     var author = post.author ? md().people[post.author] : null;
-    var authorLine = post.anonymous
+    var who = post.anonymous || !author
       ? '<span class="post-author">' + t('person.anonymousMember') + '</span>'
       : '<span class="post-author">' + esc(author.name) + '</span>' +
-        (author.moderator
-          ? '<span class="post-role">' + t(author.roleKey) + '</span>'
-          : '<span class="post-company">' + esc(md().companies[author.company].name) + '</span>');
-
-    var goodAnswer = post.goodAnswer
-      ? '<p class="good-answer">' + FOC.icon('sparkles', 'icon-small') + ' ' + t('circles.goodAnswer') + '</p>'
-      : '';
-
+        '<span class="post-sub">' + (author.moderator ? t(author.roleKey) : esc(md().companies[author.company].name)) + '</span>';
     return (
-      '<li class="post">' +
-      '<div class="post-head">' + authorLine +
-      '<span class="post-date">' + FOC.format.date(post.date) + '</span></div>' +
+      '<li class="foc-card post">' +
+      '<div class="post-head">' + who + '<span class="post-date">' + FOC.format.date(post.date) + '</span></div>' +
       FOC.ui.translatedText({ byLang: post.text, originalLang: post.originalLang }) +
-      goodAnswer +
+      (post.goodAnswer
+        ? '<p class="good-answer">' + FOC.icon('sparkles', 'icon-small') + '<span>' + t('circles.goodAnswer') + '</span></p>'
+        : '') +
       '</li>'
     );
   }
 
   function renderLocalPost(post) {
     var author = post.author ? md().people[post.author] : null;
-    var authorLine = post.anonymous || !author
-      ? t('person.anonymousMember')
-      : esc(author.name);
     return (
-      '<li class="post post-local">' +
-      '<div class="post-head"><span class="post-author">' + authorLine + '</span>' +
+      '<li class="foc-card post">' +
+      '<div class="post-head"><span class="post-author">' +
+      (post.anonymous || !author ? t('person.anonymousMember') : esc(author.name)) + '</span>' +
       '<span class="post-date">' + FOC.format.date(post.at) + '</span></div>' +
-      FOC.ui.translatedText({ text: post.text, lang: post.lang, fixture: false }) +
-      '<p class="muted">' + t('circles.savedLocally') + '</p>' +
+      FOC.ui.translatedText({ text: post.text, lang: post.lang }) +
       '</li>'
     );
   }
 
-  // ------------------------------------------------------------- routes
-
-  /**
-   * These screens exist for every persona, so each route is registered
-   * four times. That keeps the hash readable (#/producer/learn) and lets
-   * a direct link carry the persona, which the presets and test links
-   * rely on.
-   */
+  /** Each shared screen exists for both accounts, so the hash carries the account. */
   function registerRoutes() {
-    ['label', 'producer', 'owner', 'mill'].forEach(function (p) {
+    ['label', 'producer'].forEach(function (p) {
       FOC.router.register('#/' + p + '/company', renderCompany);
       FOC.router.register('#/' + p + '/learn', renderLearnList);
       FOC.router.register('#/' + p + '/learn/:id', renderLearnCard);
@@ -609,8 +512,6 @@ FOC.views.shared = (function () {
     registerRoutes: registerRoutes,
     fieldTable: fieldTable,
     formatFieldValue: formatFieldValue,
-    openDocumentDialog: openDocumentDialog,
-    shell: shell,
-    base: base
+    openDocumentDialog: openDocumentDialog
   };
 })();

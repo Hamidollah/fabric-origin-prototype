@@ -87,6 +87,12 @@ FOC.iconPaths = {
   logo: '<path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h16" /><path d="M8 4v16" /><path d="M16 4v16" />'
 };
 
+/* Added for the two-account interface (menus, sign-out, forward links). */
+FOC.iconPaths.globe = '<circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" />';
+FOC.iconPaths.logOut = '<path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />';
+FOC.iconPaths.arrowRight = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
+FOC.iconPaths.chevronsUpDown = '<path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" />';
+
 /* Names used in the code that point at an existing drawing. */
 FOC.iconPaths.checkSquare = FOC.iconPaths.squareCheck;
 FOC.iconPaths.list = FOC.iconPaths.listChecks;

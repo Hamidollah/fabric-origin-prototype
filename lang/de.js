@@ -450,34 +450,6 @@ FOC.lang.de = {
     simulatedOnly: 'Die maschinelle Übersetzung ist nur für die Demo-Texte simuliert.'
   },
 
-  start: {
-    subtitle: 'Klickbarer Prototyp · alle Unternehmen, Personen und Dokumente sind fiktiv',
-    choosePersona: 'Wählen Sie eine Persona zum Start',
-    device: { desktop: 'Desktop', mobile: 'Mobil' },
-    personaAnna: 'Deutsches Label, Desktop',
-    personaDewi: 'Produzent, mobil',
-    personaBudi: 'Inhaber des Produzenten, mobil',
-    personaRina: 'Stoffhersteller, mobil',
-    footer:
-      'Fallstudie Global Information and Knowledge Management · Hochschule Ruhr West und Telkom University · 2026',
-    // REVIEW
-    memoryFallbackNotice:
-      'Ihr Browser speichert den Demo-Zustand nicht; der Fortschritt bleibt nur für diese Sitzung erhalten.'
-  },
-
-  signin: {
-    title: 'Anmelden',
-    email: 'E-Mail',
-    password: 'Passwort',
-    submit: 'Anmelden',
-    twoStepTitle: 'Zwei-Schritt-Verifizierung',
-    twoStepIntro: 'Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.',
-    code: '6-stelliger Code',
-    usePasskey: 'Passkey verwenden',
-    anyCodeWorks: 'Prototyp: jeder Code funktioniert.',
-    codeTooShort: 'Bitte geben Sie sechs Ziffern ein.'
-  },
-
   learn: {
     title: 'Lernkarten',
     // REVIEW
@@ -706,6 +678,7 @@ FOC.lang.de = {
     },
 
     shipments: {
+      emptyTitle: 'Noch keine Sendung',
       title: 'Sendungen',
       previous: 'Nutzung für einen Präferenzantrag bestätigt am {date}',
       noPackView: 'Im Prototyp nur als Zusammenfassung.',
@@ -799,37 +772,243 @@ FOC.lang.de = {
     e4Line: 'Tatsächliche Produktion am {date} bestätigt.'
   },
 
-  controls: {
-    title: 'Prototyp-Steuerung',
-    // REVIEW
-    notProduct:
-      'Diese Steuerung ist nicht Teil des Produkts. Sie hilft, den Prototyp zu zeigen.',
-    persona: 'Persona',
-    language: 'Sprache',
-    preset: 'Startpunkt',
-    presetConfirm: 'Demo auf diesen Startpunkt zurücksetzen?',
-    presetConfirmTitle: 'Startpunkt wechseln',
-    reset: 'Demo zurücksetzen',
-    resetConfirm: 'Das löscht den Demo-Fortschritt und geht zurück zu Startpunkt A.',
-    resetConfirmTitle: 'Demo zurücksetzen',
-    translationCheck: 'Übersetzungsprüfung',
-    translationCheckTitle: 'Übersetzungsprüfung',
-    translationNoGaps: 'Keine Lücken in {lang} innerhalb des vereinbarten Umfangs.',
-    translationGaps: '{count} Schlüssel fallen in {lang} auf Englisch zurück:',
-    reviewMarks: '{count} Inhalte in {lang} sind noch zur Prüfung markiert.',
-    about: 'Über',
-    aboutSpec: 'Briefing-Version {version}',
-    presetDesc: {
-      A: 'Mo 04.09.2028 – das Label beginnt: die Artikelakte gibt es noch nicht.',
-      B: 'Mo 04.09.2028 – der Produzent hat die Anfrage gerade erhalten.',
-      C: 'Mi 13.09.2028 – zwei Dokumente warten auf den Inhaber, der Stoffhersteller ist gefragt.',
-      D: 'Fr 03.11.2028 – Nachweise vollständig, Sendung angemeldet, der Ausführer hat noch Arbeit.',
-      E: 'Fr 03.11.2028 – der Ausführer ist fertig; das Label kann das Nachweispaket erstellen.',
-      F: 'Mo 06.11.2028 – das Paket liegt vor; nur das Antragsdatum ist offen.'
+  // ---- two-account interface: sign-in, shell, process, next steps ----
+
+  brand: {
+    short: 'Origin Check',
+    demo: 'Demo'
+  },
+
+  auth: {
+    heroTitle: 'Ursprung prüfen, bevor Sie bestellen.',
+    heroText: 'Ein Kleidungsstück, zwei Unternehmen, eine gemeinsame Akte: CEPA-Ursprungsregel früh prüfen, Nachweise gemeinsam sammeln und den Präferenzantrag vorbereiten.',
+    chooseAccount: 'Mit einem Demo-Konto anmelden',
+    importerRole: 'Deutsches Unternehmen · Importeur',
+    exporterRole: 'Indonesisches Unternehmen · Exporteur',
+    importerDoes: 'Artikel prüfen, Nachweise anfordern, Nachweispaket erstellen.',
+    exporterDoes: 'Anfrage beantworten, Dokumente hochladen, Erklärung zum Ursprung abgeben.',
+    title: 'Anmelden',
+    email: 'E-Mail',
+    password: 'Passwort',
+    submit: 'Anmelden',
+    signInAs: 'Als {name} anmelden',
+    prefilled: 'Demo-Konto: Die Zugangsdaten sind bereits ausgefüllt.',
+    twoStepNote: 'Im echten Produkt folgt hier die Zwei-Schritt-Anmeldung.',
+    otherAccount: 'Anderes Konto',
+    resetDemo: 'Demo zurücksetzen',
+    resetTitle: 'Demo zurücksetzen?',
+    resetBody: 'Der gesamte Fortschritt wird für beide Konten gelöscht und die Demo beginnt von vorn.',
+    resetDone: 'Die Demo beginnt von vorn.',
+    footer: 'Fallstudie Global Information and Knowledge Management · Hochschule Ruhr West und Telkom University · 2026',
+    memoryNotice: 'Ihr Browser speichert die Demo nicht; der Fortschritt bleibt nur für diesen Besuch erhalten.',
+    progress: 'Demo läuft: Schritt {n} von {total}, {stage}. Als Nächstes: {company}.',
+    progressDone: 'Demo läuft: Der Vorgang ist abgeschlossen. Setzen Sie die Demo zurück, um neu zu beginnen.'
+  },
+
+  shell: {
+    circlesShort: 'Lernkreise',
+    menu: {
+      company: 'Unternehmensprofil',
+      switch: 'Konto wechseln'
+    },
+    feedback: 'Feedback geben'
+  },
+
+  flow: {
+    title: 'Vorgang',
+    stage: {
+      fabric: 'Stoff prüfen',
+      evidence: 'Nachweise sammeln',
+      shipment: 'Versand',
+      pack: 'Nachweispaket',
+      claim: 'Präferenzantrag'
+    },
+    stepOf: 'Schritt {n} von {total}',
+    yourTurn: 'Sie sind dran',
+    withCompany: 'Bei {company}',
+    finished: 'Vorgang abgeschlossen'
+  },
+
+  next: {
+    heading: 'Nächster Schritt',
+    waiting: 'Warten',
+    openStyle: 'Artikelakte öffnen',
+    demoSwitch: 'In dieser Demo spielen Sie beide Unternehmen. Melden Sie sich als {company} an, um fortzufahren.',
+    switchCta: 'Konto wechseln',
+    create: {
+      title: 'Neuen Artikel prüfen',
+      text: 'Legen Sie die Artikelakte für das {style} an und sehen Sie sofort, ob der geplante Stoff die CEPA-Regel erfüllt.',
+      cta: 'Artikelakte anlegen'
+    },
+    notMet: {
+      title: 'Der Stoffplan erfüllt die Regel nicht',
+      text: 'Ändern Sie den Stoffplan vor der Bestellung oder versenden Sie ohne CEPA-Präferenz.',
+      cta: 'Artikelakte öffnen'
+    },
+    undecided: {
+      title: 'Stoffplan festlegen',
+      text: 'Das Ergebnis hängt davon ab, wo der Stoff gestrickt wird. Wählen Sie einen Stoffplan, um fortzufahren.',
+      cta: 'Artikelakte öffnen'
+    },
+    request: {
+      title: 'Nachweise anfordern',
+      text: 'Das Ergebnis bleibt unklar, bis {producer} die Produktionsdaten und die Dokumente liefert.',
+      cta: 'Artikelakte öffnen'
+    },
+    waitEvidence: {
+      title: 'Warten auf {producer}',
+      text: 'Der Produzent sammelt Produktionsdaten und Dokumente. {complete} von {total} Dokumenten sind vollständig.'
+    },
+    notMetData: {
+      title: 'Die Daten des Produzenten erfüllen die Regel nicht',
+      text: 'Fragen Sie beim Produzenten nach, ob die Daten stimmen, oder verzichten Sie auf die CEPA-Präferenz.',
+      cta: 'Artikelakte öffnen'
+    },
+    waitShipment: {
+      title: 'Die Nachweise sind vollständig',
+      text: 'Die Regel ist erfüllt und alle Dokumente sind vollständig. {producer} meldet die Sendung an, sobald die Produktion abgeschlossen ist.'
+    },
+    waitExporter: {
+      title: 'Warten auf den Ausführer',
+      text: 'Die Sendung ist angemeldet. {producer} bestätigt noch die Produktion und lädt die Handelsrechnung hoch.',
+      cta: 'Bereitschaft prüfen'
+    },
+    pack: {
+      title: 'Nachweispaket erstellen',
+      text: 'Alles ist vollständig. Prüfen Sie die Sendung und erstellen Sie das Paket für Ihren Zollagenten.',
+      cta: 'Nachweispaket erstellen'
+    },
+    claim: {
+      title: 'Antragsdatum erfassen',
+      text: 'Das Nachweispaket liegt vor. Erfassen Sie das Datum der Einfuhranmeldung, sobald Ihr Zollagent sie abgegeben hat.',
+      cta: 'Sendungen öffnen'
+    },
+    done: {
+      title: 'Alles erledigt',
+      text: 'Das Antragsdatum ist erfasst. Bewahren Sie die Erklärung zum Ursprung mindestens bis {date} auf.'
+    }
+  },
+
+  imp: {
+    allStyles: 'Alle Artikel',
+    docsAfterRequest: 'Die Dokumente erscheinen hier, sobald Sie die Nachweise angefordert haben.'
+  },
+
+  exp: {
+    approvalCount: '{count} warten auf Freigabe',
+    empty: {
+      title: 'Noch keine Anfrage',
+      text: 'Sobald {importer} Nachweise für einen Artikel anfordert, erscheinen Ihre Aufgaben hier.'
+    },
+    requestFrom: 'Anfrage von',
+    showMessage: 'Nachricht von {name}',
+    allSteps: 'Alle Schritte',
+    progress: '{done} von {total} erledigt',
+    detailsLink: 'Selbstprüfung, Dokumente und Verlauf',
+    backToTasks: 'Zurück zu den Aufgaben',
+    step: {
+      shipment: 'Sendung anmelden'
+    },
+    group: {
+      evidence: 'Nachweise für die frühe Prüfung',
+      shipment: 'Versand und Erklärung zum Ursprung'
+    },
+    state: {
+      open: 'Offen',
+      done: 'Erledigt',
+      locked: 'Später',
+      returned: 'Zurückgegeben',
+      waitingApproval: 'Wartet auf Freigabe',
+      waitingMill: 'Angefordert'
+    },
+    lock: {
+      shipment: 'Möglich, sobald alle Dokumente vollständig sind und die Selbstprüfung „erfüllt die Regel“ zeigt.',
+      gate: 'Möglich, sobald die Selbstprüfung „erfüllt die Regel“ mit vollständigen Dokumenten zeigt.',
+      needShipment: 'Möglich, nachdem die Sendung angemeldet ist.',
+      needE4: 'Möglich, nachdem die tatsächliche Produktion bestätigt ist.'
+    },
+    next: {
+      returned: {
+        title: 'Zurückgegeben: {document}',
+        text: 'Der Inhaber hat das Dokument mit einem Kommentar zurückgegeben. Bitte prüfen Sie die Felder erneut.'
+      },
+      approval: {
+        title: 'Freigabe durch den Inhaber nötig',
+        text: '{count} Dokument(e) warten auf die Freigabe durch den Inhaber, bevor sie zählen.',
+        cta: 'Freigaben öffnen'
+      },
+      notMet: {
+        title: 'Die Produktionsdaten erfüllen die Regel nicht',
+        text: 'Bitte prüfen Sie die Daten. Wenn sie stimmen, entscheidet {importer}, wie es weitergeht.',
+        cta: 'Produktionsdaten prüfen'
+      },
+      E0: {
+        text: 'Teilen Sie {importer} mit, wo der Stoff gestrickt und wo das Kleidungsstück zugeschnitten und genäht wird.',
+        cta: 'Produktionsdaten eingeben'
+      },
+      E1: {
+        text: 'Laden Sie die Rechnung Ihres Stoffherstellers hoch. Sie entscheiden, wer sie sehen darf.',
+        cta: 'Stoffrechnung hochladen'
+      },
+      E2: {
+        text: 'Bitten Sie {mill} um das Strickprotokoll des Stoff-Lots.',
+        cta: 'Stoffhersteller fragen'
+      },
+      E3: {
+        text: 'Laden Sie Ihre Produktionsauftragsbestätigung für diesen Artikel hoch.',
+        cta: 'Bestätigung hochladen'
+      },
+      shipment: {
+        text: 'Alle Nachweise sind vollständig und die Regel ist erfüllt. Melden Sie die Sendung an, sobald die Produktion abgeschlossen ist.',
+        cta: 'Sendung anmelden'
+      },
+      E4: {
+        text: 'Bestätigen Sie, dass Zuschneiden und Nähen wie geplant abgeschlossen wurden.',
+        cta: 'Produktion bestätigen'
+      },
+      E5: {
+        text: 'Geben Sie die Erklärung zum Ursprung auf Ihrer Handelsrechnung ab und laden Sie sie hoch.',
+        cta: 'Handelsrechnung hochladen'
+      },
+      inconsistent: {
+        title: 'Die Dokumente passen noch nicht zueinander',
+        cta: 'Dokumente öffnen'
+      },
+      waitingMill: {
+        title: 'Warten auf Ihren Stoffhersteller',
+        text: '{mill} hat Ihre Anfrage erhalten. In dieser Demo antwortet der Stoffhersteller nach einem Moment automatisch.'
+      },
+      done: {
+        title: 'Alles erledigt. Vielen Dank!',
+        text: '{importer} kann jetzt das Nachweispaket erstellen.'
+      }
+    },
+    upload: {
+      choose: 'Dokument',
+      confirm: 'Felder prüfen',
+      visibility: 'Sichtbarkeit',
+      addTitle: 'Dokument hinzufügen',
+      goesToApproval: 'Nach dem Absenden gibt {name} das Dokument frei, bevor es zählt.'
+    },
+    mill: {
+      simNote: 'Demo: Der Stoffhersteller hat hier kein Konto. Seine Antwort trifft nach einem Moment automatisch ein.'
+    },
+    approvals: {
+      emptyTitle: 'Nichts freizugeben',
+      emptyText: 'Dokumente erscheinen hier, nachdem sie abgesendet wurden.',
+      offText: 'Die Freigabe durch den Inhaber ist ausgeschaltet. Abgesendete Dokumente zählen sofort.',
+      demoNote: 'In der echten App gibt der Inhaber, {name}, in seinem eigenen Konto frei. In dieser Demo entscheiden Sie für ihn.',
+      settingLink: 'Freigabe durch den Inhaber ein- oder ausschalten'
+    },
+    shipment: {
+      registerText: 'Die Produktion von {quantity} Stück ist abgeschlossen. Melden Sie die Sendung {id} mit der Handelsrechnung {invoice} an.',
+      registerNote: 'Demo: Die Geschichte geht am {date} weiter, nach der Produktion.'
     }
   },
 
   toast: {
+    shipmentRegistered: 'Sendung {id} angemeldet.',
+    millReplied: '{mill} hat das Strickprotokoll hochgeladen.',
     requestSent: 'Anfrage an {name} gesendet.',
     millRequestSent: 'Anfrage an {name} gesendet.',
     styleCreated: 'Artikelakte angelegt.',
@@ -851,6 +1030,8 @@ FOC.lang.de = {
   },
 
   error: {
+    shipmentExists: 'Die Sendung ist bereits angemeldet.',
+    shipmentNotReady: 'Die Sendung kann angemeldet werden, sobald alle Dokumente vollständig sind und die Regel erfüllt ist.',
     styleExists: 'Die Artikelakte gibt es schon.',
     noStyle: 'Es gibt noch keine Artikelakte.',
     planLocked: 'Der Stoffplan ist gesperrt, weil die Anfrage gesendet wurde.',

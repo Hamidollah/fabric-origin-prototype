@@ -424,34 +424,7 @@ FOC.lang.en = {
 
   // ---------------------------------------------------- S-00 start page
 
-  start: {
-    subtitle: 'Clickable prototype · all companies, people and documents are fictional',
-    choosePersona: 'Choose a persona to start',
-    device: { desktop: 'Desktop', mobile: 'Mobile' },
-    personaAnna: 'German label, desktop',
-    personaDewi: 'Producer, mobile',
-    personaBudi: 'Producer owner, mobile',
-    personaRina: 'Fabric mill, mobile',
-    footer:
-      'Case study Global Information and Knowledge Management · Hochschule Ruhr West and Telkom University · 2026',
-    memoryFallbackNotice:
-      'Your browser is not storing the demo state, so progress is kept for this session only.'
-  },
-
   // ------------------------------------------------------- S-01 sign in
-
-  signin: {
-    title: 'Sign in',
-    email: 'E-mail',
-    password: 'Password',
-    submit: 'Sign in',
-    twoStepTitle: 'Two-step verification',
-    twoStepIntro: 'Enter the 6-digit code from your authenticator app.',
-    code: '6-digit code',
-    usePasskey: 'Use a passkey',
-    anyCodeWorks: 'Prototype: any code works.',
-    codeTooShort: 'Please enter six digits.'
-  },
 
   // -------------------------------------------------- learn, glossary etc.
 
@@ -668,6 +641,7 @@ FOC.lang.en = {
     },
 
     shipments: {
+      emptyTitle: 'No shipment yet',
       title: 'Shipments',
       previous: 'Use for a duty claim confirmed {date}',
       noPackView: 'Summary only in the prototype.',
@@ -882,35 +856,243 @@ FOC.lang.en = {
 
   // ------------------------------------------------------ prototype controls
 
-  controls: {
-    title: 'Prototype controls',
-    notProduct: 'These controls are not part of the product. They help to demonstrate the prototype.',
-    persona: 'Persona',
-    language: 'Language',
-    preset: 'Start point',
-    presetConfirm: 'Reset the demo to this start point?',
-    presetConfirmTitle: 'Change start point',
-    reset: 'Reset demo',
-    resetConfirm: 'This clears all demo progress and goes back to start point A.',
-    resetConfirmTitle: 'Reset demo',
-    translationCheck: 'Translation check',
-    translationCheckTitle: 'Translation check',
-    translationNoGaps: 'No gaps in {lang} inside its agreed coverage.',
-    translationGaps: '{count} keys fall back to English in {lang}:',
-    reviewMarks: '{count} content entries in {lang} are still marked for review.',
-    about: 'About',
-    aboutSpec: 'Brief version {version}',
-    presetDesc: {
-      A: 'Mon 04.09.2028 – the label starts: the style file does not exist yet.',
-      B: 'Mon 04.09.2028 – the producer has just received the request.',
-      C: 'Wed 13.09.2028 – two documents wait for the owner, the mill has been asked.',
-      D: 'Fri 03.11.2028 – evidence complete, shipment registered, the exporter still has work.',
-      E: 'Fri 03.11.2028 – the exporter is done; the label can build the evidence pack.',
-      F: 'Mon 06.11.2028 – the pack exists; only the claim date is open.'
+  // ---- two-account interface: sign-in, shell, process, next steps ----
+
+  brand: {
+    short: 'Origin Check',
+    demo: 'Demo'
+  },
+
+  auth: {
+    heroTitle: 'Check the origin before you order.',
+    heroText: 'One garment, two companies, one shared file: check the CEPA rule of origin early, collect the evidence together and prepare the duty claim.',
+    chooseAccount: 'Sign in with a demo account',
+    importerRole: 'German company · importer',
+    exporterRole: 'Indonesian company · exporter',
+    importerDoes: 'Check a style, request the evidence, create the evidence pack.',
+    exporterDoes: 'Answer the request, upload documents, make out the statement on origin.',
+    title: 'Sign in',
+    email: 'E-mail',
+    password: 'Password',
+    submit: 'Sign in',
+    signInAs: 'Sign in as {name}',
+    prefilled: 'Demo account: the sign-in data are already filled in.',
+    twoStepNote: 'The real product adds two-step sign-in here.',
+    otherAccount: 'Other account',
+    resetDemo: 'Reset demo',
+    resetTitle: 'Reset the demo?',
+    resetBody: 'All progress is cleared for both accounts and the demo starts from the beginning.',
+    resetDone: 'The demo starts from the beginning.',
+    footer: 'Case study Global Information and Knowledge Management · Hochschule Ruhr West and Telkom University · 2026',
+    memoryNotice: 'Your browser is not storing the demo, so progress is kept for this visit only.',
+    progress: 'Demo in progress: step {n} of {total}, {stage}. Next: {company}.',
+    progressDone: 'Demo in progress: the process is complete. Reset the demo to start again.'
+  },
+
+  shell: {
+    circlesShort: 'Circles',
+    menu: {
+      company: 'Company profile',
+      switch: 'Switch account'
+    },
+    feedback: 'Give feedback'
+  },
+
+  flow: {
+    title: 'Process',
+    stage: {
+      fabric: 'Check fabric',
+      evidence: 'Collect evidence',
+      shipment: 'Shipment',
+      pack: 'Evidence pack',
+      claim: 'Duty claim'
+    },
+    stepOf: 'Step {n} of {total}',
+    yourTurn: 'Your turn',
+    withCompany: 'With {company}',
+    finished: 'Process complete'
+  },
+
+  next: {
+    heading: 'Next step',
+    waiting: 'Waiting',
+    openStyle: 'Open style file',
+    demoSwitch: 'In this demo you play both companies. To continue, sign in as {company}.',
+    switchCta: 'Switch account',
+    create: {
+      title: 'Check a new style',
+      text: 'Create the style file for the {style} and see at once whether the planned fabric meets the CEPA rule.',
+      cta: 'Create style file'
+    },
+    notMet: {
+      title: 'The fabric plan does not meet the rule',
+      text: 'Change the fabric plan before you order, or ship without the CEPA preference.',
+      cta: 'Open style file'
+    },
+    undecided: {
+      title: 'Decide the fabric plan',
+      text: 'The result depends on where the fabric is knitted. Choose a fabric plan to continue.',
+      cta: 'Open style file'
+    },
+    request: {
+      title: 'Request the evidence',
+      text: 'The result stays unclear until {producer} provides the production data and the documents.',
+      cta: 'Open style file'
+    },
+    waitEvidence: {
+      title: 'Waiting for {producer}',
+      text: 'The producer is collecting the production data and documents. {complete} of {total} documents are complete.'
+    },
+    notMetData: {
+      title: 'The producer\'s data do not meet the rule',
+      text: 'Ask the producer whether the data are correct, or decide not to claim the CEPA preference.',
+      cta: 'Open style file'
+    },
+    waitShipment: {
+      title: 'The evidence is complete',
+      text: 'The rule is met and all documents are complete. {producer} registers the shipment once production is finished.'
+    },
+    waitExporter: {
+      title: 'Waiting for the exporter',
+      text: 'The shipment is registered. {producer} still confirms the production and uploads the commercial invoice.',
+      cta: 'Check readiness'
+    },
+    pack: {
+      title: 'Create the evidence pack',
+      text: 'Everything is complete. Check the shipment and create the pack for your customs broker.',
+      cta: 'Create evidence pack'
+    },
+    claim: {
+      title: 'Record the claim date',
+      text: 'The evidence pack exists. Record the date of the import declaration once your customs broker has filed it.',
+      cta: 'Open shipments'
+    },
+    done: {
+      title: 'Everything is done',
+      text: 'The claim date is recorded. Keep the statement on origin at least until {date}.'
+    }
+  },
+
+  imp: {
+    allStyles: 'All styles',
+    docsAfterRequest: 'The documents appear here once you have requested the evidence.'
+  },
+
+  exp: {
+    approvalCount: '{count} waiting for approval',
+    empty: {
+      title: 'No request yet',
+      text: 'When {importer} requests evidence for a style, your tasks appear here.'
+    },
+    requestFrom: 'Request from',
+    showMessage: 'Message from {name}',
+    allSteps: 'All steps',
+    progress: '{done} of {total} done',
+    detailsLink: 'Self-check, documents and history',
+    backToTasks: 'Back to tasks',
+    step: {
+      shipment: 'Register the shipment'
+    },
+    group: {
+      evidence: 'Evidence for the early check',
+      shipment: 'Shipment and statement on origin'
+    },
+    state: {
+      open: 'To do',
+      done: 'Done',
+      locked: 'Later',
+      returned: 'Returned',
+      waitingApproval: 'Waiting for approval',
+      waitingMill: 'Requested'
+    },
+    lock: {
+      shipment: 'Available when all documents are complete and the self-check shows "meets the rule".',
+      gate: 'Available when the self-check shows "meets the rule" with complete documents.',
+      needShipment: 'Available after the shipment is registered.',
+      needE4: 'Available after the actual production is confirmed.'
+    },
+    next: {
+      returned: {
+        title: 'Returned: {document}',
+        text: 'The owner returned the document with a comment. Please check the fields again.'
+      },
+      approval: {
+        title: 'Owner approval needed',
+        text: '{count} document(s) wait for the owner\'s approval before they count.',
+        cta: 'Open approvals'
+      },
+      notMet: {
+        title: 'The production data do not meet the rule',
+        text: 'Please check the data. If they are correct, {importer} decides how to continue.',
+        cta: 'Check production data'
+      },
+      E0: {
+        text: 'Tell {importer} where the fabric is knitted and where the garment is cut and sewn.',
+        cta: 'Enter production data'
+      },
+      E1: {
+        text: 'Upload the invoice of your fabric mill. You decide who can see it.',
+        cta: 'Upload fabric invoice'
+      },
+      E2: {
+        text: 'Ask {mill} for the knitting record of the fabric lot.',
+        cta: 'Ask the fabric mill'
+      },
+      E3: {
+        text: 'Upload your production order confirmation for this style.',
+        cta: 'Upload confirmation'
+      },
+      shipment: {
+        text: 'All evidence is complete and the rule is met. Register the shipment once production is finished.',
+        cta: 'Register shipment'
+      },
+      E4: {
+        text: 'Confirm that cutting and sewing were completed as planned.',
+        cta: 'Confirm production'
+      },
+      E5: {
+        text: 'Make out the statement on origin on your commercial invoice and upload it.',
+        cta: 'Upload commercial invoice'
+      },
+      inconsistent: {
+        title: 'The documents do not match yet',
+        cta: 'Open documents'
+      },
+      waitingMill: {
+        title: 'Waiting for your fabric mill',
+        text: '{mill} has received your request. In this demo the mill answers automatically after a moment.'
+      },
+      done: {
+        title: 'Everything is done. Thank you!',
+        text: '{importer} can now create the evidence pack.'
+      }
+    },
+    upload: {
+      choose: 'Document',
+      confirm: 'Check fields',
+      visibility: 'Visibility',
+      addTitle: 'Add the document',
+      goesToApproval: 'After you submit, {name} approves the document before it counts.'
+    },
+    mill: {
+      simNote: 'Demo: the fabric mill has no account here. Its answer arrives automatically after a moment.'
+    },
+    approvals: {
+      emptyTitle: 'Nothing to approve',
+      emptyText: 'Documents appear here after they are submitted.',
+      offText: 'Owner approval is switched off. Submitted documents count at once.',
+      demoNote: 'In the real app the owner, {name}, approves in his own account. In this demo you decide for him.',
+      settingLink: 'Switch owner approval on or off'
+    },
+    shipment: {
+      registerText: 'Production of {quantity} pcs is finished. Register shipment {id} with commercial invoice {invoice}.',
+      registerNote: 'Demo: the story continues on {date}, after production.'
     }
   },
 
   toast: {
+    shipmentRegistered: 'Shipment {id} registered.',
+    millReplied: '{mill} uploaded the knitting record.',
     requestSent: 'Request sent to {name}.',
     millRequestSent: 'Request sent to {name}.',
     styleCreated: 'Style file created.',
@@ -931,6 +1113,8 @@ FOC.lang.en = {
   },
 
   error: {
+    shipmentExists: 'The shipment is already registered.',
+    shipmentNotReady: 'The shipment can be registered once all documents are complete and the rule is met.',
     styleExists: 'The style file already exists.',
     noStyle: 'There is no style file yet.',
     planLocked: 'The fabric plan is locked because the request has been sent.',

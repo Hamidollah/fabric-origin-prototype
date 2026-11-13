@@ -5,126 +5,117 @@
  * index.html), so every other FOC.* module already exists when this
  * runs.
  *
- * Also handles direct links (team brief spec/07 section 4):
+ * Three small jobs live here:
  *
- *   index.html?persona=producer&lang=en&preset=B
- *
- * The parameters are applied and then REMOVED from the address bar with
- * history.replaceState, so that reloading the page keeps the progress
- * made since instead of silently resetting to the preset again.
+ *  1. The route guard: a screen of an account can only be opened while
+ *     that account is signed in. Anyone else lands on the sign-in page.
+ *  2. The simulated fabric mill: once the exporter has asked the mill
+ *     for the knitting record, the answer arrives after a moment.
+ *  3. Address-bar shortcuts for development (see js/presets.js):
+ *     index.html?preset=C&persona=producer&lang=de
  */
 
 window.FOC = window.FOC || {};
 
 FOC.app = (function () {
+  var ACCOUNTS = ['label', 'producer'];
+
   function registerRoutes() {
     FOC.views.start.registerRoutes();
     FOC.views.label.registerRoutes();
-    FOC.views.mobile.registerRoutes();
+    FOC.views.producer.registerRoutes();
     FOC.views.shared.registerRoutes();
-    FOC.router.registerNotFound(FOC.views.start.render);
+    FOC.router.registerNotFound(function () {
+      var p = FOC.state.get('persona');
+      FOC.router.navigate(p ? FOC.ui.homeRoute(p) : '#/start');
+    });
   }
 
-  /** Re-renders chrome and the current screen, e.g. after a language change. */
+  /** Sends a visitor to the sign-in page when a screen needs an account. */
+  function guard(hash) {
+    // Leaving the upload flow throws an unfinished upload away: a
+    // half-checked document is not evidence.
+    if (hash.indexOf('#/producer/upload/') !== 0 && FOC.state.get('demo.draft')) {
+      FOC.actions.cancelDraft();
+    }
+    var first = hash.replace(/^#\/?/, '').split('/')[0];
+    if (ACCOUNTS.indexOf(first) === -1) {
+      return null;
+    }
+    return FOC.state.get('persona') === first ? null : '#/signin/' + first;
+  }
+
+  /** Re-renders header, navigation and the current screen, e.g. after a language change. */
   function rerender() {
-    FOC.ui.renderProtoBar();
     FOC.ui.renderHeader();
-    FOC.controls.render();
     FOC.router.rerender();
   }
 
   /**
-   * Reads ?persona=, ?lang= and ?preset= once at start-up. A preset is
-   * applied first, because it resets the demo state; the language and
-   * persona are set afterwards so they survive it.
+   * Delivers the fabric mill's answer once its time has come. The mill
+   * is a third company without an account, so the app plays its part.
    */
+  function millTick() {
+    var demo = FOC.state.get('demo');
+    var req = demo && demo.millRequest;
+    if (!req || demo.items.E2.state !== 'requested' || Date.now() < (req.replyDueAt || 0)) {
+      return;
+    }
+    if (FOC.actions.receiveMillDocument().ok && FOC.state.get('persona') === 'producer') {
+      FOC.ui.toast(t('toast.millReplied', { mill: FOC.mockData.companies.contohrajut.name }));
+      // Refresh the screen unless the user is in the middle of a form.
+      if (!FOC.state.get('demo.draft') && !document.getElementById('dialog-scrim')) {
+        var y = window.scrollY;
+        FOC.router.rerender();
+        window.scrollTo(0, y);
+      }
+    }
+  }
+
+  /** Reads ?preset=, ?lang= and ?persona= once, then cleans the address bar. */
   function applyUrlParams() {
     var search = window.location.search;
     if (!search || search.length < 2) {
-      return null;
+      return;
     }
-
     var params = {};
-    search
-      .replace(/^\?/, '')
-      .split('&')
-      .forEach(function (pair) {
-        var parts = pair.split('=');
-        if (parts[0]) {
-          params[decodeURIComponent(parts[0])] = decodeURIComponent(parts[1] || '');
-        }
-      });
-
-    var route = null;
-    // A link that already names a screen keeps it: only a link without
-    // one is sent to the preset's or the persona's own start screen.
-    var hashGiven = !!window.location.hash && window.location.hash !== '#/start';
+    search.replace(/^\?/, '').split('&').forEach(function (pair) {
+      var parts = pair.split('=');
+      if (parts[0]) {
+        params[decodeURIComponent(parts[0])] = decodeURIComponent(parts[1] || '');
+      }
+    });
 
     if (params.preset && FOC.presets.LETTERS.indexOf(params.preset) !== -1) {
       FOC.state.applyPreset(params.preset);
-      route = FOC.presets.entryPoints[params.preset].route;
     }
-
     if (params.lang) {
       FOC.i18n.setLanguage(params.lang);
     }
-
-    if (params.persona && ['label', 'producer', 'owner', 'mill'].indexOf(params.persona) !== -1) {
+    if (ACCOUNTS.indexOf(params.persona) !== -1) {
       FOC.state.set('persona', params.persona);
-      FOC.i18n.ensureLanguageForPersona(params.persona);
-      // An explicit persona wins over the preset's own entry point.
-      route = FOC.controls.homeRoute(params.persona);
+      if (!window.location.hash || window.location.hash === '#/start') {
+        window.location.hash = FOC.ui.homeRoute(params.persona);
+      }
     }
-
-    if (hashGiven) {
-      route = null;
-    }
-
-    // Clear the query string so a reload does not re-apply the preset.
     try {
-      var clean = window.location.pathname + (route ? '#' + route.replace(/^#/, '') : window.location.hash);
-      window.history.replaceState(null, '', clean);
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
     } catch (err) {
-      // file:// in some browsers refuses replaceState; the link still
-      // worked, the parameters just stay visible.
+      // file:// may refuse replaceState; the parameters just stay visible.
     }
-
-    return route;
   }
 
   function init() {
     FOC.i18n.setLanguage(FOC.state.get('lang') || 'en');
-
-    // A fresh state has no history yet: build start point A so the
-    // read-only styles and the demo clock are in place.
-    if (!FOC.state.get('demo.history').length && !FOC.state.get('demo.style')) {
-      FOC.presets.build(FOC.state.get('demo.preset') || 'A');
-      FOC.state.commit();
-    }
-
     registerRoutes();
-    var route = applyUrlParams();
-
-    FOC.ui.renderProtoBar();
+    FOC.router.setGuard(guard);
+    applyUrlParams();
     FOC.ui.renderHeader();
-    FOC.controls.bindShortcut();
-    FOC.controls.render();
-
-    if (route) {
-      FOC.router.navigate(route);
-    }
     FOC.router.start();
-
-    // Keep the chrome in step with the state, without re-rendering the
-    // screen itself: a screen re-render mid-interaction would move the
-    // user's focus out from under them.
-    FOC.state.subscribe(function () {
-      FOC.ui.renderProtoBar();
-      FOC.ui.renderHeader();
-    });
+    window.setInterval(millTick, 1000);
   }
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { rerender: rerender, applyUrlParams: applyUrlParams };
+  return { rerender: rerender };
 })();

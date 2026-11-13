@@ -13,9 +13,9 @@ FOC.config = {
 
   /**
    * [TO BE INSERTED BY THE TEAM: feedback form link]
-   * Shown as "Give feedback" in the header. A placeholder page is fine
-   * while building; replace it before anyone outside the team uses the
-   * prototype.
+   * Shown as "Give feedback" at the end of a flow - but only once a
+   * real link is entered here. While the placeholder below is in
+   * place the link stays hidden, so no tester lands on a dead page.
    */
   feedbackUrl: 'https://forms.gle/REPLACE-WITH-YOUR-FORM',
 
@@ -25,33 +25,24 @@ FOC.config = {
    * prototype with demo data, so a clean start is always correct.
    */
   stateStorageKey: 'foc-state',
-  stateVersion: 4,
+  stateVersion: 5,
 
   /** How long an Undo stays available in a toast. */
   undoWindowMs: 6000,
 
   /** How long the simulated document reading takes, in ms. */
-  aiReadingMs: 1500,
+  aiReadingMs: 1200,
 
   /**
-   * Which languages each persona can switch to (brief spec/06 §4). This
-   * is a documented reduction against NFR01, which requires all three
-   * languages everywhere in the real product: the label side is fully
-   * specified in EN and DE, and the mobile side stays EN until the
-   * Indonesian team supplies its Indonesian interface strings.
+   * How long the simulated fabric mill takes to answer a request, in
+   * ms. The mill is a third company and has no account in the
+   * prototype, so its answer is played automatically.
    */
-  languagesByPersona: {
-    label: ['en', 'de'],
-    producer: ['en', 'id'],
-    owner: ['en', 'id'],
-    mill: ['en', 'id'],
-    // The start page offers all three.
-    none: ['en', 'de', 'id']
-  },
+  millReplyMs: 3500,
 
   /**
    * The pseudo-locale for testing text expansion (NFR05). Only reachable
-   * from the control panel, never from the normal language switch.
+   * through the address bar (?lang=xx), never from the language menu.
    */
   pseudoLocale: 'xx',
   pseudoLocaleStretch: 1.4,

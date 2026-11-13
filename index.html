@@ -2,23 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Fabric Origin Check &amp; Learning Circles (prototype)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Origin Check – Fabric Origin Check &amp; Learning Circles (prototype)</title>
 
   <!--
     Plain HTML5, CSS and JavaScript. No framework, no build step, no npm
     package, no CDN, no web font, no external request of any kind.
 
-    It has to run in two ways without changes:
-      1. double-click index.html (file:// protocol)
-      2. published on GitHub Pages
-    So: classic <script src> tags in a fixed load order, no ES modules,
-    no fetch() of local JSON. Data and texts are JavaScript files that
-    assign to one global namespace object, window.FOC.
+    It runs two ways without changes: double-click index.html (file://)
+    or any static web host. So: classic <script src> tags in a fixed
+    order, no ES modules, no fetch() of local files, one global
+    namespace: window.FOC.
   -->
   <link rel="stylesheet" href="css/style.css" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#1D4E89" />
+  <meta name="theme-color" content="#F6F7F9" />
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" sizes="192x192" />
@@ -26,28 +24,23 @@
 <body>
   <a class="skip-link" href="#app-main">Skip to main content</a>
 
-  <!-- The prototype bar. Deliberately unlike the app, and never printed. -->
-  <div id="proto-bar" class="proto-bar no-print"></div>
-
-  <header id="app-header"></header>
+  <header id="app-header" class="no-print"></header>
 
   <div class="app-shell">
-    <aside id="app-sidebar"></aside>
-    <main id="app-main" role="main"></main>
+    <nav id="app-sidebar" class="no-print" aria-label="Primary"></nav>
+    <main id="app-main" tabindex="-1"></main>
   </div>
 
-  <nav id="app-bottomnav" aria-label="Primary"></nav>
+  <nav id="app-bottomnav" class="no-print" aria-label="Primary"></nav>
 
   <div id="toast-region" aria-live="polite" aria-atomic="true"></div>
   <div id="dialog-root"></div>
-  <div id="controls-root" class="no-print"></div>
 
   <!--
     Fixed load order: each file depends on globals the previous ones
-    define. config and icons first, then i18n and the language files,
-    then the core (format, state, rules, actions, presets), then the
-    router and the shared components, then the data, then the screens,
-    and app.js last.
+    define. Settings and icons, then i18n and the language files, then
+    the data, then the core (format, state, rules, actions, presets),
+    then router and shared components, then the screens, app.js last.
   -->
   <script src="js/config.js"></script>
   <script src="js/icons.js"></script>
@@ -63,11 +56,10 @@
   <script src="js/presets.js"></script>
   <script src="js/router.js"></script>
   <script src="js/ui.js"></script>
-  <script src="js/controls.js"></script>
   <script src="js/views/start.js"></script>
   <script src="js/views/shared.js"></script>
   <script src="js/views/label.js"></script>
-  <script src="js/views/mobile.js"></script>
+  <script src="js/views/producer.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

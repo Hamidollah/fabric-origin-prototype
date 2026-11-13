@@ -65,7 +65,6 @@ FOC.state = (function () {
     return {
       preset: preset || 'A',
       demoNow: PRESET_DATES[preset || 'A'],
-      timeJumpDone: false,
       approvalSetting: { contohgarmen: true, contohrajut: false },
       style: null,
       items: FOC.mockData.freshItems(),
@@ -73,7 +72,6 @@ FOC.state = (function () {
       shipment: null,
       history: [],
       posts: [],
-      ui: { producerView: 'next' },
       draft: null
     };
   }
@@ -83,8 +81,9 @@ FOC.state = (function () {
       version: FOC.config.stateVersion,
       specVersion: FOC.config.specVersion,
       lang: 'en',
+      // Which of the two company accounts is signed in:
+      // 'label' (German importer), 'producer' (Indonesian exporter) or null.
       persona: null,
-      controlsOpen: false,
       demo: freshDemo(preset)
     };
   }
@@ -255,10 +254,8 @@ FOC.state = (function () {
     /** Applies a start point: resets all demo data, keeps the language. */
     applyPreset: function (letter) {
       var lang = current.lang;
-      var controlsOpen = current.controlsOpen;
       current = defaultState(letter);
       current.lang = lang;
-      current.controlsOpen = controlsOpen;
       FOC.presets.build(letter);
       persist();
       notify();

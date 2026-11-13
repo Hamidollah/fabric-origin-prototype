@@ -40,15 +40,15 @@
   <line class="rule" x1="40" y1="220" x2="560" y2="220" />
   <text class="sm" x="45" y="238">No</text>
   <text class="sm" x="75" y="238">Uraian barang</text>
-  <text class="sm" x="330" y="238">Jumlah</text>
-  <text class="sm" x="410" y="238">Harga satuan</text>
+  <text class="sm" x="300" y="238">Jumlah</text>
+  <text class="sm" x="375" y="238">Harga satuan</text>
   <text class="sm" x="560" y="238" text-anchor="end">Total</text>
   <line class="thin" x1="40" y1="248" x2="560" y2="248" />
   <text class="tx" x="45" y="272">1</text>
   <text class="tx" x="75" y="272">Kain single jersey, 100% katun,</text>
   <text class="tx" x="75" y="288">160 g/m², putih, Lot RJ-2028-0906</text>
-  <text class="tx" x="330" y="272">1.250 kg</text>
-  <text class="tx" x="410" y="272">Rp98.000/kg</text>
+  <text class="tx" x="300" y="272">1.250 kg</text>
+  <text class="tx" x="375" y="272">Rp98.000/kg</text>
   <text class="tx" x="560" y="272" text-anchor="end">Rp122.500.000</text>
   <line class="thin" x1="40" y1="312" x2="560" y2="312" />
   <text class="h2" x="400" y="338">Total:</text>
