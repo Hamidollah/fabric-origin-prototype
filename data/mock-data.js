@@ -1098,8 +1098,6 @@ window.FOC = window.FOC || {};
       circleId: 'circle1',
       titleKey: 'thread.thread1.title',
       kind: 'question',
-      // The reviewed case that was written from this discussion.
-      caseId: 'case1',
       posts: [
         {
           id: 'thread1-q',

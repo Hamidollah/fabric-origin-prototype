@@ -1349,7 +1349,6 @@ FOC.lang.de = {
     replies: 'Antworten: {count}',
     reply: 'Antworten',
     helpful: 'Hilfreich ({count})',
-    becameCase: 'Aus dieser Diskussion ist ein geprüfter Fall in der Fallbibliothek entstanden:'
   },
 
   demo: {

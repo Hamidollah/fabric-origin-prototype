@@ -117,7 +117,8 @@ again on its own.
 2. A **?** next to a step opens the learn card that explains it.
 3. **Learning circles**: one list of all threads, filter by circle;
    **Ask or share** starts a question or an experience; a reply can be
-   marked helpful; a thread can lead to a reviewed case.
+   marked helpful; an advisor's good answer is suggested for the case
+   library.
 
 ## Questions for a test
 

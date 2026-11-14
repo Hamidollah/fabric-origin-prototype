@@ -1287,7 +1287,6 @@ FOC.lang.en = {
     replies: 'Replies: {count}',
     reply: 'Reply',
     helpful: 'Helpful ({count})',
-    becameCase: 'A reviewed case in the case library was written from this discussion:'
   },
 
   demo: {

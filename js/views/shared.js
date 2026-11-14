@@ -716,7 +716,6 @@ FOC.views.shared = (function () {
     var replies = (FOC.state.get('demo.posts') || []).filter(function (post) {
       return post.threadId === thread.id;
     });
-    var linkedCase = fixed && fixed.caseId ? md().getCase(fixed.caseId) : null;
 
     FOC.ui.shell(
       'circles',
@@ -726,10 +725,6 @@ FOC.views.shared = (function () {
         '<ol class="post-list">' +
         (fixed ? fixed.posts.map(renderPost).join('') : renderLocalPost(own)) +
         replies.map(renderLocalPost).join('') + '</ol>' +
-        (linkedCase
-          ? FOC.ui.notice(t('forum.becameCase') + ' <a href="' + base() + '/cases/' + linkedCase.id + '">' +
-            esc(md().localized(linkedCase.title)) + '</a>')
-          : '') +
         FOC.ui.card(
           t('forum.reply'),
           '<div class="field"><label for="post-text" class="visually-hidden">' + t('forum.reply') + '</label>' +

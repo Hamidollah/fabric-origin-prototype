@@ -92,3 +92,9 @@ four hues in one block. Fix: one tint for the state band.
 Re-check: full sweep at 1366 px and 375 px, 0 findings, no console
 error. White text on teal 6.0:1 and on copper 6.9:1; the saving in
 green on its tint 5.7:1.
+
+Finding after pass 4, while checking the new screenshots: thread 1
+(T-shirt from imported yarn) linked to case 1 (polo shirt from local
+piqué). The two are about different garments. Fix: link removed; the
+mark "Good answer · suggested for the case library" still shows that a
+moderator can turn an answer into a case (UC10).

@@ -33,7 +33,7 @@ without changing the state. `x` hides the bar; `?demo=1` brings it back.
 | 3:10 | **4 Shipment** (Dewi) | "All documents are complete. Dewi confirms the actual production. Only now does the app show the data for the statement on origin, as a draft: the exporter signs and is responsible." |
 | 3:40 | **5 Evidence pack** (Anna) | "Anna's overview: where the order stands, what the customs broker needs, what is at stake: 4,608 euros of duty against 534 euros of fees. She confirms that she is responsible for the claim and creates the evidence pack." Tick the box, create the pack, scroll through it. |
 | 4:20 | **6 Duty claim** → *Shipments* → *Record claim date* | "After the broker has filed the claim, the app shows how long to keep the records: three years for the importer, four for the exporter." |
-| 4:40 | *Learn* → a course → answer one question; *Learning circles* | "The rules are learned at the step where they are needed: short courses, and a forum where producers and labels ask and share. Good answers become reviewed cases." |
+| 4:40 | *Learn* → a course → answer one question; *Learning circles* | "The rules are learned at the step where they are needed: short courses, and a forum where producers and labels ask and share. A good answer can be suggested for the case library." |
 
 If something does not react during a live demo, click the chapter
 button again. It rebuilds that state exactly.

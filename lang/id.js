@@ -1263,7 +1263,6 @@ FOC.lang.id = {
     replies: 'Balasan: {count}',
     reply: 'Balas',
     helpful: 'Membantu ({count})',
-    becameCase: 'Dari diskusi ini telah ditulis sebuah kasus yang ditinjau di pustaka kasus:'
   },
 
   demo: {
