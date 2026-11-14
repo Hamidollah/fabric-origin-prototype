@@ -97,7 +97,6 @@ FOC.ui = (function () {
       '<div class="header-bar">' +
       '<a class="header-brand" href="' + (p ? homeRoute(p) : '#/start') + '" aria-label="WeaveBridge – ' + esc(t('brand.short')) + '">' +
       '<img class="header-logo" src="assets/brand/logo-horizontal.png" alt="WeaveBridge" />' +
-      '<span class="demo-chip">' + t('brand.demo') + '</span>' +
       '</a>' +
       '<div class="header-controls">' + languageMenu() + accountHtml + '</div>' +
       '</div>';
