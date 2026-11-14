@@ -261,7 +261,7 @@ FOC.lang.de = {
       'Präferenzantrag, CEPA Art. 3.22; nationales Recht kann längere Fristen verlangen).',
     // REVIEW
     retentionExporter:
-      'Bewahren Sie Ihre Unterlagen mindestens bis {date} auf ({years} Jahre ab der Erklärung; nationales ' +
+      'Bewahren Sie Ihre Unterlagen mindestens bis {date} auf ({years} Jahre ab der Erklärung, CEPA Art. 3.22; nationales ' +
       'Recht kann längere Fristen verlangen).',
     // REVIEW
     retentionStorageNote:
@@ -435,6 +435,9 @@ FOC.lang.de = {
     HX_withdraw: '{user} hat die {document} zur erneuten Prüfung zurückgezogen.',
     HX_approvalSetting: '{user} hat die Freigabe durch den Inhaber {state}geschaltet.',
     HX_export: '{user} hat eigene Unterlagen exportiert.',
+    // Sicht des Einführers: Der Stoffhersteller wird nie beim Namen genannt.
+    H7Label: '{user} hat den Stoffhersteller um das Strickprotokoll gebeten.',
+    H9Label: 'Der Stoffhersteller hat das Strickprotokoll abgesendet. Sichtbar für: {visibility}.',
     theFabricMill: 'der Stoffhersteller',
     labelApprovedByProducer: 'Dokument vom Produzenten freigegeben.',
     empty: 'In dieser Artikelakte ist noch nichts passiert.'
@@ -702,7 +705,7 @@ FOC.lang.de = {
     checkItems: 'Nachweise {items} vollständig.',
     checkActualProduction: 'Tatsächliche Produktion vom Ausführer bestätigt.',
     checkInvoice: 'Handelsrechnung mit Erklärung zum Ursprung erhalten.',
-    checkRuleVersion: 'Regelversion seit der Selbstprüfung unverändert.',
+    checkRuleVersion: 'Regelversion seit der Selbstprüfung unverändert (im Prototyp simuliert: der Regelsatz ändert sich nicht).',
     blockersTitle: 'Noch offen',
     blocker: {
       noShipment: 'Es ist noch keine Sendung angemeldet.',

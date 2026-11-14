@@ -241,7 +241,7 @@ FOC.lang.en = {
       'Keep the statement on origin at least until {date} ({years} years from the claim, CEPA Art. 3.22; ' +
       'national law may require longer).',
     retentionExporter:
-      'Keep your records at least until {date} ({years} years from the statement; national law may require ' +
+      'Keep your records at least until {date} ({years} years from the statement, CEPA Art. 3.22; national law may require ' +
       'longer).',
     retentionStorageNote:
       'In the real app the records stay stored for the retention period. In this prototype they are stored only ' +
@@ -406,6 +406,9 @@ FOC.lang.en = {
     HX_withdraw: '{user} withdrew the {document} to check it again.',
     HX_approvalSetting: '{user} switched the owner approval {state}.',
     HX_export: '{user} exported own records.',
+    // The importer's view: the mill is never named.
+    H7Label: '{user} asked the fabric mill for the knitting record.',
+    H9Label: 'The fabric mill submitted the knitting record. Visible to: {visibility}.',
     theFabricMill: 'the fabric mill',
     labelApprovedByProducer: 'Document approved by the producer.',
     empty: 'Nothing has happened in this style file yet.'
@@ -666,7 +669,7 @@ FOC.lang.en = {
     checkItems: 'Evidence {items} complete.',
     checkActualProduction: 'Actual production confirmed by the exporter.',
     checkInvoice: 'Commercial invoice with statement on origin received.',
-    checkRuleVersion: 'Rule version unchanged since the self-check.',
+    checkRuleVersion: 'Rule version unchanged since the self-check (simulated in the prototype: the rule set never changes).',
     blockersTitle: 'Still open',
     blocker: {
       noShipment: 'A shipment is not registered yet.',

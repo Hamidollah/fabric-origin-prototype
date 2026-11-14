@@ -70,7 +70,9 @@ FOC.views.label = (function () {
         docStatus: { state: r.docState, complete: r.docComplete, total: r.docTotal },
         deadline: r.nextDeadline,
         lastUpdate: r.lastUpdate,
-        openItems: r.docState === 'partial' ? r.docTotal - r.docComplete : 0
+        // Open evidence items are counted for the clickable style only
+        // (brief spec/02 section 8); the examples are read-only.
+        openItems: 0
       });
     });
     return rows;
@@ -406,7 +408,8 @@ FOC.views.label = (function () {
         body += '<p>' + t('next.waitShipment.text', { producer: esc(producer) }) + '</p>';
       }
 
-      if (!demo().shipment) {
+      // A reminder only makes sense while the exporter still has open steps.
+      if (!demo().shipment && !FOC.rules.readyForShipment()) {
         actions = '<button type="button" class="btn btn-secondary" id="btn-reminder">' +
           FOC.icon('clock', 'icon-small') + '<span>' + t('label.styleFile.sendReminder') + '</span></button>';
       }

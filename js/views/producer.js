@@ -966,6 +966,7 @@ FOC.views.producer = (function () {
           '<p class="statement-text" lang="en">' + esc(md().legal.statementSignatureLine) + '</p>' +
           '</div>' +
           '<p class="fine">' + t('legal.statementFootnote') + '</p>' +
+          FOC.ui.legalNote() +
           '<div class="card-actions"><button type="button" class="btn btn-secondary" id="btn-copy-statement">' +
           FOC.icon('link2', 'icon-small') + '<span>' + t('common.copy') + '</span></button></div>'
         : FOC.ui.notice(t('exp.lock.needE4'), 'lock'),

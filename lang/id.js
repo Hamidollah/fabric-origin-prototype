@@ -26,9 +26,6 @@
  * request, text inside documents D1-D3, the request translation)
  * lives in data/mock-data.js, inserted verbatim from the brief and
  * marked // REVIEW there - that part was not touched here.
- *
- * lang/id.draft-unreviewed.js is an older, unrelated draft (a previous
- * build's key structure, now superseded) and is still not loaded.
  */
 
 window.FOC = window.FOC || {};
@@ -141,10 +138,10 @@ FOC.lang.id = {
     selfCheck: 'Pemeriksaan mandiri',
     documents: 'Dokumen',
     name: {
-      ch61: 'Bab 61, perajutan dan pembuatan',
-      ch62: 'Bab 62, penenunan dan pembuatan, atau pembuatan yang didahului pencetakan'
+      ch61: 'Bab 61, perajutan dan penjahitan',
+      ch62: 'Bab 62, penenunan dan penjahitan, atau penjahitan yang didahului pencetakan'
     },
-    ruleLine: 'Aturan: CEPA Lampiran 3-B, Bab 61 – perajutan dan pembuatan (termasuk pemotongan)',
+    ruleLine: 'Aturan: CEPA Lampiran 3-B, Bab 61 – perajutan dan penjahitan (termasuk pemotongan)',
     versionLine: 'Teks aturan: naskah hasil perundingan 2025 (demo) · set aturan {ruleSet}',
     productType: 'Jenis produk',
     ruleText: 'Aturan',
@@ -157,12 +154,12 @@ FOC.lang.id = {
     othersNotApplicable: 'Tidak berlaku: pakaian ini dipotong dan dijahit.',
     part: {
       knitting: 'perajutan',
-      makingUp: 'pembuatan',
-      both: 'perajutan dan pembuatan'
+      makingUp: 'penjahitan',
+      both: 'perajutan dan penjahitan'
     },
     knitting: {
       indonesiaWithMill: 'Indonesia ({mill})',
-      indonesiaMillHeld: 'Indonesia (nama mill disimpan oleh produsen)'
+      indonesiaMillHeld: 'Indonesia (nama pabrik kain disimpan oleh produsen)'
     },
     makingUp: {
       indonesiaOwnFactory: 'Indonesia ({producer})'
@@ -170,18 +167,18 @@ FOC.lang.id = {
     reason: {
       R1:
         'Kain yang direncanakan dirajut di {country} dan tidak diproses lebih lanjut di Indonesia. Untuk ' +
-        'pakaian potong-jahit ini, perajutan dan pembuatan harus berlangsung di Indonesia.',
+        'pakaian potong-jahit ini, perajutan dan penjahitan harus berlangsung di Indonesia.',
       R2: 'Kain belum ditentukan. Hasilnya bergantung pada tempat kain dirajut.',
       R3: 'Data produksi dari {producer} masih diperlukan: di mana kain dirajut, dan di mana pakaian dipotong serta dijahit?',
       R4:
-        'Perajutan: {knittingText}. Pembuatan termasuk pemotongan: {makingUpText}. Ini memenuhi ketentuan, ' +
+        'Perajutan: {knittingText}. Penjahitan termasuk pemotongan: {makingUpText}. Ini memenuhi ketentuan, ' +
         'berdasarkan data yang diberikan oleh {producer} pada {date}.',
       R5: 'Berdasarkan data yang diberikan oleh {producer} pada {date}, {failedPart} tidak berlangsung di Indonesia.',
       R6:
         'Dokumen belum cocok satu sama lain atau dengan data produksi ({checkList}). Silakan periksa kolom ' +
         'dan gunakan \'Tarik kembali dan periksa ulang\' pada dokumen terkait.',
       R6Label: 'Dokumen belum cocok satu sama lain atau dengan data produksi. Produsen sedang memeriksa.',
-      R6Mill: 'Silakan periksa kembali catatan perajutan.'
+      R6Mill: 'Silakan periksa kembali laporan produksi rajut.'
     },
     check: {
       sameLot: 'lot kain yang sama',
@@ -206,7 +203,7 @@ FOC.lang.id = {
       'Simpan pernyataan asal barang setidaknya hingga {date} ({years} tahun sejak klaim, CEPA Pasal 3.22; ' +
       'hukum nasional dapat mensyaratkan jangka waktu lebih lama).',
     retentionExporter:
-      'Simpan catatan Anda setidaknya hingga {date} ({years} tahun sejak pernyataan; hukum nasional dapat ' +
+      'Simpan catatan Anda setidaknya hingga {date} ({years} tahun sejak pernyataan, CEPA Pasal 3.22; hukum nasional dapat ' +
       'mensyaratkan jangka waktu lebih lama).',
     retentionStorageNote:
       'Pada aplikasi sesungguhnya, catatan disimpan selama masa penyimpanan. Pada prototipe ini, catatan ' +
@@ -216,7 +213,7 @@ FOC.lang.id = {
   item: {
     E0: { title: 'Data produksi yang direncanakan', short: 'Masukkan data' },
     E1: { title: 'Faktur pembelian kain', short: 'Unggah' },
-    E2: { title: 'Catatan perajutan lot kain', short: 'Minta ke mill Anda' },
+    E2: { title: 'Laporan produksi rajut lot kain', short: 'Minta ke pabrik kain Anda' },
     E3: { title: 'Konfirmasi pesanan produksi', short: 'Unggah' },
     E4: { title: 'Konfirmasi produksi aktual', short: 'Konfirmasi' },
     E5: { title: 'Faktur komersial dengan pernyataan asal barang', short: 'Unggah' },
@@ -251,7 +248,7 @@ FOC.lang.id = {
 
   field: {
     supplier: 'Pemasok',
-    mill: 'Pabrik kain (mill)',
+    mill: 'Pabrik kain',
     invoiceNumber: 'Nomor faktur',
     invoiceDate: 'Tanggal faktur',
     orderNumber: 'Nomor pesanan',
@@ -307,7 +304,7 @@ FOC.lang.id = {
     type: {
       label: 'Label fesyen (importir)',
       producer: 'Produsen dan eksportir garmen',
-      mill: 'Pabrik kain (mill)',
+      mill: 'Pabrik kain',
       broker: 'Agen kepabeanan'
     },
     typeLabel: 'Jenis',
@@ -347,13 +344,13 @@ FOC.lang.id = {
     returned: 'mengembalikan',
     waitingApproval: 'Menunggu persetujuan pemilik.',
     complete: 'Lengkap.',
-    H1: '{user} membuat berkas style. Biaya kasus {fee} dicatat.',
+    H1: '{user} membuat berkas model. Biaya kasus {fee} dicatat.',
     H2: 'Pemeriksaan mandiri: {result}.',
     H3: '{user} mengubah rencana kain menjadi "{plan}". Pemeriksaan mandiri: {result}.',
     H4: 'Permintaan dikirim ke {company}, jatuh tempo {deadline}. Rencana kain dikunci.',
     H5: '{user} {action} data produksi. Pemeriksaan mandiri: {result}.',
     H6: '{user} mengirimkan {document} ({fields} kolom dikonfirmasi, {corrected} dikoreksi). Terlihat oleh: {visibility}. {followUp}',
-    H7: '{user} meminta catatan perajutan kepada {mill}.',
+    H7: '{user} meminta laporan produksi rajut kepada {mill}.',
     H8: '{user} mengirimkan {document} ({fields} kolom dikonfirmasi, {corrected} dikoreksi). Terlihat oleh: {visibility}. {followUp}',
     H9: '{user} mengirimkan {document}. Terlihat oleh: {visibility}.',
     H10: '{user} {decision} {document}.',
@@ -366,9 +363,12 @@ FOC.lang.id = {
     HX_withdraw: '{user} menarik kembali {document} untuk memeriksanya lagi.',
     HX_approvalSetting: '{user} mengubah persetujuan pemilik menjadi {state}.',
     HX_export: '{user} mengekspor catatan sendiri.',
-    theFabricMill: 'pabrik kain (mill)',
+    // REVIEW - importer's view: the mill is never named
+    H7Label: '{user} meminta laporan produksi rajut kepada pabrik kain.',
+    H9Label: 'Pabrik kain mengirimkan laporan produksi rajut. Terlihat oleh: {visibility}.',
+    theFabricMill: 'pabrik kain',
     labelApprovedByProducer: 'Dokumen disetujui oleh produsen.',
-    empty: 'Belum ada aktivitas pada berkas style ini.'
+    empty: 'Belum ada aktivitas pada berkas model ini.'
   },
 
   mt: {
@@ -429,7 +429,7 @@ FOC.lang.id = {
   },
 
   circles: {
-    title: 'Lingkar belajar',
+    title: 'Kelompok belajar',
     intro: 'Ajukan pertanyaan dan baca apa yang telah dipelajari orang lain. Dimoderasi oleh penasihat.',
     members: '{count} anggota',
     lastActivity: 'Aktivitas terakhir {date}',
@@ -473,7 +473,7 @@ FOC.lang.id = {
   fabricPlan: {
     imported: 'Kain rajut impor, tidak diproses lebih lanjut di Indonesia',
     importedWithCountry: 'Kain rajut impor dari {country}, tidak diproses lebih lanjut di Indonesia',
-    indonesia: 'Kain dirajut di Indonesia (produsen memilih mill)',
+    indonesia: 'Kain dirajut di Indonesia (produsen memilih pabrik kain)',
     undecided: 'Belum ditentukan',
     countryLabel: 'Negara tempat kain dirajut',
     helper: 'Tempat kain dirajut menentukan hasil untuk pakaian rajut.',
@@ -501,12 +501,12 @@ FOC.lang.id = {
     note: 'Style demo, hanya lihat.',
     'ST-2028-009': {
       reason:
-        'Perajutan di Indonesia dan pembuatan di Indonesia dikonfirmasi. Pengiriman SH-2028-024 digunakan ' +
+        'Perajutan di Indonesia dan penjahitan di Indonesia dikonfirmasi. Pengiriman SH-2028-024 digunakan ' +
         'untuk klaim bea masuk (dikonfirmasi 18.08.2028).'
     },
     'ST-2028-011': {
       reason:
-        'Pakaian tenun (Bab 62). Aturan alternatif \'pembuatan yang didahului pencetakan (sebagai operasi ' +
+        'Pakaian tenun (Bab 62). Aturan alternatif \'penjahitan yang didahului pencetakan (sebagai operasi ' +
         'tersendiri)\' memerlukan setidaknya dua operasi persiapan atau penyelesaian, dan nilai semua bahan ' +
         'non-asal paling banyak 50% dari harga ex-works. Data nilai masih diperlukan.'
     },
@@ -518,7 +518,7 @@ FOC.lang.id = {
   label: {
     dashboard: {
       title: 'Style',
-      newStyle: 'Berkas style baru',
+      newStyle: 'Berkas model baru',
       alreadyCreated: '(sudah dibuat)',
       counterStyles: 'Style',
       counterMeets: 'Memenuhi ketentuan',
@@ -534,14 +534,14 @@ FOC.lang.id = {
       colDocs: 'Dokumen',
       colDeadline: 'Tenggat berikutnya',
       colUpdate: 'Pembaruan terakhir',
-      empty: 'Belum ada berkas style. Buat yang pertama untuk menjalankan pemeriksaan mandiri.',
+      empty: 'Belum ada berkas model. Buat yang pertama untuk menjalankan pemeriksaan mandiri.',
       narrowHint: 'Tampilan ini dibuat untuk layar desktop.'
     },
     newStyle: {
-      title: 'Berkas style baru',
+      title: 'Berkas model baru',
       summary: 'Data style',
       feeBox: 'Kasus style baru dikenakan biaya {fee}. Dibebankan sekali, apa pun hasilnya.',
-      create: 'Buat berkas style dan jalankan pemeriksaan mandiri'
+      create: 'Buat berkas model dan jalankan pemeriksaan mandiri'
     },
     styleFile: {
       tabOverview: 'Ringkasan',
@@ -602,7 +602,7 @@ FOC.lang.id = {
     checkItems: 'Bukti {items} lengkap.',
     checkActualProduction: 'Produksi aktual dikonfirmasi oleh eksportir.',
     checkInvoice: 'Faktur komersial dengan pernyataan asal barang diterima.',
-    checkRuleVersion: 'Versi aturan tidak berubah sejak pemeriksaan mandiri.',
+    checkRuleVersion: 'Versi aturan tidak berubah sejak pemeriksaan mandiri (dalam prototipe: disimulasikan, set aturan tidak berubah).',
     blockersTitle: 'Masih terbuka',
     blocker: {
       noShipment: 'Pengiriman belum didaftarkan.',
@@ -617,10 +617,10 @@ FOC.lang.id = {
           completeHeld: 'Faktur pembelian kain: lengkap.'
         },
         E2: {
-          needed: 'Catatan perajutan: masih diperlukan.',
-          labelInProgress: 'Catatan perajutan: sedang diproses di produsen.',
-          labelAwaitingApproval: 'Catatan perajutan: menunggu persetujuan di produsen.',
-          completeHeld: 'Catatan perajutan: lengkap.'
+          needed: 'Laporan produksi rajut: masih diperlukan.',
+          labelInProgress: 'Laporan produksi rajut: sedang diproses di produsen.',
+          labelAwaitingApproval: 'Laporan produksi rajut: menunggu persetujuan di produsen.',
+          completeHeld: 'Laporan produksi rajut: lengkap.'
         },
         E3: {
           needed: 'Konfirmasi pesanan produksi: masih diperlukan.',
@@ -678,7 +678,7 @@ FOC.lang.id = {
       returnedCard: 'Dikembalikan dengan komentar dari {name}',
       shipmentCard: 'Pengiriman {id}: produksi aktual dan pernyataan asal barang',
       millCard: 'Permintaan dari {name} ({company})',
-      millCardBody: 'Catatan perajutan untuk lot kain {lot}',
+      millCardBody: 'Laporan produksi rajut untuk lot kain {lot}',
       groupStyle: 'Style {style}',
       openItem: 'Buka'
     },
@@ -698,25 +698,25 @@ FOC.lang.id = {
       knittingIndonesia: 'Indonesia',
       knittingOther: 'Negara lain',
       knittingEu: 'Di UE – tidak diperiksa dalam prototipe',
-      millQuestion: 'Mill yang mana?',
+      millQuestion: 'Pabrik kain yang mana?',
       millOption: '{name} (terverifikasi)',
-      addMill: 'Tambah mill baru (tidak ada dalam prototipe)',
+      addMill: 'Tambah pabrik kain baru (tidak ada dalam prototipe)',
       makingUpQuestion: 'Di mana pakaian dipotong dan dijahit?',
       makingUpOwn: 'Di pabrik kami di Bandung (Indonesia)',
       makingUpOutside: 'Di luar Indonesia',
       makingUpOther: 'Di perusahaan lain di Indonesia – tidak ada dalam prototipe',
-      millPrivacy: 'Musterlabel melihat negaranya, bukan nama mill Anda.',
+      millPrivacy: 'Musterlabel melihat negaranya, bukan nama pabrik kain Anda.',
       resultTitle: 'Hasil pemeriksaan mandiri',
       nextStep: 'Langkah berikutnya'
     },
     millRequest: {
-      title: 'Minta ke mill Anda',
-      mill: 'Mill',
+      title: 'Minta ke pabrik kain Anda',
+      mill: 'Pabrik kain',
       contact: 'Kontak',
-      item: 'Catatan perajutan untuk lot kain {lot} (single jersey, {quantity} kg)',
+      item: 'Laporan produksi rajut untuk lot kain {lot} (single jersey, {quantity} kg)',
       deadline: 'Tenggat waktu',
       message: 'Pesan',
-      privacy: 'Dokumen mill hanya terlihat oleh perusahaan Anda dan mill.',
+      privacy: 'Dokumen pabrik kain hanya terlihat oleh perusahaan Anda dan pabrik kain.',
       send: 'Kirim permintaan'
     },
     submitted: {
@@ -778,7 +778,7 @@ FOC.lang.id = {
     },
     mill: {
       doneTitle: 'Terima kasih, {name}.',
-      doneBody: '{company} telah menerima catatan perajutan.'
+      doneBody: '{company} telah menerima laporan produksi rajut.'
     },
     profile: { title: 'Profil' }
   },
@@ -1022,7 +1022,7 @@ FOC.lang.id = {
     millReplied: '{mill} mengunggah laporan produksi rajut.',
     requestSent: 'Permintaan dikirim ke {name}.',
     millRequestSent: 'Permintaan dikirim ke {name}.',
-    styleCreated: 'Berkas style dibuat.',
+    styleCreated: 'Berkas model dibuat.',
     planChanged: 'Rencana kain diubah. Pemeriksaan mandiri telah dijalankan ulang.',
     productionSaved: 'Terima kasih. Data produksi telah disimpan.',
     documentSubmitted: 'Terima kasih. Dokumen telah dikirim.',
@@ -1045,7 +1045,7 @@ FOC.lang.id = {
     learn: 'Belajar',
     glossary: 'Glosarium',
     cases: 'Pustaka kasus',
-    circles: 'Lingkar belajar',
+    circles: 'Kelompok belajar',
     company: 'Perusahaan',
     tasks: 'Tugas',
     approvals: 'Persetujuan',
@@ -1088,8 +1088,8 @@ FOC.lang.id = {
   error: {
     shipmentExists: 'Pengiriman sudah terdaftar.',
     shipmentNotReady: 'Pengiriman dapat didaftarkan setelah semua dokumen lengkap dan ketentuan terpenuhi.',
-    styleExists: 'Berkas style sudah ada.',
-    noStyle: 'Belum ada berkas style.',
+    styleExists: 'Berkas model sudah ada.',
+    noStyle: 'Belum ada berkas model.',
     planLocked: 'Rencana kain dikunci karena permintaan telah dikirim.',
     planNotIndonesia: 'Permintaan hanya dapat dikirim jika kain akan dirajut di Indonesia.',
     requestAlreadySent: 'Permintaan sudah dikirim.',

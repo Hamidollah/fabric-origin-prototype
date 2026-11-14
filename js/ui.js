@@ -592,6 +592,11 @@ FOC.ui = (function () {
       if (entry.id === 'H10') {
         return t('history.labelApprovedByProducer');
       }
+      // Sentences that involve the mill have their own wording for the
+      // importer, so the grammar is right in every language.
+      if (entry.id === 'H7' || entry.id === 'H9') {
+        return t('history.' + entry.id + 'Label', params);
+      }
     }
     return t('history.' + entry.id, params);
   }
