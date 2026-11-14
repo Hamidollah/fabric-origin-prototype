@@ -41,12 +41,9 @@
   --primary-press: #0F1F30;
   --primary-tint: #EAF0F7;
 
-  /* Brand accents from the WeaveBridge mark. Used only in specific,
-     isolated spots (the mark itself, avatars, the start screen) -
-     never swapped in for --primary's existing active/selected
-     meaning, so nothing that already relies on --primary changes. */
-  --brand-teal: #168C88;
-  --brand-teal-tint: #E6F4F3;
+  /* Copper from the WeaveBridge mark, used on avatars only - not
+     swapped in for --primary's existing active/selected meaning, so
+     nothing that already relies on --primary changes. */
   --brand-copper: #D49A70;
 
   --meets-text: #1B6B43;      --meets-bg: #E6F4EC;      /* 5.7:1 */
@@ -291,15 +288,11 @@ code {
 }
 
 .header-logo {
-  width: 1.75rem;
-  height: 1.75rem;
-  flex: 0 0 auto;
-}
-
-.header-appname {
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  white-space: nowrap;
+  height: 1.5rem;
+  width: auto;
+  max-width: 40vw;
+  object-fit: contain;
+  flex: 0 1 auto;
 }
 
 .demo-chip {

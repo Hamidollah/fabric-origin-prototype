@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#183047"/>
+  <!-- Bridge arch: deliberately separate from the letterform -->
+  <path d="M18 23 Q32 9 46 23" fill="none" stroke="#28B7AE" stroke-width="5" stroke-linecap="round"/>
+  <!-- Clear W monogram, with no crossing or interlacing -->
+  <path d="M12 27 L21.5 49 L32 34 L42.5 49 L52 27" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
