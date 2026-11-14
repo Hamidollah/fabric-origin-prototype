@@ -75,6 +75,13 @@ colours. Each has one job (`css/theme.css`):
 | Teal `#0B6E70` (darkened from the mark) | `--accent` | links, the current navigation item, focus ring | 6.0:1 |
 | Copper `#C98A64` / `#7E4A2A` for text | `--brand-copper`, `--copper-text` | people (avatar ring) and the accent of the Indonesian interface | 6.9:1 (text shade) |
 
+Where colour is used beyond text and buttons, it has a job: the
+brand line at the top of the header, the navigation strip on a light
+accent tint, done and current stages in the accent colour, the state
+of the process on a tinted band, and the possible saving as the one
+large number in green. The accent is teal for the importer and copper
+for the exporter, so the same rules give each country its own colour.
+
 Status colours appear only inside status badges, and never alone:
 check (meets the rule, complete), cross (does not meet the rule),
 question mark (unclear), empty circle (still needed), hourglass

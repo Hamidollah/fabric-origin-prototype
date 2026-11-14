@@ -376,3 +376,159 @@ a {
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------- colour */
+/*
+ * A little more colour, with a job each time: the brand line at the top,
+ * the current step and the done steps in the accent colour, the state
+ * of the process on a tinted ground, the saving as the one large number.
+ * --accent is teal in the German layer and copper in the Indonesian one,
+ * so the same rules colour each country in its own way.
+ */
+
+/* The brand line: the three colours of the mark as hard stops. */
+#app-header {
+  border-top: 3px solid transparent;
+  border-image: linear-gradient(90deg, var(--primary) 0 40%, #1A9A96 40% 80%, var(--brand-copper) 80% 100%) 1;
+  border-bottom: 1px solid var(--border);
+  border-left: 0;
+  border-right: 0;
+}
+
+/* Navigation strip on a light tint of the accent. */
+@media (min-width: 1024px) {
+  #app-sidebar:not(:empty) {
+    background: var(--accent-tint);
+    border-bottom-color: var(--border);
+  }
+
+  .sidenav-link .icon {
+    color: var(--accent);
+  }
+
+  .sidenav-link:hover {
+    background: rgba(255, 255, 255, 0.6);
+  }
+}
+
+/* Stages: done and current in the accent colour. */
+.stepper-item.is-done .stepper-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.stepper-item.is-done + .stepper-item::before {
+  background: var(--accent);
+}
+
+.stepper-item.is-current .stepper-dot {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-tint);
+}
+
+.stepper-turn.is-mine {
+  background: var(--accent);
+}
+
+.step-mark.is-done {
+  border-color: var(--meets-text);
+  background: var(--meets-text);
+}
+
+/* The state of the process: one tinted band. */
+.status-line {
+  padding: var(--s4) var(--s5);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--accent-tint);
+}
+
+
+.status-line .next-switch {
+  border-top-color: rgba(20, 37, 58, 0.15);
+}
+
+/* The order block gets a tinted head. */
+.order-block {
+  padding-top: 0;
+  overflow: hidden;
+}
+
+.order-block > .eyebrow {
+  margin: 0 calc(var(--s5) * -1) var(--s3);
+  padding: var(--s2) var(--s5);
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+/* What is at stake: the saving is the one large number on the page. */
+.stake-figure {
+  display: flex;
+  flex-direction: column;
+  margin: var(--s2) 0 var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius-control);
+  background: var(--meets-bg);
+}
+
+.stake-value {
+  color: var(--meets-text);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stake-label {
+  color: var(--meets-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Secondary buttons carry the accent quietly. */
+.btn-secondary {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.btn-secondary:active:not(:disabled) {
+  background: var(--accent-tint);
+  filter: brightness(0.95);
+}
+
+/* Course and forum: numbers and the active filter in the accent colour. */
+.list-row .step-mark:not(.is-done):not(.is-open):not(.is-locked) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.quiz-result strong {
+  color: var(--accent);
+}
+
+/* Footer on a panel, so the page clearly ends. */
+.app-footer {
+  padding: var(--s4) var(--s5);
+  border-top: 0;
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+/* Welcome page: the account cards show their country colour. */
+.account-card {
+  border-top: 3px solid var(--accent);
+}
+
+.account-card[data-account='producer'] {
+  border-top-color: var(--brand-copper);
+}
+
+.account-card-icon {
+  color: var(--accent);
+}

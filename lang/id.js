@@ -1165,6 +1165,7 @@ FOC.lang.id = {
     done: 'Selesai',
     open: 'Terbuka',
     dutyTitle: 'Yang dipertaruhkan',
+    saving: 'kemungkinan penghematan setelah biaya (perkiraan)',
     orderValue: 'Nilai faktur pesanan',
     dutyWithout: 'Bea masuk tanpa preferensi CEPA ({rate} %)',
     dutyWith: 'Bea masuk dengan preferensi CEPA ({rate} %)',

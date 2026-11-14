@@ -71,3 +71,24 @@ Known and left as it is:
 - The Indonesian layer has no Indonesian reference behind it; it is a
   proposal for the Indonesian team members.
 - German and Indonesian texts are unreviewed drafts.
+
+## Pass 4 – 14 Nov 2026, a little more colour
+
+Request: more colour, without overdoing it. Each colour got a job:
+
+| Change | Job |
+|---|---|
+| Three-colour brand line at the top of the header (navy, teal, copper as hard stops) | brand, without a coloured surface |
+| Navigation strip on a light accent tint, icons in the accent colour | shows where the navigation is |
+| Done and current stages in the accent colour (teal for the importer, copper for the exporter) | progress, and each country in its own colour |
+| State of the process on a tinted band; order block with a tinted head | the two places a user looks first |
+| Possible saving after fees as the one large number, in the "meets" green, labelled as an estimate | what the app is worth to the importer (Task 2a) |
+| Secondary buttons, active filter, course score in the accent colour | interaction, not decoration |
+| Footer on a panel | the page clearly ends |
+
+Finding in the pass: a second, bluish tint for the waiting state made
+four hues in one block. Fix: one tint for the state band.
+
+Re-check: full sweep at 1366 px and 375 px, 0 findings, no console
+error. White text on teal 6.0:1 and on copper 6.9:1; the saving in
+green on its tint 5.7:1.

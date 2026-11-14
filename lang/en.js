@@ -1192,6 +1192,7 @@ FOC.lang.en = {
     done: 'Done',
     open: 'Open',
     dutyTitle: 'What is at stake',
+    saving: 'possible saving after fees (estimate)',
     orderValue: 'Invoice value of the order',
     dutyWithout: 'Duty without CEPA preference ({rate} %)',
     dutyWith: 'Duty with CEPA preference ({rate} %)',

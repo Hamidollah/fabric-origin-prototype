@@ -1251,6 +1251,7 @@ FOC.lang.de = {
     done: 'Erledigt',
     open: 'Offen',
     dutyTitle: 'Worum es geht',
+    saving: 'mögliche Ersparnis nach Gebühren (Schätzung)',
     orderValue: 'Rechnungswert der Bestellung',
     dutyWithout: 'Zoll ohne CEPA-Präferenz ({rate} %)',
     dutyWith: 'Zoll mit CEPA-Präferenz ({rate} %)',

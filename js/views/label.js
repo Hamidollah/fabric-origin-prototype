@@ -202,6 +202,8 @@ FOC.views.label = (function () {
     return (
       '<div class="order-column">' +
       '<h3>' + t('overview.dutyTitle') + '</h3>' +
+      '<p class="stake-figure"><span class="stake-value">' + FOC.format.eur(duty - caseFee - shipFee) + '</span>' +
+      '<span class="stake-label">' + t('overview.saving') + '</span></p>' +
       '<dl class="data-list">' +
       FOC.ui.dataRow(t('overview.orderValue'), FOC.format.eur(value)) +
       FOC.ui.dataRow(t('overview.dutyWithout', { rate: legal.dutyWithoutPreference }), FOC.format.eur(duty)) +
