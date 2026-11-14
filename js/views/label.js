@@ -79,11 +79,11 @@ FOC.views.label = (function () {
   }
 
   /**
-   * The next-step card. It turns the state of the process into one
-   * sentence and at most one button, so the importer never has to work
-   * out from a table what to do.
+   * The state of the process in one sentence, with at most one link.
+   * The importer starts with the full overview (uncertainty avoidance,
+   * Task 1), so the next step is a line in it, not the whole screen.
    */
-  function nextStepCard() {
+  function statusLine() {
     var kind = FOC.rules.nextLabelStep();
     var docs = FOC.rules.docStatus();
     var shipId = md().shipment.id;
@@ -95,6 +95,8 @@ FOC.views.label = (function () {
       undecided: styleRoute(),
       request: styleRoute(),
       notMetData: styleRoute(),
+      waitEvidence: styleRoute(),
+      waitShipment: styleRoute(),
       waitExporter: '#/label/export/' + shipId,
       pack: '#/label/export/' + shipId,
       claim: '#/label/shipments'
@@ -111,12 +113,10 @@ FOC.views.label = (function () {
         ? FOC.format.date(retentionDate(ship.claimDate, md().legal.retentionImporterYears))
         : ''
     });
-
+    var ctaKey = waiting && kind !== 'waitExporter' ? 'next.openStyle' : 'next.' + kind + '.cta';
     var cta = routes[kind]
-      ? '<a class="btn ' + (waiting ? 'btn-secondary' : 'btn-primary') + '" href="' + routes[kind] + '">' +
-        t('next.' + kind + '.cta') + '</a>'
-      : kind === 'waitEvidence' || kind === 'waitShipment'
-      ? '<a class="btn btn-secondary" href="' + styleRoute() + '">' + t('next.openStyle') + '</a>'
+      ? '<a class="btn ' + (waiting ? 'btn-secondary' : 'btn-primary') + ' btn-small" href="' + routes[kind] + '">' +
+        t(ctaKey) + '</a>'
       : '';
 
     // While the other company has the turn, the demo offers the way over.
@@ -127,13 +127,101 @@ FOC.views.label = (function () {
       : '';
 
     return (
-      '<section class="next-card' + (waiting ? ' is-waiting' : '') + (kind === 'done' ? ' is-done' : '') + '">' +
+      '<section class="status-line' + (waiting ? ' is-waiting' : '') + '">' +
       '<p class="eyebrow">' + (waiting ? t('next.waiting') : kind === 'done' ? t('flow.finished') : t('next.heading')) + '</p>' +
-      '<h2>' + t('next.' + kind + '.title', { producer: esc(producer) }) + '</h2>' +
-      '<p>' + text + '</p>' +
+      '<p class="status-text"><strong>' + t('next.' + kind + '.title', { producer: esc(producer) }) + '.</strong> ' + text + '</p>' +
       (cta ? '<div class="next-actions">' + cta + '</div>' : '') +
       switchHint +
       '</section>'
+    );
+  }
+
+  /**
+   * The order being checked: where it stands (the five stages), what
+   * customs will need and who has the turn, and what is at stake.
+   */
+  function orderBlock() {
+    var d = md().demoStyle;
+    return (
+      '<section class="foc-card order-block">' +
+      '<p class="eyebrow">' + t('overview.orderEyebrow') + '</p>' +
+      '<h2><a href="' + styleRoute() + '">PO ' + esc(d.purchaseOrder) + ' · ' + esc(d.name) + '</a></h2>' +
+      '<p class="muted">' + FOC.format.number(d.quantity) + ' ' + t('unit.pcs') + ' · ' +
+      esc(md().companies[d.producer].name) + ' · ' + t(d.shipmentMonthKey) + '</p>' +
+      FOC.ui.stepper(VIEWER) +
+      '<div class="order-columns">' + readinessList() + dutyBlock() + '</div>' +
+      '</section>'
+    );
+  }
+
+  /** What the customs broker needs, row by row, with whose turn it is. */
+  function readinessList() {
+    var rows = FOC.rules.customsReadiness()
+      .map(function (r) {
+        var turn = r.done
+          ? ''
+          : '<span class="list-row-sub">' +
+            (r.owner === VIEWER
+              ? t('flow.yourTurn')
+              : t('flow.withCompany', { company: esc(md().companies.contohgarmen.name) })) +
+            (r.due ? ' · ' + t('time.due', { when: FOC.format.timePair(r.due, VIEWER) }) : '') +
+            '</span>';
+        return (
+          '<li class="list-row">' +
+          '<span class="step-mark is-' + (r.done ? 'done' : 'open') + '">' +
+          (r.done ? FOC.icon('check', 'icon-small') : '') + '</span>' +
+          '<span class="list-row-main"><span class="list-row-title">' +
+          t('overview.ready.' + r.key, { complete: r.complete, total: r.total }) + '</span>' + turn + '</span>' +
+          '<span class="list-row-end fine">' + (r.done ? t('overview.done') : t('overview.open')) + '</span>' +
+          '</li>'
+        );
+      })
+      .join('');
+    return (
+      '<div class="order-column">' +
+      '<h3>' + t('overview.readyTitle') + FOC.ui.helpLink('LC3') + '</h3>' +
+      '<p class="fine">' + t('overview.readyIntro', {
+        name: esc(md().people[md().shipment.customsBroker].name),
+        company: esc(md().companies.beispielzoll.name)
+      }) + '</p>' +
+      '<ul class="list-card">' + rows + '</ul>' +
+      '</div>'
+    );
+  }
+
+  /**
+   * What is at stake: the duty without the preference against the fees
+   * of the app. An estimate on the invoice value, and it says so.
+   */
+  function dutyBlock() {
+    var legal = md().legal;
+    var value = md().shipment.invoiceValueEur;
+    var duty = (value * legal.dutyWithoutPreference) / 100;
+    var caseFee = md().fees.caseFeeEur;
+    var shipFee = md().shipmentFee(value);
+    return (
+      '<div class="order-column">' +
+      '<h3>' + t('overview.dutyTitle') + '</h3>' +
+      '<dl class="data-list">' +
+      FOC.ui.dataRow(t('overview.orderValue'), FOC.format.eur(value)) +
+      FOC.ui.dataRow(t('overview.dutyWithout', { rate: legal.dutyWithoutPreference }), FOC.format.eur(duty)) +
+      FOC.ui.dataRow(t('overview.dutyWith', { rate: legal.dutyWithPreference }), FOC.format.eur(0)) +
+      FOC.ui.dataRow(t('overview.fees'), FOC.format.eur(caseFee + shipFee)) +
+      '</dl>' +
+      '<p class="fine">' + t('overview.feesDetail', {
+        caseFee: FOC.format.eur(caseFee),
+        shipFee: FOC.format.eur(shipFee)
+      }) + ' ' + t('overview.dutyNote') + '</p>' +
+      '</div>'
+    );
+  }
+
+  /** The newest entries of the history, so a returning user sees what changed. */
+  function activityBlock() {
+    return (
+      '<h2 class="section-title">' + t('overview.activity') + '</h2>' +
+      FOC.ui.card('', FOC.ui.historyList(VIEWER, 4) +
+        '<p class="quiet-action"><a href="' + styleRoute() + '?tab=history">' + t('overview.allActivity') + '</a></p>')
     );
   }
 
@@ -157,13 +245,16 @@ FOC.views.label = (function () {
 
     FOC.ui.shell(
       'styles',
-      FOC.ui.pageTitle(t('label.dashboard.title'), {
+      FOC.ui.pageTitle(t('overview.hello', { name: esc(md().people.anna.name.split(' ')[0]) }), {
+        sub: esc(md().companies.musterlabel.name) + ' · ' + t('overview.today', { date: FOC.format.dateLong(FOC.state.now()) }),
         actions: style()
           ? ''
           : '<a class="btn btn-primary" href="#/label/new">' + FOC.icon('plus', 'icon-small') +
             '<span>' + t('label.dashboard.newStyle') + '</span></a>'
       }) +
-        nextStepCard() +
+        statusLine() +
+        (style() ? orderBlock() + activityBlock() : '') +
+        '<h2 class="section-title">' + t('imp.allStyles') + '</h2>' +
         '<ul class="stat-row">' +
         stat('counterStyles', counters.total) +
         stat('counterMeets', counters.meets) +
@@ -171,7 +262,6 @@ FOC.views.label = (function () {
         stat('counterNotMeet', counters.notMeet) +
         stat('counterOpenItems', counters.openItems) +
         '</ul>' +
-        '<h2 class="section-title">' + t('imp.allStyles') + '</h2>' +
         table +
         '<p class="fine">' + t('common.importerResponsible') + '</p>'
     );

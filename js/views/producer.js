@@ -57,10 +57,7 @@ FOC.views.producer = (function () {
     if (id === 'shipment' || id === 'E4') {
       return '#/producer/shipment';
     }
-    if (item && item.state === 'awaitingApproval') {
-      return '#/producer/approval/' + id;
-    }
-    if (item && item.state === 'complete') {
+    if (item && (item.state === 'complete' || item.state === 'awaitingApproval')) {
       return '#/producer/details';
     }
     if (id === 'E5' && item && item.state === 'needed') {
@@ -160,9 +157,12 @@ FOC.views.producer = (function () {
       }
       cta = button('#/producer/upload/' + next.id + '/confirm', t('mobile.submitted.uploadNewVersion'));
     } else if (next.kind === 'approval') {
-      title = t('exp.next.approval.title');
-      text = t('exp.next.approval.text', { count: next.count });
-      cta = button('#/producer/approvals', t('exp.next.approval.cta'));
+      // The staff member cannot approve: the owner has the turn.
+      eyebrow = t('next.waiting');
+      cls = ' is-waiting';
+      title = t('owner.waitTitle', { name: FOC.ui.greetingName('budi') });
+      text = t('owner.waitText', { count: next.count });
+      extra = switchUserHint('budi');
     } else if (next.kind === 'notMet') {
       title = t('exp.next.notMet.title');
       text = t('exp.next.notMet.text', { importer: md().companies.musterlabel.name });
@@ -207,6 +207,17 @@ FOC.views.producer = (function () {
     );
   }
 
+  /** The demo's way from one person of the company to the other. */
+  function switchUserHint(userKey) {
+    var person = md().people[userKey];
+    return (
+      '<p class="next-switch">' + FOC.icon('info', 'icon-small') + '<span>' +
+      t('owner.demoSwitch', { name: esc(person.name) }) + ' ' +
+      '<a href="#/signin/producer?user=' + userKey + '">' + t('owner.switchCta', { name: esc(person.firstName) }) +
+      '</a></span></p>'
+    );
+  }
+
   var STATE_BADGE = {
     open: 'needed',
     done: 'complete',
@@ -215,6 +226,23 @@ FOC.views.producer = (function () {
     waitingApproval: 'awaitingApproval',
     waitingMill: 'requested'
   };
+
+  /**
+   * For a document: who will see it and whether the owner approves it.
+   * The exporter should know this before uploading, not after.
+   */
+  function stepMeta(id) {
+    var def = md().itemDefs[id];
+    if (!def) {
+      return t('exp.meta.data');
+    }
+    var item = FOC.rules.item(id);
+    var approval = def.needsApproval && !!demo().approvalSetting.contohgarmen;
+    return t('exp.meta.doc', {
+      visibility: t('visibility.' + item.visibility),
+      approval: approval ? t('exp.meta.approvalYes') : t('exp.meta.approvalNo')
+    });
+  }
 
   function stepGroup(steps, group) {
     var rows = steps
@@ -228,7 +256,7 @@ FOC.views.producer = (function () {
           (st.state === 'done' ? FOC.icon('check', 'icon-small') : locked ? FOC.icon('lock', 'icon-small') : '') +
           '</span>' +
           '<span class="list-row-main"><span class="list-row-title">' + stepTitle(st.id) + '</span>' +
-          (locked ? '<span class="list-row-sub">' + t(st.lockKey) + '</span>' : '') + '</span>' +
+          '<span class="list-row-sub">' + (locked ? t(st.lockKey) : stepMeta(st.id)) + '</span></span>' +
           '<span class="list-row-end">' +
           FOC.ui.badge(STATE_BADGE[st.state], t('exp.state.' + st.state)) +
           (locked ? '' : FOC.icon('chevronRight', 'icon-small row-chevron')) + '</span>';
@@ -733,7 +761,6 @@ FOC.views.producer = (function () {
    */
   function renderApprovals() {
     var pending = FOC.rules.pendingApprovals();
-    var budi = md().people.budi;
     var on = !!demo().approvalSetting.contohgarmen;
 
     var list = pending.length
@@ -761,7 +788,8 @@ FOC.views.producer = (function () {
         sub: pending.length ? t('mobile.approvals.count', { count: pending.length }) : ''
       }) +
         list +
-        FOC.ui.notice(t('exp.approvals.demoNote', { name: esc(budi.name) })) +
+        FOC.ui.notice(t('owner.privateList')) +
+        (pending.length ? '' : switchUserHint('dewi')) +
         '<p class="quiet-action"><a href="#/producer/company">' + t('exp.approvals.settingLink') + '</a></p>',
       { narrow: true }
     );
@@ -805,7 +833,7 @@ FOC.views.producer = (function () {
     document.getElementById('btn-approve').addEventListener('click', function () {
       var res = FOC.actions.decideApproval(itemId, 'approve', null, FOC.i18n.current);
       if (FOC.ui.showActionResult(res, t('toast.approved'))) {
-        FOC.router.navigate(FOC.rules.pendingApprovals().length ? '#/producer/approvals' : HOME);
+        FOC.router.navigate('#/producer/approvals');
       }
     });
 
@@ -841,7 +869,7 @@ FOC.views.producer = (function () {
           if (!FOC.ui.showActionResult(FOC.actions.decideApproval(itemId, 'return', comment, lang), t('toast.returned'))) {
             return false;
           }
-          FOC.router.navigate(HOME);
+          FOC.router.navigate('#/producer/approvals');
           return true;
         }
       });
@@ -983,8 +1011,7 @@ FOC.views.producer = (function () {
               (e5.state === 'returned' ? 'confirm' : 'choose') + '">' + FOC.icon('upload', 'icon-small') +
               '<span>' + t('exp.next.E5.cta') + '</span></a></div>'
             : e5.state === 'awaitingApproval'
-            ? '<div class="card-actions"><a class="btn btn-primary" href="#/producer/approval/E5">' +
-              t('exp.next.approval.cta') + '</a></div>'
+            ? switchUserHint('budi')
             : '')
         : FOC.ui.notice(t('exp.lock.needE4'), 'lock'),
       s.actualProduction ? '' : 'is-muted'
@@ -1054,7 +1081,7 @@ FOC.views.producer = (function () {
           (hasDoc
             ? '<button type="button" class="btn btn-secondary btn-small" data-view-doc="' + id + '">' + t('common.view') + '</button>'
             : '') +
-          (FOC.rules.canWithdraw(id, VIEWER)
+          (FOC.rules.canWithdraw(id, VIEWER) && !FOC.ui.isOwner()
             ? '<button type="button" class="btn btn-secondary btn-small" data-withdraw="' + id + '">' + t('doc.withdraw') + '</button>'
             : '') +
           '</div></li>'
@@ -1063,7 +1090,7 @@ FOC.views.producer = (function () {
       .join('');
 
     FOC.ui.shell(
-      'tasks',
+      FOC.ui.isOwner() ? 'details' : 'tasks',
       FOC.ui.pageTitle(md().demoStyle.name, { sub: esc(md().demoStyle.id) + ' · ' + esc(md().companies.musterlabel.name) }) +
         FOC.ui.resultCards(VIEWER) +
         '<h2 class="section-title">' + t('rule.documents') + '</h2>' +
@@ -1071,7 +1098,9 @@ FOC.views.producer = (function () {
         '<p class="fine">' + t('doc.withdrawHint') + '</p>' +
         '<h2 class="section-title">' + t('history.title') + '</h2>' +
         FOC.ui.card('', FOC.ui.historyList(VIEWER)),
-      { back: HOME, backLabel: t('nav.tasks') }
+      FOC.ui.isOwner()
+        ? { back: '#/producer/approvals', backLabel: t('nav.approvals') }
+        : { back: HOME, backLabel: t('nav.tasks') }
     );
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-view-doc]'), function (btn) {

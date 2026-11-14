@@ -373,6 +373,9 @@ FOC.actions = (function () {
    */
   function decideApproval(itemId, decision, commentText, commentLang) {
     var it = demo().items[itemId];
+    if (!FOC.ui.isOwner()) {
+      return fail('error.ownerOnly');
+    }
     if (!it || it.state !== 'awaitingApproval') {
       return fail('error.nothingToApprove');
     }
@@ -406,6 +409,9 @@ FOC.actions = (function () {
    * because it was submitted expecting an approval step.
    */
   function setApprovalSetting(on) {
+    if (!FOC.ui.isOwner()) {
+      return fail('error.ownerOnly');
+    }
     demo().approvalSetting.contohgarmen = !!on;
     FOC.state.addHistory('HX_approvalSetting', 'budi', { on: !!on });
     return ok();
@@ -503,7 +509,7 @@ FOC.actions = (function () {
     if (!text || !text.trim()) {
       return fail('error.emptyPost');
     }
-    var person = FOC.mockData.personaPerson(persona);
+    var person = FOC.ui.currentPerson();
     demo().posts.push({
       threadId: threadId,
       author: person ? person.key : null,

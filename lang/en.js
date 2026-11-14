@@ -982,6 +982,12 @@ FOC.lang.en = {
   },
 
   exp: {
+    meta: {
+      data: 'Data you enter yourself. The importer sees the countries, not the name of your mill.',
+      doc: 'Visible to: {visibility}. Owner approval: {approval}.',
+      approvalYes: 'yes',
+      approvalNo: 'no'
+    },
     approvalCount: '{count} waiting for approval',
     empty: {
       title: 'No request yet',
@@ -1116,6 +1122,7 @@ FOC.lang.en = {
   },
 
   error: {
+    ownerOnly: 'Only the owner can do this.',
     shipmentExists: 'The shipment is already registered.',
     shipmentNotReady: 'The shipment can be registered once all documents are complete and the rule is met.',
     styleExists: 'The style file already exists.',
@@ -1147,5 +1154,49 @@ FOC.lang.en = {
     emptyPost: 'Please write something before you post.',
     notInPrototype: 'Not part of the prototype.',
     requiredField: 'Please fill in this field.'
-  }
+  },
+
+  owner: {
+    navDetails: 'Documents',
+    whoSignsIn: 'Who is signing in?',
+    does: {
+      dewi: 'Enters the production data, uploads the documents, prepares the shipment.',
+      budi: 'Approves or returns documents before they are shared with the customer.'
+    },
+    waitTitle: 'Waiting for {name}',
+    waitText: '{count} document(s) wait for the owner\'s approval. They count only after he has approved them.',
+    demoSwitch: 'In this demo you can also play {name}.',
+    switchCta: 'Sign in as {name}',
+    privateList: 'Only you see this list. Your decision goes to your colleague, not to the customer.',
+    switchOwnerOnly: 'Changed only by the owner.'
+  },
+
+  overview: {
+    hello: 'Hello, {name}',
+    today: 'Demo date: {date}',
+    orderEyebrow: 'Order being checked',
+    readyTitle: 'Ready for customs?',
+    readyIntro: 'What your customs broker ({name}, {company}) needs for the duty claim.',
+    ready: {
+      rule: 'Rule self-check shows "meets the rule"',
+      evidence: 'Evidence from the producer and the mill ({complete} of {total} complete)',
+      production: 'Actual production confirmed by the exporter',
+      invoice: 'Commercial invoice with the statement on origin',
+      pack: 'Evidence pack created for the customs broker',
+      claim: 'Claim date recorded'
+    },
+    done: 'Done',
+    open: 'Open',
+    dutyTitle: 'What is at stake',
+    orderValue: 'Invoice value of the order',
+    dutyWithout: 'Duty without CEPA preference ({rate} %)',
+    dutyWith: 'Duty with CEPA preference ({rate} %)',
+    fees: 'Fees of this app',
+    feesDetail: 'Fees: {caseFee} for the style case and {shipFee} when you use the evidence for a duty claim.',
+    dutyNote:
+      'Estimate on the invoice value. The customs value can differ, and the preference applies only if customs ' +
+      'accepts the claim. Not a legal statement.',
+    activity: 'What happened last',
+    allActivity: 'Show the full history'
+  },
 };

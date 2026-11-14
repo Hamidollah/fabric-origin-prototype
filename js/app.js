@@ -19,6 +19,14 @@ window.FOC = window.FOC || {};
 
 FOC.app = (function () {
   var ACCOUNTS = ['label', 'producer'];
+  /** Screens of the exporter's staff member; the owner does not work in them. */
+  var STAFF_ROUTES = [
+    '#/producer/tasks',
+    '#/producer/production',
+    '#/producer/upload',
+    '#/producer/mill-request',
+    '#/producer/shipment'
+  ];
 
   function registerRoutes() {
     FOC.views.start.registerRoutes();
@@ -42,7 +50,26 @@ FOC.app = (function () {
     if (ACCOUNTS.indexOf(first) === -1) {
       return null;
     }
-    return FOC.state.get('persona') === first ? null : '#/signin/' + first;
+    if (FOC.state.get('persona') !== first) {
+      return '#/signin/' + first;
+    }
+    // Inside the exporter's company, each person has their own screens:
+    // the owner approves, the staff member collects the evidence.
+    if (first === 'producer') {
+      var path = hash.split('?')[0];
+      var owner = FOC.ui.isOwner();
+      var isApproval = path.indexOf('#/producer/approval') === 0;
+      var isStaffScreen = STAFF_ROUTES.some(function (r) {
+        return path.indexOf(r) === 0;
+      });
+      if (owner && isStaffScreen) {
+        return '#/producer/approvals';
+      }
+      if (!owner && isApproval) {
+        return '#/producer/tasks';
+      }
+    }
+    return null;
   }
 
   /** Re-renders header, navigation and the current screen, e.g. after a language change. */
@@ -92,8 +119,13 @@ FOC.app = (function () {
     if (params.lang) {
       FOC.i18n.setLanguage(params.lang);
     }
+    // ?persona=owner is a shortcut for the exporter's owner.
+    if (params.persona === 'owner') {
+      params.persona = 'producer';
+      params.user = 'budi';
+    }
     if (ACCOUNTS.indexOf(params.persona) !== -1) {
-      FOC.state.set('persona', params.persona);
+      FOC.state.update({ persona: params.persona, user: params.user === 'budi' ? 'budi' : null });
       if (!window.location.hash || window.location.hash === '#/start') {
         window.location.hash = FOC.ui.homeRoute(params.persona);
       }

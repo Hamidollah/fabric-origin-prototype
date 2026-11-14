@@ -25,7 +25,7 @@ FOC.config = {
    * prototype with demo data, so a clean start is always correct.
    */
   stateStorageKey: 'foc-state',
-  stateVersion: 5,
+  stateVersion: 6,
 
   /** How long an Undo stays available in a toast. */
   undoWindowMs: 6000,

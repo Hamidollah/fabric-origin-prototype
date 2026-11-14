@@ -180,9 +180,11 @@ FOC.views.shared = (function () {
       t('company.ownerApprovalTitle'),
       '<label class="switch-row">' +
         '<span>' + t('company.ownerApprovalExplain') + '</span>' +
-        '<input type="checkbox" role="switch" class="switch" id="approval-switch"' + (on ? ' checked' : '') + ' />' +
+        '<input type="checkbox" role="switch" class="switch" id="approval-switch"' + (on ? ' checked' : '') +
+        (FOC.ui.isOwner() ? '' : ' disabled') + ' />' +
         '</label>' +
-        '<p class="fine">' + t('company.ownerApprovalEffect') + '</p>'
+        '<p class="fine">' + t('company.ownerApprovalEffect') +
+        (FOC.ui.isOwner() ? '' : ' ' + t('owner.switchOwnerOnly')) + '</p>'
     );
   }
 

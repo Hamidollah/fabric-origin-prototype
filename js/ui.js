@@ -46,8 +46,35 @@ FOC.ui = (function () {
     return FOC.mockData.companies[p === 'label' ? 'musterlabel' : 'contohgarmen'];
   }
 
+  /**
+   * The person who is signed in. The exporter's company has two users:
+   * Dewi (export staff) and Budi (the owner, who approves documents).
+   */
+  function currentUser() {
+    var p = persona();
+    if (!p) {
+      return null;
+    }
+    if (p === 'producer') {
+      return FOC.state.get('user') === 'budi' ? 'budi' : 'dewi';
+    }
+    return 'anna';
+  }
+
+  function currentPerson() {
+    var key = currentUser();
+    return key ? FOC.mockData.people[key] : null;
+  }
+
+  function isOwner() {
+    return currentUser() === 'budi';
+  }
+
   function homeRoute(p) {
-    return p === 'label' ? '#/label/dashboard' : '#/producer/tasks';
+    if (p === 'label') {
+      return '#/label/dashboard';
+    }
+    return isOwner() ? '#/producer/approvals' : '#/producer/tasks';
   }
 
   // -------------------------------------------------------------- header
@@ -67,7 +94,7 @@ FOC.ui = (function () {
 
     var accountHtml = '';
     if (p) {
-      var person = FOC.mockData.personaPerson(p);
+      var person = currentPerson();
       var company = accountCompany(p);
       accountHtml =
         '<div class="menu-wrap">' +
@@ -187,7 +214,7 @@ FOC.ui = (function () {
   /** Signing out discards an unfinished upload and returns to the start. */
   function signOut() {
     FOC.actions.cancelDraft();
-    FOC.state.set('persona', null);
+    FOC.state.update({ persona: null, user: null });
     FOC.router.navigate('#/start');
   }
 
@@ -201,7 +228,7 @@ FOC.ui = (function () {
       destructive: true,
       onConfirm: function () {
         FOC.state.reset();
-        FOC.state.set('persona', null);
+        FOC.state.update({ persona: null, user: null });
         FOC.router.navigate('#/start');
         FOC.app.rerender();
         toast(t('auth.resetDone'));
@@ -220,8 +247,9 @@ FOC.ui = (function () {
       { key: 'company', icon: 'building', route: '#/label/company', labelKey: 'nav.profile' }
     ],
     producer: [
-      { key: 'tasks', icon: 'listChecks', route: '#/producer/tasks' },
-      { key: 'approvals', icon: 'shieldCheck', route: '#/producer/approvals' },
+      { key: 'tasks', icon: 'listChecks', route: '#/producer/tasks', staffOnly: true },
+      { key: 'approvals', icon: 'shieldCheck', route: '#/producer/approvals', ownerOnly: true },
+      { key: 'details', icon: 'folder', route: '#/producer/details', ownerOnly: true, labelKey: 'owner.navDetails' },
       { key: 'learn', icon: 'bookOpen', route: '#/producer/learn' },
       { key: 'circles', icon: 'users', route: '#/producer/circles', shortKey: 'shell.circlesShort' },
       { key: 'company', icon: 'building', route: '#/producer/company', labelKey: 'nav.profile' }
@@ -242,10 +270,15 @@ FOC.ui = (function () {
       return;
     }
     var pending = p === 'producer' ? FOC.rules.pendingApprovals().length : 0;
+    var owner = isOwner();
 
     // The tab bar has room for one short word per item.
     function items(cls, short) {
       return NAV[p]
+        .filter(function (l) {
+          // The owner approves; the staff member works through the tasks.
+          return owner ? !l.staffOnly : !l.ownerOnly;
+        })
         .map(function (l) {
           var active = l.key === activeKey;
           var count = l.key === 'approvals' && pending
@@ -510,7 +543,7 @@ FOC.ui = (function () {
    * producer approved it. A return is an internal matter of the
    * producer's company.
    */
-  function historyList(viewer) {
+  function historyList(viewer, limit) {
     var entries = (FOC.state.get('demo.history') || []).filter(function (h) {
       if (viewer !== 'label') {
         return true;
@@ -533,6 +566,7 @@ FOC.ui = (function () {
       entries
         .slice()
         .reverse()
+        .slice(0, limit || entries.length)
         .map(function (h) {
           return (
             '<li class="history-item">' +
@@ -828,6 +862,9 @@ FOC.ui = (function () {
     persona: persona,
     isNarrow: isNarrow,
     accountCompany: accountCompany,
+    currentUser: currentUser,
+    currentPerson: currentPerson,
+    isOwner: isOwner,
     homeRoute: homeRoute,
 
     renderHeader: renderHeader,

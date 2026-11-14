@@ -906,6 +906,13 @@ FOC.lang.id = {
   },
 
   exp: {
+    // REVIEW
+    meta: {
+      data: 'Data yang Anda isi sendiri. Importir melihat negaranya, bukan nama pabrik kain Anda.',
+      doc: 'Terlihat oleh: {visibility}. Persetujuan pemilik: {approval}.',
+      approvalYes: 'ya',
+      approvalNo: 'tidak'
+    },
     approvalCount: '{count} menunggu persetujuan',
     empty: {
       title: 'Belum ada permintaan',
@@ -1086,6 +1093,7 @@ FOC.lang.id = {
   },
 
   error: {
+    ownerOnly: 'Hanya pemilik yang dapat melakukan ini.',
     shipmentExists: 'Pengiriman sudah terdaftar.',
     shipmentNotReady: 'Pengiriman dapat didaftarkan setelah semua dokumen lengkap dan ketentuan terpenuhi.',
     styleExists: 'Berkas model sudah ada.',
@@ -1115,5 +1123,51 @@ FOC.lang.id = {
     emptyPost: 'Mohon tulis sesuatu sebelum memposting.',
     notInPrototype: 'Bukan bagian dari prototipe.',
     requiredField: 'Mohon isi kolom ini.'
-  }
+  },
+
+  // REVIEW - draft, to be checked by the Indonesian members
+  owner: {
+    navDetails: 'Dokumen',
+    whoSignsIn: 'Siapa yang masuk?',
+    does: {
+      dewi: 'Mengisi data produksi, mengunggah dokumen, menyiapkan pengiriman.',
+      budi: 'Menyetujui atau mengembalikan dokumen sebelum dibagikan kepada pelanggan.'
+    },
+    waitTitle: 'Menunggu {name}',
+    waitText: '{count} dokumen menunggu persetujuan pemilik. Dokumen baru dihitung setelah disetujui.',
+    demoSwitch: 'Dalam demo ini Anda juga dapat memerankan {name}.',
+    switchCta: 'Masuk sebagai {name}',
+    privateList: 'Hanya Anda yang melihat daftar ini. Keputusan Anda dikirim kepada rekan Anda, bukan kepada pelanggan.',
+    switchOwnerOnly: 'Hanya dapat diubah oleh pemilik.'
+  },
+
+  // REVIEW - draft, to be checked by the Indonesian members
+  overview: {
+    hello: 'Halo, {name}',
+    today: 'Tanggal demo: {date}',
+    orderEyebrow: 'Pesanan yang sedang diperiksa',
+    readyTitle: 'Siap untuk bea cukai?',
+    readyIntro: 'Yang dibutuhkan agen kepabeanan Anda ({name}, {company}) untuk klaim tarif preferensi.',
+    ready: {
+      rule: 'Pemeriksaan mandiri menunjukkan "memenuhi ketentuan"',
+      evidence: 'Bukti dari produsen dan pabrik kain ({complete} dari {total} lengkap)',
+      production: 'Produksi aktual dikonfirmasi oleh eksportir',
+      invoice: 'Faktur komersial dengan pernyataan asal barang',
+      pack: 'Paket bukti dibuat untuk agen kepabeanan',
+      claim: 'Tanggal klaim dicatat'
+    },
+    done: 'Selesai',
+    open: 'Terbuka',
+    dutyTitle: 'Yang dipertaruhkan',
+    orderValue: 'Nilai faktur pesanan',
+    dutyWithout: 'Bea masuk tanpa preferensi CEPA ({rate} %)',
+    dutyWith: 'Bea masuk dengan preferensi CEPA ({rate} %)',
+    fees: 'Biaya aplikasi ini',
+    feesDetail: 'Biaya: {caseFee} untuk kasus model dan {shipFee} bila Anda menggunakan bukti untuk klaim tarif preferensi.',
+    dutyNote:
+      'Perkiraan berdasarkan nilai faktur. Nilai pabean dapat berbeda, dan preferensi hanya berlaku jika bea cukai ' +
+      'menerima klaim. Bukan pernyataan hukum.',
+    activity: 'Yang terakhir terjadi',
+    allActivity: 'Tampilkan seluruh riwayat'
+  },
 };

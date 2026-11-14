@@ -898,6 +898,13 @@ FOC.lang.de = {
   },
 
   exp: {
+    // REVIEW
+    meta: {
+      data: 'Daten, die Sie selbst eintragen. Der Einführer sieht die Länder, nicht den Namen Ihres Stoffherstellers.',
+      doc: 'Sichtbar für: {visibility}. Freigabe durch den Inhaber: {approval}.',
+      approvalYes: 'ja',
+      approvalNo: 'nein'
+    },
     approvalCount: '{count} warten auf Freigabe',
     empty: {
       title: 'Noch keine Anfrage',
@@ -1033,6 +1040,7 @@ FOC.lang.de = {
   },
 
   error: {
+    ownerOnly: 'Das kann nur der Inhaber.',
     shipmentExists: 'Die Sendung ist bereits angemeldet.',
     shipmentNotReady: 'Die Sendung kann angemeldet werden, sobald alle Dokumente vollständig sind und die Regel erfüllt ist.',
     styleExists: 'Die Artikelakte gibt es schon.',
@@ -1202,5 +1210,51 @@ FOC.lang.de = {
     profile: {
       title: 'Profil'
     }
-  }
+  },
+
+  // REVIEW
+  owner: {
+    navDetails: 'Dokumente',
+    whoSignsIn: 'Wer meldet sich an?',
+    does: {
+      dewi: 'Trägt die Produktionsdaten ein, lädt die Dokumente hoch, bereitet die Sendung vor.',
+      budi: 'Gibt Dokumente frei oder zurück, bevor sie mit dem Kunden geteilt werden.'
+    },
+    waitTitle: 'Wartet auf {name}',
+    waitText: '{count} Dokument(e) warten auf die Freigabe durch den Inhaber. Sie zählen erst nach seiner Freigabe.',
+    demoSwitch: 'In dieser Demo können Sie auch {name} spielen.',
+    switchCta: 'Als {name} anmelden',
+    privateList: 'Nur Sie sehen diese Liste. Ihre Entscheidung geht an Ihre Kollegin, nicht an den Kunden.',
+    switchOwnerOnly: 'Nur der Inhaber kann das ändern.'
+  },
+
+  // REVIEW
+  overview: {
+    hello: 'Hallo, {name}',
+    today: 'Demo-Datum: {date}',
+    orderEyebrow: 'Bestellung in Prüfung',
+    readyTitle: 'Bereit für den Zoll?',
+    readyIntro: 'Was Ihr Zollagent ({name}, {company}) für den Präferenzantrag braucht.',
+    ready: {
+      rule: 'Selbstprüfung zeigt „erfüllt die Regel“',
+      evidence: 'Nachweise von Produzent und Stoffhersteller ({complete} von {total} vollständig)',
+      production: 'Tatsächliche Produktion vom Ausführer bestätigt',
+      invoice: 'Handelsrechnung mit der Erklärung zum Ursprung',
+      pack: 'Nachweispaket für den Zollagenten erstellt',
+      claim: 'Antragsdatum erfasst'
+    },
+    done: 'Erledigt',
+    open: 'Offen',
+    dutyTitle: 'Worum es geht',
+    orderValue: 'Rechnungswert der Bestellung',
+    dutyWithout: 'Zoll ohne CEPA-Präferenz ({rate} %)',
+    dutyWith: 'Zoll mit CEPA-Präferenz ({rate} %)',
+    fees: 'Gebühren dieser App',
+    feesDetail: 'Gebühren: {caseFee} für den Artikelfall und {shipFee}, wenn Sie die Nachweise für einen Präferenzantrag nutzen.',
+    dutyNote:
+      'Schätzung auf Basis des Rechnungswerts. Der Zollwert kann abweichen, und die Präferenz gilt nur, wenn der ' +
+      'Zoll den Antrag anerkennt. Keine rechtliche Aussage.',
+    activity: 'Was zuletzt passiert ist',
+    allActivity: 'Gesamten Verlauf anzeigen'
+  },
 };

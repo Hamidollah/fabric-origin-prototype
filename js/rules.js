@@ -561,6 +561,37 @@ FOC.rules = (function () {
     return { kind: allDone ? 'done' : 'none' };
   }
 
+  /**
+   * "Customs readiness": everything the importer's customs broker needs
+   * for the duty claim, in the order it comes about. Each row says
+   * whether it is done and, if not, which company has the turn.
+   */
+  function customsReadiness() {
+    var s = style();
+    var ship = demo().shipment;
+    var requested = !!(s && s.request);
+    var docs = docStatus();
+    return [
+      {
+        key: 'rule',
+        done: !!s && ruleResult('label').result === MEETS,
+        owner: requested ? 'producer' : 'label'
+      },
+      {
+        key: 'evidence',
+        done: docs.state === 'complete',
+        owner: requested ? 'producer' : 'label',
+        due: requested && docs.state !== 'complete' ? s.request.dueAt : null,
+        complete: docs.complete,
+        total: docs.total
+      },
+      { key: 'production', done: !!(s && s.actualProduction), owner: 'producer' },
+      { key: 'invoice', done: isComplete('E5'), owner: 'producer' },
+      { key: 'pack', done: packCreated(), owner: 'label' },
+      { key: 'claim', done: !!(ship && ship.claimDate), owner: 'label' }
+    ];
+  }
+
   /** Dashboard counters for the importer's overview. */
   function dashboardCounters(rows) {
     var counters = { total: rows.length, meets: 0, unclear: 0, notMeet: 0, openItems: 0 };
@@ -621,6 +652,7 @@ FOC.rules = (function () {
     producerSteps: producerSteps,
     nextProducerStep: nextProducerStep,
 
+    customsReadiness: customsReadiness,
     dashboardCounters: dashboardCounters,
     nextDeadline: nextDeadline
   };

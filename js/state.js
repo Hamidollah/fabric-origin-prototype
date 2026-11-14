@@ -84,6 +84,8 @@ FOC.state = (function () {
       // Which of the two company accounts is signed in:
       // 'label' (German importer), 'producer' (Indonesian exporter) or null.
       persona: null,
+      // Which person of that company: 'anna', 'dewi' or 'budi' (the owner).
+      user: null,
       demo: freshDemo(preset)
     };
   }
@@ -97,12 +99,44 @@ FOC.state = (function () {
     }
   }
 
+  /**
+   * Two stores, on purpose:
+   *  - localStorage holds the demo data. Every window of the browser
+   *    shares it, so an importer window and an exporter window side by
+   *    side show the same process.
+   *  - sessionStorage holds who is signed in and the language. It
+   *    belongs to ONE window, so each window can be a different person.
+   */
+  var SESSION_KEY = FOC.config.stateStorageKey + '-session';
+  var SESSION_FIELDS = ['persona', 'user', 'lang'];
+
   function writeStorage(data) {
     try {
-      window.localStorage.setItem(FOC.config.stateStorageKey, JSON.stringify(data));
-      return true;
+      window.localStorage.setItem(
+        FOC.config.stateStorageKey,
+        JSON.stringify({ version: data.version, specVersion: data.specVersion, demo: data.demo })
+      );
     } catch (err) {
       return false;
+    }
+    try {
+      var session = {};
+      SESSION_FIELDS.forEach(function (k) {
+        session[k] = data[k];
+      });
+      window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    } catch (err2) {
+      // No session storage: the sign-in simply does not survive a reload.
+    }
+    return true;
+  }
+
+  function readSession() {
+    try {
+      var raw = window.sessionStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (err) {
+      return {};
     }
   }
 
@@ -110,9 +144,27 @@ FOC.state = (function () {
 
   if (!current || current.version !== FOC.config.stateVersion) {
     current = defaultState('A');
-    if (!writeStorage(current)) {
-      usingMemoryFallback = true;
+  } else {
+    var session = readSession();
+    current.lang = session.lang || 'en';
+    current.persona = session.persona || null;
+    current.user = session.user || null;
+  }
+  if (!writeStorage(current)) {
+    usingMemoryFallback = true;
+  }
+
+  /**
+   * Another window changed the demo data: take its version over. The
+   * sign-in and language of THIS window stay as they are.
+   */
+  function syncFromOtherWindow() {
+    var stored = readStorage();
+    if (!stored || stored.version !== FOC.config.stateVersion || !stored.demo) {
+      return false;
     }
+    current.demo = stored.demo;
+    return true;
   }
 
   function persist() {
@@ -251,11 +303,13 @@ FOC.state = (function () {
       notify();
     },
 
-    /** Applies a start point: resets all demo data, keeps the language. */
+    /** Applies a start point: resets all demo data, keeps language and sign-in. */
     applyPreset: function (letter) {
-      var lang = current.lang;
+      var keep = { lang: current.lang, persona: current.persona, user: current.user };
       current = defaultState(letter);
-      current.lang = lang;
+      current.lang = keep.lang;
+      current.persona = keep.persona;
+      current.user = keep.user;
       FOC.presets.build(letter);
       persist();
       notify();
@@ -273,6 +327,8 @@ FOC.state = (function () {
         });
       };
     },
+
+    syncFromOtherWindow: syncFromOtherWindow,
 
     isUsingMemoryFallback: function () {
       return usingMemoryFallback;

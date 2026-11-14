@@ -36,7 +36,7 @@ FOC.views.start = (function () {
 
   function render() {
     if (FOC.state.get('persona')) {
-      FOC.state.set('persona', null);
+      FOC.state.update({ persona: null, user: null });
     }
 
     var memoryNotice = FOC.state.isUsingMemoryFallback()
@@ -113,8 +113,24 @@ FOC.views.start = (function () {
       FOC.router.navigate('#/start');
       return;
     }
-    var person = FOC.mockData.personaPerson(p);
+    // The exporter's company has two users. ?user=budi preselects the owner.
+    var users = p === 'producer' ? ['dewi', 'budi'] : ['anna'];
+    var asked = FOC.router.queryParam('user');
+    var userKey = users.indexOf(asked) !== -1 ? asked : users[0];
+    var person = FOC.mockData.people[userKey];
     var company = FOC.ui.accountCompany(p);
+
+    var userChoice = users.length > 1
+      ? '<fieldset class="choice-group"><legend>' + t('owner.whoSignsIn') + '</legend>' +
+        users.map(function (key) {
+          var u = FOC.mockData.people[key];
+          return '<label class="choice"><input type="radio" name="signin-user" value="' + key + '"' +
+            (key === userKey ? ' checked' : '') + ' />' +
+            '<span><strong>' + esc(u.name) + '</strong>, ' + t(u.roleKey) + '<br />' +
+            '<span class="fine">' + t('owner.does.' + key) + '</span></span></label>';
+        }).join('') +
+        '</fieldset>'
+      : '';
 
     bare(
       '<div class="signin">' +
@@ -126,6 +142,7 @@ FOC.views.start = (function () {
         '<p class="muted">' + esc(company.name) + '</p></div>' +
         '</div>' +
         '<form id="signin-form" novalidate>' +
+        userChoice +
         '<div class="field">' +
         '<label for="signin-email">' + t('auth.email') + '</label>' +
         '<input type="email" id="signin-email" value="' + esc(person.email) + '" autocomplete="off" />' +
@@ -144,8 +161,15 @@ FOC.views.start = (function () {
 
     document.getElementById('signin-form').addEventListener('submit', function (evt) {
       evt.preventDefault();
-      FOC.state.set('persona', p);
+      FOC.state.update({ persona: p, user: userKey });
       FOC.router.navigate(FOC.ui.homeRoute(p));
+    });
+
+    // Choosing the other person re-renders the form with their data.
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="signin-user"]'), function (radio) {
+      radio.addEventListener('change', function () {
+        FOC.router.navigate('#/signin/' + p + '?user=' + radio.value);
+      });
     });
   }
 
