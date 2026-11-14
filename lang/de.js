@@ -462,6 +462,7 @@ FOC.lang.de = {
     source: 'Quelle',
     related: 'Verwandte Karten',
     contentNote: 'Inhalt zur Selbstprüfung, keine Rechtsberatung.',
+    notTranslated: 'Dieser Text liegt noch nicht in Ihrer Sprache vor. Er wird auf Englisch angezeigt.',
     tag: { ch61: 'Kapitel 61', ch62: 'Kapitel 62', procedures: 'Verfahren' }
   },
 
@@ -530,7 +531,10 @@ FOC.lang.de = {
     // REVIEW
     thread1: { title: 'In Majalaya aus importiertem Garn gestrickt – ist die Regel erfüllt?' },
     thread2: { title: 'Unser Zollagent fragt nach der Erklärung zum Ursprung' },
-    thread3: { title: 'Reicht ein Logo-Druck für die Druck-Regel?' }
+    thread3: { title: 'Reicht ein Logo-Druck für die Druck-Regel?' },
+    // REVIEW
+    thread4: { title: 'Wie lange bewahren wir die Erklärung zum Ursprung auf?' },
+    thread5: { title: 'Was uns geholfen hat: Wertangaben vor der Bestellung anfragen' }
   },
 
   style: {
@@ -1256,5 +1260,108 @@ FOC.lang.de = {
       'Zoll den Antrag anerkennt. Keine rechtliche Aussage.',
     activity: 'Was zuletzt passiert ist',
     allActivity: 'Gesamten Verlauf anzeigen'
+  },
+
+  // REVIEW
+  help: {
+    open: 'Hilfe: {title}'
+  },
+
+  // REVIEW
+  course: {
+    title: 'Kurse',
+    listIntro: 'Kurze Kurse: zwei Karten lesen, dann mit drei Fragen prüfen, ob es sitzt.',
+    meta: '{cards} Karten · {questions} Fragen',
+    notStarted: 'Nicht begonnen',
+    started: 'Begonnen',
+    score: '{correct} von {total} richtig',
+    read: '1. Lesen',
+    check: '2. Selbst prüfen',
+    right: 'Richtig',
+    notQuite: 'Nicht ganz',
+    again: 'Noch einmal',
+    course1: {
+      title: 'CEPA-Ursprung für Strickbekleidung',
+      intro: 'Welche Regel für ein zugeschnittenes und genähtes T-Shirt gilt und was Sie tun können, wenn der Stoff importiert ist.',
+      q1: {
+        text: 'Ein T-Shirt wird in Bandung aus Jersey genäht, der in China gestrickt und in Indonesien nicht weiterverarbeitet wurde. Erfüllt es die Regel?',
+        o1: 'Ja, weil es in Indonesien genäht wird.',
+        o2: 'Nein, der Stoff muss auch in Indonesien gestrickt sein.',
+        explain: 'Für zugeschnittene und genähte Strickbekleidung lautet die Regel: Stricken und Konfektionierung (einschließlich Zuschneiden). Nähen allein reicht nicht.'
+      },
+      q2: {
+        text: 'Der Jersey wird in Majalaya gestrickt, das Garn ist aber importiert. Kann die Regel erfüllt sein?',
+        o1: 'Ja, das Garn darf aus einem anderen Land kommen.',
+        o2: 'Nein, auch das Garn muss aus Indonesien stammen.',
+        explain: 'Die Regel verlangt Stricken und Konfektionierung in Indonesien. Das Garn darf importiert sein.'
+      },
+      q3: {
+        text: 'Die Selbstprüfung zeigt „erfüllt die Regel nicht“, weil der Stoff im Ausland gestrickt wird. Was kann das Label tun?',
+        o1: 'In Indonesien gestrickten Stoff oder Stoff mit EU-Ursprung verwenden oder ohne CEPA-Präferenz liefern lassen.',
+        o2: 'Ein Logo auf das fertige T-Shirt drucken.',
+        o3: 'Nichts. Die App entscheidet, und die Entscheidung ist endgültig.',
+        explain: 'Der Stoff lässt sich vor der Bestellung noch ändern. Die App zeigt nur eine Selbstprüfung, sie entscheidet nicht.'
+      }
+    },
+    course2: {
+      title: 'Ihre erste Sendung mit Präferenz',
+      intro: 'Wer die Erklärung zum Ursprung abgibt, wer den Präferenzantrag stellt und wie lange Unterlagen aufbewahrt werden.',
+      q1: {
+        text: 'Wer gibt die Erklärung zum Ursprung ab?',
+        o1: 'Der Einführer in Deutschland.',
+        o2: 'Der Ausführer in Indonesien, auf der Rechnung oder einem anderen Dokument, das die Ware beschreibt.',
+        o3: 'Die App.',
+        explain: 'Der Ausführer gibt die Erklärung ab und ist dafür verantwortlich, dass sie stimmt. Der Einführer stellt den Präferenzantrag.'
+      },
+      q2: {
+        text: 'Wie lange bewahrt der Einführer die Erklärung zum Ursprung auf?',
+        o1: 'Bis die Ware überlassen ist.',
+        o2: 'Mindestens drei Jahre ab dem Präferenzantrag.',
+        o3: 'Mindestens vier Jahre ab der Erklärung.',
+        explain: 'Einführer: mindestens drei Jahre ab dem Antrag. Ausführer: mindestens vier Jahre ab der Erklärung. Nationales Recht kann längere Fristen verlangen.'
+      },
+      q3: {
+        text: 'Alle Dokumente sind „vollständig“. Heißt das, der Zoll erkennt den Antrag an?',
+        o1: 'Ja, vollständige Dokumente garantieren den niedrigeren Zoll.',
+        o2: 'Nein. Es ist eine Selbstprüfung. Der Zoll kann den Antrag vor oder nach der Überlassung der Ware prüfen.',
+        explain: 'Der Einführer ist für den Antrag verantwortlich, und der Zoll kann ihn prüfen. „Vollständig“ ist keine rechtliche Entscheidung.'
+      }
+    }
+  },
+
+  // REVIEW
+  forum: {
+    allCircles: 'Alle Lernkreise',
+    ask: 'Fragen oder teilen',
+    kind: { question: 'Frage', experience: 'Erfahrung' },
+    kindQuestion: 'Was möchten Sie schreiben?',
+    kindLong: {
+      question: 'Eine Frage: Ich habe ein Problem, kann jemand helfen?',
+      experience: 'Eine Erfahrung: Das hat uns geholfen'
+    },
+    circle: 'Lernkreis',
+    titleLabel: 'Titel',
+    textLabel: 'Ihr Text',
+    needBoth: 'Bitte ergänzen Sie Titel und Text.',
+    solved: 'Beantwortet',
+    replies: 'Antworten: {count}',
+    reply: 'Antworten',
+    helpful: 'Hilfreich ({count})',
+    becameCase: 'Aus dieser Diskussion ist ein geprüfter Fall in der Fallbibliothek entstanden:'
+  },
+
+  demo: {
+    title: 'Demo',
+    chapters: 'Kapitel der Demo-Geschichte',
+    people: 'Person',
+    close: 'Demo-Leiste ausblenden',
+    chapter: {
+      A: 'Start',
+      B: 'Anfrage gesendet',
+      C: 'Inhaber gibt frei',
+      D: 'Sendung',
+      E: 'Nachweispaket',
+      F: 'Präferenzantrag'
+    }
   },
 };

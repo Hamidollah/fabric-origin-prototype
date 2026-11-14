@@ -43,7 +43,10 @@ FOC.app = (function () {
   function guard(hash) {
     // Leaving the upload flow throws an unfinished upload away: a
     // half-checked document is not evidence.
-    if (hash.indexOf('#/producer/upload/') !== 0 && FOC.state.get('demo.draft')) {
+    // Only the window of the person who is uploading may do this: the
+    // demo data are shared with the other windows of the browser.
+    var uploading = FOC.state.get('persona') === 'producer' && !FOC.ui.isOwner();
+    if (uploading && hash.indexOf('#/producer/upload/') !== 0 && FOC.state.get('demo.draft')) {
       FOC.actions.cancelDraft();
     }
     var first = hash.replace(/^#\/?/, '').split('/')[0];
@@ -99,7 +102,26 @@ FOC.app = (function () {
     }
   }
 
-  /** Reads ?preset=, ?lang= and ?persona= once, then cleans the address bar. */
+  /**
+   * Two windows side by side (importer on the left, exporter on the
+   * right) share the demo data. When the other window saves, this one
+   * shows the new state - unless its user is in the middle of typing.
+   */
+  function onOtherWindowChange(evt) {
+    if (evt.key !== FOC.config.stateStorageKey || !FOC.state.syncFromOtherWindow()) {
+      return;
+    }
+    var active = document.activeElement;
+    var typing = active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+    if (typing || document.getElementById('dialog-scrim') || window.location.hash.indexOf('#/producer/upload/') === 0) {
+      return;
+    }
+    var y = window.scrollY;
+    rerender();
+    window.scrollTo(0, y);
+  }
+
+  /** Reads ?preset=, ?lang=, ?persona= and ?demo= once, then cleans the address bar. */
   function applyUrlParams() {
     var search = window.location.search;
     if (!search || search.length < 2) {
@@ -118,6 +140,10 @@ FOC.app = (function () {
     }
     if (params.lang) {
       FOC.i18n.setLanguage(params.lang);
+    }
+    // ?demo=1 shows the presenter's bar, ?demo=0 hides it again.
+    if (params.demo) {
+      FOC.state.set('demoBar', params.demo === '1');
     }
     // ?persona=owner is a shortcut for the exporter's owner.
     if (params.persona === 'owner') {
@@ -145,6 +171,7 @@ FOC.app = (function () {
     FOC.ui.renderHeader();
     FOC.router.start();
     window.setInterval(millTick, 1000);
+    window.addEventListener('storage', onOtherWindowChange);
   }
 
   document.addEventListener('DOMContentLoaded', init);

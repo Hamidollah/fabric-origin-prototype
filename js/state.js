@@ -72,6 +72,10 @@ FOC.state = (function () {
       shipment: null,
       history: [],
       posts: [],
+      // Forum threads written in this session, "helpful" marks, quiz answers.
+      threads: [],
+      helpful: {},
+      quiz: {},
       draft: null
     };
   }
@@ -108,7 +112,7 @@ FOC.state = (function () {
    *    belongs to ONE window, so each window can be a different person.
    */
   var SESSION_KEY = FOC.config.stateStorageKey + '-session';
-  var SESSION_FIELDS = ['persona', 'user', 'lang'];
+  var SESSION_FIELDS = ['persona', 'user', 'lang', 'demoBar'];
 
   function writeStorage(data) {
     try {
@@ -149,6 +153,7 @@ FOC.state = (function () {
     current.lang = session.lang || 'en';
     current.persona = session.persona || null;
     current.user = session.user || null;
+    current.demoBar = !!session.demoBar;
   }
   if (!writeStorage(current)) {
     usingMemoryFallback = true;
@@ -305,8 +310,9 @@ FOC.state = (function () {
 
     /** Applies a start point: resets all demo data, keeps language and sign-in. */
     applyPreset: function (letter) {
-      var keep = { lang: current.lang, persona: current.persona, user: current.user };
+      var keep = { lang: current.lang, persona: current.persona, user: current.user, demoBar: current.demoBar };
       current = defaultState(letter);
+      current.demoBar = keep.demoBar;
       current.lang = keep.lang;
       current.persona = keep.persona;
       current.user = keep.user;

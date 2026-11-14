@@ -91,6 +91,7 @@ FOC.ui = (function () {
     }
     var p = persona();
     document.body.setAttribute('data-signed-in', p ? 'yes' : 'no');
+    renderDemoBar();
 
     var accountHtml = '';
     if (p) {
@@ -242,7 +243,7 @@ FOC.ui = (function () {
     label: [
       { key: 'styles', icon: 'layers', route: '#/label/dashboard' },
       { key: 'shipments', icon: 'truck', route: '#/label/shipments' },
-      { key: 'learn', icon: 'bookOpen', route: '#/label/learn' },
+      { key: 'learn', icon: 'bookOpen', route: '#/label/courses' },
       { key: 'circles', icon: 'users', route: '#/label/circles', shortKey: 'shell.circlesShort' },
       { key: 'company', icon: 'building', route: '#/label/company', labelKey: 'nav.profile' }
     ],
@@ -250,7 +251,7 @@ FOC.ui = (function () {
       { key: 'tasks', icon: 'listChecks', route: '#/producer/tasks', staffOnly: true },
       { key: 'approvals', icon: 'shieldCheck', route: '#/producer/approvals', ownerOnly: true },
       { key: 'details', icon: 'folder', route: '#/producer/details', ownerOnly: true, labelKey: 'owner.navDetails' },
-      { key: 'learn', icon: 'bookOpen', route: '#/producer/learn' },
+      { key: 'learn', icon: 'bookOpen', route: '#/producer/courses' },
       { key: 'circles', icon: 'users', route: '#/producer/circles', shortKey: 'shell.circlesShort' },
       { key: 'company', icon: 'building', route: '#/producer/company', labelKey: 'nav.profile' }
     ]
@@ -412,7 +413,7 @@ FOC.ui = (function () {
     return (
       '<div class="result-cards">' +
       '<section class="foc-card result-card result-' + rule.result + '">' +
-      '<p class="eyebrow">' + t('rule.selfCheck') + '</p>' +
+      '<p class="eyebrow">' + t('rule.selfCheck') + helpLink('LC1') + '</p>' +
       ruleBadge(rule.result) +
       '<p class="result-reason">' + esc(FOC.rules.reasonText(viewer)) + '</p>' +
       '<p class="fine">' + t('rule.ruleLine') + '<br />' + t('rule.versionLine', { ruleSet: legal.ruleSet }) + '</p>' +
@@ -786,6 +787,110 @@ FOC.ui = (function () {
     );
   }
 
+  /**
+   * Help where it is needed: a small link from a step to the learn card
+   * that explains it (Task 2a: "explain the rule at the step").
+   */
+  function helpLink(cardId) {
+    var card = FOC.mockData.getLearnCard(cardId);
+    var p = persona();
+    if (!card || !p) {
+      return '';
+    }
+    var label = t('help.open', { title: FOC.mockData.localized(card.title) });
+    return (
+      ' <a class="help-link no-print" href="#/' + p + '/learn/' + cardId + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">' +
+      FOC.icon('circleQuestion', 'icon-small') + '</a>'
+    );
+  }
+
+  // ----------------------------------------------------------- demo bar
+
+  /** Which account and person plays each chapter of the demo story. */
+  var DEMO_CHAPTERS = [
+    { preset: 'A', persona: 'label', user: null },
+    { preset: 'B', persona: 'producer', user: 'dewi' },
+    { preset: 'C', persona: 'producer', user: 'budi' },
+    { preset: 'D', persona: 'producer', user: 'dewi' },
+    { preset: 'E', persona: 'label', user: null },
+    { preset: 'F', persona: 'label', user: null }
+  ];
+  var DEMO_PEOPLE = [
+    { persona: 'label', user: null, key: 'anna' },
+    { persona: 'producer', user: 'dewi', key: 'dewi' },
+    { persona: 'producer', user: 'budi', key: 'budi' }
+  ];
+
+  /**
+   * The presenter's bar. Not part of the product: it only appears after
+   * the page was opened with ?demo=1, and it says "Demo" on it. It jumps
+   * to the six prepared states of the story and switches the person.
+   */
+  function renderDemoBar() {
+    var bar = document.getElementById('demo-bar');
+    if (!FOC.state.get('demoBar')) {
+      if (bar) {
+        bar.parentNode.removeChild(bar);
+      }
+      document.body.removeAttribute('data-demo-bar');
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'demo-bar';
+      bar.className = 'demo-bar no-print';
+      document.body.appendChild(bar);
+    }
+    document.body.setAttribute('data-demo-bar', 'yes');
+    var current = FOC.state.get('demo.preset');
+    var user = currentUser();
+
+    bar.innerHTML =
+      '<span class="demo-bar-title">' + t('demo.title') + '</span>' +
+      '<span class="demo-bar-group" role="group" aria-label="' + esc(t('demo.chapters')) + '">' +
+      DEMO_CHAPTERS.map(function (c, i) {
+        return '<button type="button" class="demo-bar-btn' + (c.preset === current ? ' is-active' : '') +
+          '" data-demo-chapter="' + i + '" title="' + esc(t('demo.chapter.' + c.preset)) + '">' +
+          (i + 1) + ' <span class="demo-bar-long">' + t('demo.chapter.' + c.preset) + '</span></button>';
+      }).join('') +
+      '</span>' +
+      '<span class="demo-bar-group" role="group" aria-label="' + esc(t('demo.people')) + '">' +
+      DEMO_PEOPLE.map(function (d, i) {
+        return '<button type="button" class="demo-bar-btn' + (d.key === user ? ' is-active' : '') +
+          '" data-demo-person="' + i + '">' + esc(FOC.mockData.people[d.key].name.split(' ')[0]) + '</button>';
+      }).join('') +
+      '</span>' +
+      '<button type="button" class="demo-bar-btn" id="demo-bar-close" aria-label="' + esc(t('demo.close')) + '">' +
+      FOC.icon('x', 'icon-small') + '</button>';
+
+    function go(target) {
+      FOC.actions.cancelDraft();
+      FOC.state.update({ persona: target.persona, user: target.user });
+      var home = homeRoute(target.persona);
+      if (window.location.hash === home) {
+        FOC.app.rerender();
+      } else {
+        FOC.router.navigate(home);
+      }
+    }
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-demo-chapter]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var chapter = DEMO_CHAPTERS[Number(btn.getAttribute('data-demo-chapter'))];
+        FOC.state.applyPreset(chapter.preset);
+        go(chapter);
+      });
+    });
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-demo-person]'), function (btn) {
+      btn.addEventListener('click', function () {
+        go(DEMO_PEOPLE[Number(btn.getAttribute('data-demo-person'))]);
+      });
+    });
+    document.getElementById('demo-bar-close').addEventListener('click', function () {
+      FOC.state.set('demoBar', false);
+      renderDemoBar();
+    });
+  }
+
   function legalNote() {
     return '<p class="legal-note">' + FOC.icon('info', 'icon-small') + '<span>' + t('common.selfCheckNote') + '</span></p>';
   }
@@ -899,6 +1004,7 @@ FOC.ui = (function () {
     emptyState: emptyState,
     notice: notice,
     legalNote: legalNote,
+    helpLink: helpLink,
     card: card,
     pageTitle: pageTitle,
     dataRow: dataRow,

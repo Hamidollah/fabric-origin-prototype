@@ -439,6 +439,7 @@ FOC.lang.en = {
     source: 'Source',
     related: 'Related cards',
     contentNote: 'Self-check content, not legal advice.',
+    notTranslated: 'This text is not yet available in your language. It is shown in English.',
     tag: { ch61: 'Chapter 61', ch62: 'Chapter 62', procedures: 'Procedures' }
   },
 
@@ -501,7 +502,9 @@ FOC.lang.en = {
   thread: {
     thread1: { title: 'Knitted in Majalaya from imported yarn – does it still meet the rule?' },
     thread2: { title: 'Our customs broker is asking for the statement on origin' },
-    thread3: { title: 'Is a printed logo enough for the printing rule?' }
+    thread3: { title: 'Is a printed logo enough for the printing rule?' },
+    thread4: { title: 'How long do we keep the statement on origin?' },
+    thread5: { title: 'What helped us: ask for the value data before the order' }
   },
 
   // --------------------------------------------------- the style and demo
@@ -1198,5 +1201,105 @@ FOC.lang.en = {
       'accepts the claim. Not a legal statement.',
     activity: 'What happened last',
     allActivity: 'Show the full history'
+  },
+
+  help: {
+    open: 'Help: {title}'
+  },
+
+  course: {
+    title: 'Courses',
+    listIntro: 'Short courses: read two cards, then check yourself with three questions.',
+    meta: '{cards} cards · {questions} questions',
+    notStarted: 'Not started',
+    started: 'Started',
+    score: '{correct} of {total} correct',
+    read: '1. Read',
+    check: '2. Check yourself',
+    right: 'Correct',
+    notQuite: 'Not quite',
+    again: 'Try again',
+    course1: {
+      title: 'CEPA origin for knitted garments',
+      intro: 'Which rule applies to a cut-and-sewn T-shirt, and what you can do if the fabric is imported.',
+      q1: {
+        text: 'A T-shirt is sewn in Bandung from jersey that was knitted in China and not further processed in Indonesia. Does it meet the rule?',
+        o1: 'Yes, because it is sewn in Indonesia.',
+        o2: 'No, the fabric must also be knitted in Indonesia.',
+        explain: 'For cut-and-sewn knitted garments the rule is knitting and making-up (including cutting). Sewing alone is not enough.'
+      },
+      q2: {
+        text: 'The jersey is knitted in Majalaya, but the yarn is imported. Can the rule be met?',
+        o1: 'Yes, the yarn may come from another country.',
+        o2: 'No, the yarn must also be made in Indonesia.',
+        explain: 'The rule asks for knitting and making-up in Indonesia. The yarn may be imported.'
+      },
+      q3: {
+        text: 'The self-check shows "does not meet the rule" because the fabric is knitted abroad. What can the label do?',
+        o1: 'Use fabric knitted in Indonesia or originating in the EU, or ship without the CEPA preference.',
+        o2: 'Print a logo on the finished T-shirt.',
+        o3: 'Nothing. The app decides, and the decision is final.',
+        explain: 'The fabric can still be changed before the order. The app only shows a self-check; it does not decide.'
+      }
+    },
+    course2: {
+      title: 'Your first shipment with preference',
+      intro: 'Who makes out the statement on origin, who claims the lower duty, and how long records are kept.',
+      q1: {
+        text: 'Who makes out the statement on origin?',
+        o1: 'The importer in Germany.',
+        o2: 'The exporter in Indonesia, on the invoice or another document that describes the product.',
+        o3: 'The app.',
+        explain: 'The exporter makes out the statement and is responsible that it is correct. The importer claims the lower duty.'
+      },
+      q2: {
+        text: 'How long does the importer keep the statement on origin?',
+        o1: 'Until the goods are released.',
+        o2: 'At least three years from the claim.',
+        o3: 'At least four years from the statement.',
+        explain: 'Importers: at least three years from the claim. Exporters: at least four years from the statement. National law can require longer.'
+      },
+      q3: {
+        text: 'All documents are "complete". Does that mean customs will accept the claim?',
+        o1: 'Yes, complete documents guarantee the lower duty.',
+        o2: 'No. It is a self-check. Customs can check the claim before or after the goods are released.',
+        explain: 'The importer is responsible for the claim, and customs can check it. "Complete" is not a legal decision.'
+      }
+    }
+  },
+
+  forum: {
+    allCircles: 'All circles',
+    ask: 'Ask or share',
+    kind: { question: 'Question', experience: 'Experience' },
+    kindQuestion: 'What do you want to post?',
+    kindLong: {
+      question: 'A question: I have a problem, can someone help?',
+      experience: 'An experience: this helped us'
+    },
+    circle: 'Learning circle',
+    titleLabel: 'Title',
+    textLabel: 'Your text',
+    needBoth: 'Please add a title and a text.',
+    solved: 'Answered',
+    replies: 'Replies: {count}',
+    reply: 'Reply',
+    helpful: 'Helpful ({count})',
+    becameCase: 'A reviewed case in the case library was written from this discussion:'
+  },
+
+  demo: {
+    title: 'Demo',
+    chapters: 'Chapters of the demo story',
+    people: 'Person',
+    close: 'Hide the demo bar',
+    chapter: {
+      A: 'Start',
+      B: 'Request sent',
+      C: 'Owner approves',
+      D: 'Shipment',
+      E: 'Evidence pack',
+      F: 'Duty claim'
+    }
   },
 };

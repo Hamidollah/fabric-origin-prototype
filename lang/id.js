@@ -388,6 +388,8 @@ FOC.lang.id = {
     source: 'Sumber',
     related: 'Kartu terkait',
     contentNote: 'Konten pemeriksaan mandiri, bukan nasihat hukum.',
+    // REVIEW
+    notTranslated: 'Teks ini belum tersedia dalam Bahasa Indonesia. Ditampilkan dalam bahasa Inggris.',
     tag: { ch61: 'Bab 61', ch62: 'Bab 62', procedures: 'Prosedur' }
   },
 
@@ -448,7 +450,10 @@ FOC.lang.id = {
   thread: {
     thread1: { title: 'Dirajut di Majalaya dari benang impor – apakah masih memenuhi ketentuan?' },
     thread2: { title: 'Agen kepabeanan kami meminta pernyataan asal barang' },
-    thread3: { title: 'Apakah logo cetak saja cukup untuk aturan pencetakan?' }
+    thread3: { title: 'Apakah logo cetak saja cukup untuk aturan pencetakan?' },
+    // REVIEW
+    thread4: { title: 'Berapa lama kami menyimpan pernyataan asal barang?' },
+    thread5: { title: 'Yang membantu kami: minta data nilai sebelum pesanan' }
   },
 
   style: {
@@ -1169,5 +1174,108 @@ FOC.lang.id = {
       'menerima klaim. Bukan pernyataan hukum.',
     activity: 'Yang terakhir terjadi',
     allActivity: 'Tampilkan seluruh riwayat'
+  },
+
+  // REVIEW - everything below is a draft, to be checked by the Indonesian members
+  help: {
+    open: 'Bantuan: {title}'
+  },
+
+  // REVIEW
+  course: {
+    title: 'Kursus',
+    listIntro: 'Kursus singkat: baca dua kartu, lalu uji diri Anda dengan tiga pertanyaan.',
+    meta: '{cards} kartu · {questions} pertanyaan',
+    notStarted: 'Belum dimulai',
+    started: 'Sudah dimulai',
+    score: '{correct} dari {total} benar',
+    read: '1. Baca',
+    check: '2. Uji diri Anda',
+    right: 'Benar',
+    notQuite: 'Belum tepat',
+    again: 'Coba lagi',
+    course1: {
+      title: 'Asal barang CEPA untuk pakaian rajut',
+      intro: 'Ketentuan mana yang berlaku untuk kaos potong-jahit, dan apa yang dapat Anda lakukan jika kainnya impor.',
+      q1: {
+        text: 'Sebuah kaos dijahit di Bandung dari jersey yang dirajut di Tiongkok dan tidak diproses lebih lanjut di Indonesia. Apakah memenuhi ketentuan?',
+        o1: 'Ya, karena dijahit di Indonesia.',
+        o2: 'Tidak, kainnya juga harus dirajut di Indonesia.',
+        explain: 'Untuk pakaian rajut potong-jahit, ketentuannya adalah perajutan dan penjahitan (termasuk pemotongan). Menjahit saja tidak cukup.'
+      },
+      q2: {
+        text: 'Jersey dirajut di Majalaya, tetapi benangnya impor. Apakah ketentuan dapat dipenuhi?',
+        o1: 'Ya, benang boleh berasal dari negara lain.',
+        o2: 'Tidak, benang juga harus dibuat di Indonesia.',
+        explain: 'Ketentuannya meminta perajutan dan penjahitan di Indonesia. Benang boleh impor.'
+      },
+      q3: {
+        text: 'Pemeriksaan mandiri menunjukkan "tidak memenuhi ketentuan" karena kain dirajut di luar negeri. Apa yang dapat dilakukan label?',
+        o1: 'Menggunakan kain yang dirajut di Indonesia atau berasal dari UE, atau mengirim tanpa preferensi CEPA.',
+        o2: 'Mencetak logo pada kaos jadi.',
+        o3: 'Tidak ada. Aplikasi yang memutuskan, dan keputusannya final.',
+        explain: 'Kain masih dapat diganti sebelum pesanan. Aplikasi hanya menampilkan pemeriksaan mandiri, bukan keputusan.'
+      }
+    },
+    course2: {
+      title: 'Pengiriman pertama Anda dengan preferensi',
+      intro: 'Siapa yang membuat pernyataan asal barang, siapa yang mengajukan klaim tarif, dan berapa lama catatan disimpan.',
+      q1: {
+        text: 'Siapa yang membuat pernyataan asal barang?',
+        o1: 'Importir di Jerman.',
+        o2: 'Eksportir di Indonesia, pada faktur atau dokumen lain yang menjelaskan produk.',
+        o3: 'Aplikasi.',
+        explain: 'Eksportir membuat pernyataan dan bertanggung jawab atas kebenarannya. Importir mengajukan klaim tarif preferensi.'
+      },
+      q2: {
+        text: 'Berapa lama importir menyimpan pernyataan asal barang?',
+        o1: 'Sampai barang dikeluarkan.',
+        o2: 'Setidaknya tiga tahun sejak klaim.',
+        o3: 'Setidaknya empat tahun sejak pernyataan.',
+        explain: 'Importir: setidaknya tiga tahun sejak klaim. Eksportir: setidaknya empat tahun sejak pernyataan. Hukum nasional dapat mensyaratkan lebih lama.'
+      },
+      q3: {
+        text: 'Semua dokumen "lengkap". Apakah itu berarti bea cukai akan menerima klaim?',
+        o1: 'Ya, dokumen lengkap menjamin tarif yang lebih rendah.',
+        o2: 'Tidak. Ini pemeriksaan mandiri. Bea cukai dapat memeriksa klaim sebelum atau sesudah barang dikeluarkan.',
+        explain: 'Importir bertanggung jawab atas klaim, dan bea cukai dapat memeriksanya. "Lengkap" bukan keputusan hukum.'
+      }
+    }
+  },
+
+  // REVIEW
+  forum: {
+    allCircles: 'Semua kelompok',
+    ask: 'Bertanya atau berbagi',
+    kind: { question: 'Pertanyaan', experience: 'Pengalaman' },
+    kindQuestion: 'Apa yang ingin Anda tulis?',
+    kindLong: {
+      question: 'Pertanyaan: saya punya masalah, adakah yang bisa membantu?',
+      experience: 'Pengalaman: ini yang membantu kami'
+    },
+    circle: 'Kelompok belajar',
+    titleLabel: 'Judul',
+    textLabel: 'Teks Anda',
+    needBoth: 'Mohon isi judul dan teks.',
+    solved: 'Terjawab',
+    replies: 'Balasan: {count}',
+    reply: 'Balas',
+    helpful: 'Membantu ({count})',
+    becameCase: 'Dari diskusi ini telah ditulis sebuah kasus yang ditinjau di pustaka kasus:'
+  },
+
+  demo: {
+    title: 'Demo',
+    chapters: 'Bab cerita demo',
+    people: 'Orang',
+    close: 'Sembunyikan bilah demo',
+    chapter: {
+      A: 'Mulai',
+      B: 'Permintaan dikirim',
+      C: 'Pemilik menyetujui',
+      D: 'Pengiriman',
+      E: 'Paket bukti',
+      F: 'Klaim tarif'
+    }
   },
 };

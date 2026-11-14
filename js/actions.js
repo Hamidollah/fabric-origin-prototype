@@ -521,6 +521,47 @@ FOC.actions = (function () {
     return ok();
   }
 
+  /** A new forum thread, kept in the browser like every session post. */
+  function addThread(circleId, title, text, kind, anonymous) {
+    if (!title || !title.trim() || !text || !text.trim()) {
+      return fail('error.emptyPost');
+    }
+    var person = FOC.ui.currentPerson();
+    var id = 'local' + (demo().threads.length + 1);
+    demo().threads.push({
+      id: id,
+      circleId: circleId,
+      title: title.trim(),
+      kind: kind === 'experience' ? 'experience' : 'question',
+      author: person ? person.key : null,
+      anonymous: !!anonymous,
+      text: text.trim(),
+      lang: FOC.i18n.current === 'xx' ? 'en' : FOC.i18n.current,
+      at: FOC.state.now()
+    });
+    FOC.state.commit();
+    return { ok: true, id: id };
+  }
+
+  /** Marks a post as helpful, or takes the mark back. */
+  function toggleHelpful(postId) {
+    demo().helpful[postId] = !demo().helpful[postId];
+    return ok();
+  }
+
+  /** Stores the answer to one course question. */
+  function answerQuiz(courseId, questionIndex, optionIndex) {
+    var answers = demo().quiz[courseId] || {};
+    answers[questionIndex] = optionIndex;
+    demo().quiz[courseId] = answers;
+    return ok();
+  }
+
+  function resetQuiz(courseId) {
+    delete demo().quiz[courseId];
+    return ok();
+  }
+
   /** "Export my records": a printable list, free of charge, any result. */
   function exportOwnRecords(persona) {
     if (!demo().style) {
@@ -557,6 +598,10 @@ FOC.actions = (function () {
     recordClaimDate: recordClaimDate,
 
     addPost: addPost,
+    addThread: addThread,
+    toggleHelpful: toggleHelpful,
+    answerQuiz: answerQuiz,
+    resetQuiz: resetQuiz,
     exportOwnRecords: exportOwnRecords
   };
 })();

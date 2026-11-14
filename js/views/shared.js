@@ -193,6 +193,7 @@ FOC.views.shared = (function () {
   /** Learn cards, glossary and cases share one navigation item. */
   function learnTabs(active) {
     var tabs = [
+      ['courses', t('course.title')],
       ['learn', t('learn.title')],
       ['glossary', t('glossary.title')],
       ['cases', t('cases.title')]
@@ -252,6 +253,7 @@ FOC.views.shared = (function () {
       'learn',
       '<p class="eyebrow">' + t(card.tagKey) + '</p>' +
         FOC.ui.pageTitle(md().localized(card.title)) +
+        notTranslatedNote(card.body) +
         '<article class="foc-card prose">' +
         '<p>' + esc(md().localized(card.body)) + '</p>' +
         '<h2>' + t('learn.example') + '</h2>' +
@@ -378,6 +380,7 @@ FOC.views.shared = (function () {
       'learn',
       FOC.ui.pageTitle(md().localized(c.title)) +
         (c.status === 'outdated' ? FOC.ui.notice(t('cases.outdatedBanner', { ruleSet: esc(c.ruleSet) })) : '') +
+        notTranslatedNote(c.situation) +
         '<article class="foc-card prose">' +
         '<h2>' + t('cases.situation') + '</h2><p>' + esc(md().localized(c.situation)) + '</p>' +
         '<h2>' + t('cases.whatHappened') + '</h2><p>' + esc(md().localized(c.whatHappened)) + '</p>' +
@@ -396,29 +399,298 @@ FOC.views.shared = (function () {
     );
   }
 
-  // ------------------------------------------------------------- circles
+  /** An honest note instead of a silent switch to English. */
+  function notTranslatedNote(value) {
+    return md().isLocalized(value) ? '' : FOC.ui.notice(t('learn.notTranslated'));
+  }
 
-  function renderCircles() {
-    var cards = md().circles
+  // ------------------------------------------------------------- courses
+
+  /** How many questions of a course are answered, and how many correctly. */
+  function courseScore(course) {
+    var answers = FOC.state.get('demo.quiz.' + course.id) || {};
+    var answered = 0;
+    var correct = 0;
+    course.questions.forEach(function (q, i) {
+      if (answers[i] !== undefined) {
+        answered++;
+        if (answers[i] === q.correct) {
+          correct++;
+        }
+      }
+    });
+    return { answers: answers, answered: answered, correct: correct, total: course.questions.length };
+  }
+
+  function renderCourses() {
+    var rows = md().courses
       .map(function (c) {
+        var score = courseScore(c);
+        var state = score.answered === score.total
+          ? t('course.score', { correct: score.correct, total: score.total })
+          : score.answered
+          ? t('course.started')
+          : t('course.notStarted');
         return (
-          '<li><a class="list-row list-row-link" href="' + base() + '/circles/' + c.threads[0] + '">' +
-          '<span class="list-row-main"><span class="list-row-title">' + esc(c.name) + '</span>' +
-          '<span class="list-row-sub">' + t('circles.members', { count: FOC.format.number(c.members) }) + ' · ' +
-          c.languages.map(function (l) {
-            return t('lang.' + l);
-          }).join(', ') + ' · ' +
-          t('circles.lastActivity', { date: FOC.format.date(c.lastActivity) }) + '</span></span>' +
-          FOC.icon('chevronRight', 'icon-small row-chevron') + '</a></li>'
+          '<li><a class="list-row list-row-link" href="' + base() + '/courses/' + c.id + '">' +
+          '<span class="list-row-main"><span class="list-row-title">' + t('course.' + c.id + '.title') + '</span>' +
+          '<span class="list-row-sub">' + t('course.' + c.id + '.intro') + '</span>' +
+          '<span class="list-row-sub">' + t('course.meta', { cards: c.cards.length, questions: c.questions.length }) + '</span></span>' +
+          '<span class="list-row-end fine">' + state + FOC.icon('chevronRight', 'icon-small row-chevron') + '</span></a></li>'
         );
       })
       .join('');
 
     FOC.ui.shell(
-      'circles',
-      FOC.ui.pageTitle(t('circles.title'), { sub: t('circles.intro') }) + '<ul class="list-card">' + cards + '</ul>',
-      { narrow: true }
+      'learn',
+      FOC.ui.pageTitle(t('nav.learn'), { sub: t('course.listIntro') }) +
+        learnTabs('courses') +
+        '<ul class="list-card">' + rows + '</ul>'
     );
+  }
+
+  /**
+   * One course: the learn cards to read, in order, then three questions.
+   * A wrong answer is not marked as a failure; it gets the explanation
+   * and the card where the answer is.
+   */
+  function renderCourse(params) {
+    var course = md().courses.filter(function (c) {
+      return c.id === params.id;
+    })[0];
+    if (!course) {
+      FOC.router.navigate(base() + '/courses');
+      return;
+    }
+    var score = courseScore(course);
+    var key = 'course.' + course.id;
+
+    var cards = course.cards
+      .map(function (id, i) {
+        var card = md().getLearnCard(id);
+        return (
+          '<li><a class="list-row list-row-link" href="' + base() + '/learn/' + id + '">' +
+          '<span class="step-mark">' + (i + 1) + '</span>' +
+          '<span class="list-row-main"><span class="list-row-title">' + esc(md().localized(card.title)) + '</span>' +
+          '<span class="list-row-sub">' + esc(md().localized(card.summary)) + '</span></span>' +
+          FOC.icon('chevronRight', 'icon-small row-chevron') + '</a></li>'
+        );
+      })
+      .join('');
+
+    var questions = course.questions
+      .map(function (q, i) {
+        var chosen = score.answers[i];
+        var options = '';
+        for (var o = 0; o < q.options; o++) {
+          options +=
+            '<label class="choice"><input type="radio" name="quiz-' + i + '" value="' + o + '"' +
+            (chosen === o ? ' checked' : '') + ' data-quiz-question="' + i + '" />' +
+            '<span>' + t(key + '.q' + (i + 1) + '.o' + (o + 1)) + '</span></label>';
+        }
+        var feedback = '';
+        if (chosen !== undefined) {
+          var right = chosen === q.correct;
+          feedback =
+            '<div class="quiz-feedback' + (right ? ' is-right' : '') + '">' +
+            FOC.ui.badge(right ? 'complete' : 'returned', right ? t('course.right') : t('course.notQuite')) +
+            '<p>' + t(key + '.q' + (i + 1) + '.explain') + ' ' +
+            '<a href="' + base() + '/learn/' + q.card + '">' + esc(md().localized(md().getLearnCard(q.card).title)) + '</a></p></div>';
+        }
+        return (
+          '<fieldset class="choice-group quiz-question">' +
+          '<legend>' + (i + 1) + '. ' + t(key + '.q' + (i + 1) + '.text') + '</legend>' + options + feedback +
+          '</fieldset>'
+        );
+      })
+      .join('');
+
+    var result = score.answered === score.total
+      ? '<p class="quiz-result"><strong>' + t('course.score', { correct: score.correct, total: score.total }) + '</strong> ' +
+        '<button type="button" class="btn btn-secondary btn-small" id="btn-quiz-reset">' + t('course.again') + '</button></p>'
+      : '';
+
+    FOC.ui.shell(
+      'learn',
+      FOC.ui.pageTitle(t(key + '.title'), { sub: t(key + '.intro') }) +
+        '<h2 class="section-title">' + t('course.read') + '</h2>' +
+        '<ul class="list-card">' + cards + '</ul>' +
+        '<h2 class="section-title">' + t('course.check') + '</h2>' +
+        FOC.ui.card('', questions + result + FOC.ui.notice(t('learn.contentNote'))),
+      { narrow: true, back: base() + '/courses', backLabel: t('course.title') }
+    );
+
+    function rerenderInPlace() {
+      var y = window.scrollY;
+      FOC.router.rerender();
+      window.scrollTo(0, y);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-quiz-question]'), function (radio) {
+      radio.addEventListener('change', function () {
+        FOC.actions.answerQuiz(course.id, Number(radio.getAttribute('data-quiz-question')), Number(radio.value));
+        rerenderInPlace();
+      });
+    });
+    var reset = document.getElementById('btn-quiz-reset');
+    if (reset) {
+      reset.addEventListener('click', function () {
+        FOC.actions.resetQuiz(course.id);
+        rerenderInPlace();
+      });
+    }
+  }
+
+  // ------------------------------------------------------------- circles
+
+  /** Demo threads and the threads written in this session, in one shape. */
+  function allThreads() {
+    var fixed = Object.keys(md().threads).map(function (id) {
+      var th = md().threads[id];
+      var last = th.posts[th.posts.length - 1];
+      return {
+        id: th.id,
+        circleId: th.circleId,
+        title: t(th.titleKey),
+        kind: th.kind,
+        replies: th.posts.length - 1,
+        lastActivity: last.date,
+        // Answered: an advisor or the community manager has replied.
+        solved: th.posts.some(function (post, i) {
+          var author = post.author ? md().people[post.author] : null;
+          return post.goodAnswer || (i > 0 && author && author.moderator);
+        })
+      };
+    });
+    var replies = FOC.state.get('demo.posts') || [];
+    var local = (FOC.state.get('demo.threads') || []).map(function (th) {
+      return {
+        id: th.id,
+        circleId: th.circleId,
+        title: th.title,
+        kind: th.kind,
+        replies: 0,
+        lastActivity: th.at,
+        solved: false,
+        isLocal: true
+      };
+    });
+    return local.concat(fixed).map(function (th) {
+      th.replies += replies.filter(function (r) {
+        return r.threadId === th.id;
+      }).length;
+      return th;
+    }).sort(function (x, y) {
+      return x.lastActivity < y.lastActivity ? 1 : -1;
+    });
+  }
+
+  /**
+   * The forum: every thread of every circle in one list, newest first,
+   * with a filter per circle. A thread is a question or an experience
+   * ("this helped us"); a question shows whether it is answered.
+   */
+  function renderCircles() {
+    var filter = FOC.router.queryParam('circle') || 'all';
+    var chips =
+      '<div class="chip-row">' +
+      [{ id: 'all', name: t('forum.allCircles') }].concat(md().circles)
+        .map(function (c) {
+          var active = c.id === filter;
+          return '<a class="chip' + (active ? ' is-active' : '') + '"' + (active ? ' aria-current="true"' : '') +
+            ' href="' + base() + '/circles?circle=' + c.id + '">' + esc(c.name) + '</a>';
+        })
+        .join('') +
+      '</div>';
+
+    var threads = allThreads().filter(function (th) {
+      return filter === 'all' || th.circleId === filter;
+    });
+
+    var rows = threads
+      .map(function (th) {
+        var circle = md().getCircle(th.circleId);
+        return (
+          '<li><a class="list-row list-row-link forum-row" href="' + base() + '/circles/' + th.id + '">' +
+          '<span class="list-row-main"><span class="list-row-title">' + esc(th.title) + '</span>' +
+          '<span class="list-row-sub">' + t('forum.kind.' + th.kind) + ' · ' + esc(circle.name) + '</span></span>' +
+          '<span class="forum-meta">' +
+          (th.solved ? FOC.ui.badge('complete', t('forum.solved')) : '') +
+          '<span class="fine">' + t('forum.replies', { count: th.replies }) + '</span>' +
+          '<span class="fine">' + FOC.format.date(th.lastActivity) + '</span>' +
+          '</span></a></li>'
+        );
+      })
+      .join('');
+
+    var selected = filter === 'all' ? null : md().getCircle(filter);
+
+    FOC.ui.shell(
+      'circles',
+      FOC.ui.pageTitle(t('circles.title'), {
+        sub: t('circles.intro'),
+        actions: '<a class="btn btn-primary" href="' + base() + '/circles/new' +
+          (selected ? '?circle=' + selected.id : '') + '">' +
+          FOC.icon('plus', 'icon-small') + '<span>' + t('forum.ask') + '</span></a>'
+      }) +
+        chips +
+        (selected
+          ? '<p class="fine">' + t('circles.members', { count: FOC.format.number(selected.members) }) + ' · ' +
+            selected.languages.map(function (l) {
+              return t('lang.' + l);
+            }).join(', ') + '</p>'
+          : '') +
+        (rows ? '<ul class="list-card">' + rows + '</ul>' : FOC.ui.emptyState('users', t('common.noResults')))
+    );
+  }
+
+  /** A new thread: a question, or an experience that may help others. */
+  function renderNewThread() {
+    var preselected = FOC.router.queryParam('circle');
+    FOC.ui.shell(
+      'circles',
+      FOC.ui.pageTitle(t('forum.ask')) +
+        FOC.ui.card(
+          '',
+          '<fieldset class="choice-group"><legend>' + t('forum.kindQuestion') + '</legend>' +
+            ['question', 'experience'].map(function (k, i) {
+              return '<label class="choice"><input type="radio" name="thread-kind" value="' + k + '"' +
+                (i === 0 ? ' checked' : '') + ' /><span>' + t('forum.kindLong.' + k) + '</span></label>';
+            }).join('') + '</fieldset>' +
+            '<div class="field"><label for="thread-circle">' + t('forum.circle') + '</label>' +
+            '<select id="thread-circle">' + md().circles.map(function (c) {
+              return '<option value="' + c.id + '"' + (c.id === preselected ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+            }).join('') + '</select></div>' +
+            '<div class="field"><label for="thread-title">' + t('forum.titleLabel') + '</label>' +
+            '<input type="text" id="thread-title" maxlength="120" /></div>' +
+            '<div class="field"><label for="thread-text">' + t('forum.textLabel') + '</label>' +
+            '<textarea id="thread-text" rows="5"></textarea>' +
+            '<p class="field-error" id="thread-error" hidden>' + t('forum.needBoth') + '</p></div>' +
+            '<label class="choice"><input type="checkbox" id="thread-anonymous" />' +
+            '<span>' + t('circles.anonymousToggle') + '</span></label>' +
+            '<p class="fine">' + t('circles.anonymousNote') + ' ' + t('circles.savedLocally') + '</p>'
+        ) +
+        '<div class="action-bar">' +
+        '<a class="btn btn-secondary" href="' + base() + '/circles">' + t('common.cancel') + '</a>' +
+        '<button type="button" class="btn btn-primary" id="btn-thread-post">' + t('circles.post') + '</button></div>',
+      { narrow: true, back: base() + '/circles', backLabel: t('circles.title') }
+    );
+
+    document.getElementById('btn-thread-post').addEventListener('click', function () {
+      var kind = document.querySelector('input[name="thread-kind"]:checked').value;
+      var res = FOC.actions.addThread(
+        document.getElementById('thread-circle').value,
+        document.getElementById('thread-title').value,
+        document.getElementById('thread-text').value,
+        kind,
+        document.getElementById('thread-anonymous').checked
+      );
+      if (!res.ok) {
+        document.getElementById('thread-error').hidden = false;
+        return;
+      }
+      FOC.ui.toast(t('toast.posted'));
+      FOC.router.navigate(base() + '/circles/' + res.id);
+    });
   }
 
   /**
@@ -427,23 +699,40 @@ FOC.views.shared = (function () {
    * original said.
    */
   function renderThread(params) {
-    var thread = md().getThread(params.id);
-    if (!thread) {
+    if (params.id === 'new') {
+      renderNewThread();
+      return;
+    }
+    var fixed = md().getThread(params.id);
+    var own = (FOC.state.get('demo.threads') || []).filter(function (th) {
+      return th.id === params.id;
+    })[0];
+    if (!fixed && !own) {
       FOC.router.navigate(base() + '/circles');
       return;
     }
+    var thread = fixed || own;
     var circle = md().getCircle(thread.circleId);
-    var local = (FOC.state.get('demo.posts') || []).filter(function (p) {
-      return p.threadId === thread.id;
+    var replies = (FOC.state.get('demo.posts') || []).filter(function (post) {
+      return post.threadId === thread.id;
     });
+    var linkedCase = fixed && fixed.caseId ? md().getCase(fixed.caseId) : null;
 
     FOC.ui.shell(
       'circles',
-      FOC.ui.pageTitle(t(thread.titleKey), { sub: esc(circle.name) }) +
-        '<ol class="post-list">' + thread.posts.map(renderPost).join('') + local.map(renderLocalPost).join('') + '</ol>' +
+      FOC.ui.pageTitle(fixed ? t(fixed.titleKey) : own.title, {
+        sub: t('forum.kind.' + thread.kind) + ' · ' + esc(circle.name)
+      }) +
+        '<ol class="post-list">' +
+        (fixed ? fixed.posts.map(renderPost).join('') : renderLocalPost(own)) +
+        replies.map(renderLocalPost).join('') + '</ol>' +
+        (linkedCase
+          ? FOC.ui.notice(t('forum.becameCase') + ' <a href="' + base() + '/cases/' + linkedCase.id + '">' +
+            esc(md().localized(linkedCase.title)) + '</a>')
+          : '') +
         FOC.ui.card(
-          t('circles.newQuestion'),
-          '<div class="field"><label for="post-text" class="visually-hidden">' + t('circles.newQuestion') + '</label>' +
+          t('forum.reply'),
+          '<div class="field"><label for="post-text" class="visually-hidden">' + t('forum.reply') + '</label>' +
             '<textarea id="post-text" rows="3" placeholder="' + esc(t('circles.postPlaceholder')) + '"></textarea></div>' +
             '<label class="choice"><input type="checkbox" id="post-anonymous" />' +
             '<span>' + t('circles.anonymousToggle') + '</span></label>' +
@@ -465,9 +754,27 @@ FOC.views.shared = (function () {
         FOC.router.rerender();
       }
     });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-helpful]'), function (btn) {
+      btn.addEventListener('click', function () {
+        FOC.actions.toggleHelpful(btn.getAttribute('data-helpful'));
+        var y = window.scrollY;
+        FOC.router.rerender();
+        window.scrollTo(0, y);
+      });
+    });
   }
 
-  function renderPost(post) {
+  /** "This helped me": a small count, never a ranking of people or companies. */
+  function helpfulButton(postId, baseCount) {
+    var mine = !!FOC.state.get('demo.helpful.' + postId);
+    return (
+      '<button type="button" class="btn btn-secondary btn-small helpful-btn' + (mine ? ' is-active' : '') + '" ' +
+      'data-helpful="' + esc(postId) + '" aria-pressed="' + mine + '">' +
+      FOC.icon('check', 'icon-small') + '<span>' + t('forum.helpful', { count: (baseCount || 0) + (mine ? 1 : 0) }) + '</span></button>'
+    );
+  }
+
+  function renderPost(post, index) {
     var author = post.author ? md().people[post.author] : null;
     var who = post.anonymous || !author
       ? '<span class="post-author">' + t('person.anonymousMember') + '</span>'
@@ -480,6 +787,7 @@ FOC.views.shared = (function () {
       (post.goodAnswer
         ? '<p class="good-answer">' + FOC.icon('sparkles', 'icon-small') + '<span>' + t('circles.goodAnswer') + '</span></p>'
         : '') +
+      '<div class="post-actions">' + helpfulButton(post.id, post.goodAnswer ? 6 : index === 0 ? 3 : 0) + '</div>' +
       '</li>'
     );
   }
@@ -500,6 +808,8 @@ FOC.views.shared = (function () {
   function registerRoutes() {
     ['label', 'producer'].forEach(function (p) {
       FOC.router.register('#/' + p + '/company', renderCompany);
+      FOC.router.register('#/' + p + '/courses', renderCourses);
+      FOC.router.register('#/' + p + '/courses/:id', renderCourse);
       FOC.router.register('#/' + p + '/learn', renderLearnList);
       FOC.router.register('#/' + p + '/learn/:id', renderLearnCard);
       FOC.router.register('#/' + p + '/glossary', renderGlossary);

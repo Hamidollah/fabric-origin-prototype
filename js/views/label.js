@@ -945,7 +945,7 @@ FOC.views.label = (function () {
 
     var confirm = check.ok
       ? FOC.ui.card(
-          t('pack.confirmTitle'),
+          t('pack.confirmTitle') + FOC.ui.helpLink('LC4'),
           '<dl class="data-list">' +
             FOC.ui.dataRow(t('shipment.id'), s.id + ' · ' + md().demoStyle.name) +
             FOC.ui.dataRow(t('shipment.invoice'), t('shipment.statementOnInvoice', { invoice: s.invoiceNumber })) +

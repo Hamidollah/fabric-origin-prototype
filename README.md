@@ -55,10 +55,21 @@ button — and keeps the full list right below it.
 - **The fabric mill** (PT Contoh Rajut Majalaya) is a third company.
   When the exporter asks it for the knitting record, the answer arrives
   automatically after a few seconds.
-- **The owner's approval** (Budi Santoso) is given inside the exporter's
-  account, under *Approvals*. The screen says that the real app gives
-  the owner his own account. The approval step can be switched off in
-  the company profile.
+- **The owner** (Budi Santoso) is a second user of the exporter's
+  company. On the exporter's sign-in page you choose who signs in: Dewi
+  (export staff) or Budi (owner). Only Budi sees *Approvals* and can
+  approve or return a document; Dewi sees "Waiting for Bapak Budi". Only
+  the owner can switch the approval step off in the company profile.
+
+### Showing it (demo bar, two windows)
+
+`index.html?demo=1` adds a presenter's bar at the bottom: six chapters
+of the story (the prepared states A–F), the three people, and nothing
+else. See `docs/demo-script.md` for a five-minute run.
+
+The demo data are shared between all windows of one browser, while the
+sign-in and the language belong to one window. So an importer window
+and an exporter window can stand side by side and follow each other.
 
 ### Reset
 
@@ -99,7 +110,7 @@ js/format.js            dates, two time zones, numbers, money
 js/state.js             state, storage, the demo clock, history
 js/rules.js             rule engine, process stages, next steps
 js/actions.js           every change to the state goes through here
-js/presets.js           prepared states for development (address bar only)
+js/presets.js           prepared states A-F (address bar and demo bar)
 js/router.js            hash routing with a sign-in guard
 js/ui.js                header, navigation, stepper, badges, dialogs
 js/views/start.js       welcome page and sign-in
@@ -110,7 +121,7 @@ lang/en.js de.js id.js  interface strings
 data/mock-data.js       all demo data and content
 assets/docs/*.svg       the four demo documents D1–D4
 brief/                  the team brief (reference)
-docs/                   design guidelines, task flows, heuristics, screenshots
+docs/                   design guidelines, task flows, demo script, heuristics, screenshots
 ```
 
 ## How it works
@@ -149,7 +160,9 @@ afterwards, on the product owner's decision:
 | prototype bar with a control panel and start points A–F | none in the interface; real sign-in, account menu, reset | the prototype should behave like a real web app |
 | automatic time jump when evidence is complete | "Register the shipment" is a step of the exporter | an explicit step is clearer than a silent jump |
 | the mill uploads in its own account | the mill is simulated | only two accounts |
-| the owner approves in his own account | approval inside the exporter's account | only two accounts |
+| the owner approves in his own account | the owner is a second user of the exporter's company, with his own sign-in | keeps the hierarchy visible (UC6) without a third company account |
+| the label starts with the styles table | the importer starts with an overview: state in one sentence, the order with "Ready for customs?" and "What is at stake", then the styles | the importer should see the whole picture first (Task 1, NFR07) |
+| five learn cards, three threads | plus two short courses with questions, help links at the steps, a forum list with five threads, new threads, "helpful" | learning should be more than cards (Task 2a: explain the rule at the step) |
 | two-step sign-in screen | one sign-in screen with a note | less friction in a test |
 | language tied to the persona; no Indonesian by Claude Code | all three languages everywhere | product owner's decision |
 | desktop view for the label, phone frame for the others | one responsive layout for both | must work on a phone and a laptop for either company |

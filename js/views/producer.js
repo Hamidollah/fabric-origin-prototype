@@ -980,7 +980,7 @@ FOC.views.producer = (function () {
         );
 
     var statementCard = FOC.ui.card(
-      '2 · ' + t('legal.statementTitle'),
+      '2 · ' + t('legal.statementTitle') + FOC.ui.helpLink('LC3'),
       s.actualProduction
         ? '<dl class="data-list">' +
           FOC.ui.dataRow(t('shipment.invoice'), gate.invoiceNumber + ' · ' + FOC.format.date(gate.invoiceDate)) +

@@ -1073,7 +1073,7 @@ window.FOC = window.FOC || {};
       languages: ['de', 'en'],
       members: 17,
       lastActivity: '2028-08-31',
-      threads: ['thread2']
+      threads: ['thread2', 'thread4']
     },
     {
       id: 'circle3',
@@ -1081,7 +1081,7 @@ window.FOC = window.FOC || {};
       languages: ['en', 'de', 'id'],
       members: 31,
       lastActivity: '2028-08-25',
-      threads: ['thread3']
+      threads: ['thread3', 'thread5']
     }
   ];
 
@@ -1097,6 +1097,9 @@ window.FOC = window.FOC || {};
       id: 'thread1',
       circleId: 'circle1',
       titleKey: 'thread.thread1.title',
+      kind: 'question',
+      // The reviewed case that was written from this discussion.
+      caseId: 'case1',
       posts: [
         {
           id: 'thread1-q',
@@ -1144,6 +1147,7 @@ window.FOC = window.FOC || {};
       id: 'thread2',
       circleId: 'circle2',
       titleKey: 'thread.thread2.title',
+      kind: 'question',
       posts: [
         {
           id: 'thread2-q',
@@ -1184,6 +1188,7 @@ window.FOC = window.FOC || {};
       id: 'thread3',
       circleId: 'circle3',
       titleKey: 'thread.thread3.title',
+      kind: 'question',
       posts: [
         {
           id: 'thread3-q',
@@ -1230,6 +1235,117 @@ window.FOC = window.FOC || {};
       ]
     }
   };
+
+
+  /**
+   * Two more demo threads, added for the forum view. Their content only
+   * repeats what learn card LC4 (CEPA Art. 3.22) and case 2 already say;
+   * no new legal statement is made here.
+   */
+  threads.thread4 = {
+    id: 'thread4',
+    circleId: 'circle2',
+    titleKey: 'thread.thread4.title',
+    kind: 'question',
+    posts: [
+      {
+        id: 'thread4-q',
+        author: 'jonas',
+        anonymous: false,
+        originalLang: 'de',
+        date: '2028-08-30',
+        text: {
+          de: 'Wie lange müssen wir die Erklärung zum Ursprung aufbewahren, wenn wir die Präferenz beantragt haben?',
+          en: 'How long do we have to keep the statement on origin after we have claimed the preference?',
+          // REVIEW - Indonesian team: draft translation
+          id: 'Berapa lama kami harus menyimpan pernyataan asal barang setelah kami mengajukan klaim preferensi?'
+        }
+      },
+      {
+        id: 'thread4-a',
+        author: 'sari',
+        anonymous: false,
+        originalLang: 'en',
+        date: '2028-08-31',
+        goodAnswer: true,
+        text: {
+          en:
+            'The importer keeps the statement on origin at least three years from the claim. The exporter keeps ' +
+            'its records at least four years from the statement. National law can require longer periods ' +
+            '(CEPA Art. 3.22, see the learn card "Keep your records").',
+          de:
+            'Der Einführer bewahrt die Erklärung zum Ursprung mindestens drei Jahre ab dem Präferenzantrag auf. ' +
+            'Der Ausführer bewahrt seine Unterlagen mindestens vier Jahre ab der Erklärung auf. Nationales Recht ' +
+            'kann längere Fristen verlangen (CEPA Art. 3.22, siehe Lernkarte „Bewahren Sie Ihre Unterlagen auf“).',
+          // REVIEW - Indonesian team: draft translation
+          id:
+            'Importir menyimpan pernyataan asal barang setidaknya tiga tahun sejak klaim. Eksportir menyimpan ' +
+            'catatannya setidaknya empat tahun sejak pernyataan. Hukum nasional dapat mensyaratkan jangka waktu ' +
+            'lebih lama (CEPA Pasal 3.22).'
+        }
+      }
+    ]
+  };
+
+  threads.thread5 = {
+    id: 'thread5',
+    circleId: 'circle3',
+    titleKey: 'thread.thread5.title',
+    kind: 'experience',
+    posts: [
+      {
+        id: 'thread5-q',
+        author: null,
+        anonymous: true,
+        originalLang: 'en',
+        date: '2028-08-22',
+        text: {
+          en:
+            'Our printed blouse stayed "unclear" until we had the value data. What helped: we now ask the ' +
+            'producer for the ex-works price and the value of all non-originating materials before the order, ' +
+            'not after it.',
+          de:
+            'Unsere bedruckte Bluse blieb „unklar“, bis wir die Wertangaben hatten. Was geholfen hat: Wir fragen ' +
+            'den Produzenten jetzt vor der Bestellung nach dem Ab-Werk-Preis und dem Wert aller Vormaterialien ' +
+            'ohne Ursprungseigenschaft, nicht erst danach.',
+          // REVIEW - Indonesian team: draft translation
+          id:
+            'Blus bermotif kami tetap "belum jelas" sampai kami memiliki data nilai. Yang membantu: sekarang kami ' +
+            'meminta harga ex-works dan nilai seluruh bahan yang tidak berstatus asal kepada produsen sebelum ' +
+            'pesanan, bukan sesudahnya.'
+        }
+      }
+    ]
+  };
+
+  // ---------------------------------------------------------------- courses
+
+  /**
+   * Two short courses. A course is a reading order for existing learn
+   * cards plus three questions. Every question and its answer come from
+   * the learn card named in "card"; the texts are in the language files
+   * under course.<id>. "correct" is the index of the right option.
+   */
+  var courses = [
+    {
+      id: 'course1',
+      cards: ['LC1', 'LC2'],
+      questions: [
+        { card: 'LC1', options: 2, correct: 1 },
+        { card: 'LC1', options: 2, correct: 0 },
+        { card: 'LC2', options: 3, correct: 0 }
+      ]
+    },
+    {
+      id: 'course2',
+      cards: ['LC3', 'LC4'],
+      questions: [
+        { card: 'LC3', options: 3, correct: 1 },
+        { card: 'LC4', options: 3, correct: 1 },
+        { card: 'LC3', options: 2, correct: 1 }
+      ]
+    }
+  ];
 
   // ------------------------------------------------------------- glossary
 
@@ -1351,6 +1467,12 @@ window.FOC = window.FOC || {};
     return value[lang] || value.en || '';
   }
 
+  /** False when a content text has no version in the current language. */
+  function isLocalized(value) {
+    var lang = FOC.i18n.current === 'xx' ? 'en' : FOC.i18n.current;
+    return !value || typeof value === 'string' || !!value[lang];
+  }
+
   FOC.mockData = {
     companies: companies,
     people: people,
@@ -1389,6 +1511,8 @@ window.FOC = window.FOC || {};
     companyOf: companyOf,
     teamOf: teamOf,
     localized: localized,
+    isLocalized: isLocalized,
+    courses: courses,
 
     getLearnCard: function (id) {
       return learnCards.filter(function (c) {
