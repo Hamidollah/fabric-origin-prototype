@@ -1,9 +1,11 @@
 # Task flows
 
 The flows of the prototype, in the order the demo story runs. Two
-accounts take part: the German importer (Musterlabel GmbH) and the
-Indonesian exporter (PT Contoh Garmen Bandung). To change sides, use
-**Switch account** in the account menu.
+company accounts take part: the German importer (Musterlabel GmbH) and
+the Indonesian exporter (PT Contoh Garmen Bandung). The exporter's
+company has two users: Dewi Lestari (export staff) and Budi Santoso
+(owner). To change sides, use **Switch account** in the account menu;
+`docs/demo-script.md` shows the faster way with the demo bar.
 
 ## The whole process
 
@@ -67,8 +69,18 @@ flowchart TD
    after a few seconds.
 5. **Production order confirmation**: same three steps, shared with the
    importer by default.
-6. **Approvals**: approve, or return with a comment (suggestions one
-   tap away). A returned document becomes the next step.
+6. Dewi's screen now says "Waiting for Bapak Budi": she cannot approve
+   her own documents.
+
+## Flow 2b — The owner approves
+
+1. **Sign in** as PT Contoh Garmen Bandung and choose Budi Santoso
+   (owner). His start screen is **Approvals**, a list only he sees.
+2. Open a document: the image, the confirmed fields (corrected ones
+   marked), who will see it.
+3. **Approve**, or **Return with a comment** (suggestions one tap
+   away). A returned document becomes Dewi's next step; the importer
+   never sees that it was returned.
 
 Leaving the upload before Submit discards it.
 
@@ -87,7 +99,9 @@ again on its own.
 
 ## Flow 4 — Importer prepares the duty claim
 
-1. **Styles**: next step "Create the evidence pack".
+1. **Overview**: the state in one sentence, the order with "Ready for
+   customs?" (what the broker needs, whose turn it is) and "What is at
+   stake" (duty against fees).
 2. **Export check**: what must be true; open points in neutral words.
 3. **Confirm**: fee (1 % of €38,400.00 = €384.00) and the required
    confirmation that the importer is responsible for the claim.
@@ -95,6 +109,15 @@ again on its own.
    evidence index (restricted documents listed as held by the
    exporter), history, record keeping. Print or share.
 5. **Record the claim date** → retention until 01/12/2031.
+
+## Flow 5 — Learning and asking
+
+1. **Learn → Courses**: read two learn cards, answer three questions;
+   a wrong answer gets the explanation and the card to read.
+2. A **?** next to a step opens the learn card that explains it.
+3. **Learning circles**: one list of all threads, filter by circle;
+   **Ask or share** starts a question or an experience; a reply can be
+   marked helpful; a thread can lead to a reviewed case.
 
 ## Questions for a test
 

@@ -1234,6 +1234,7 @@ FOC.lang.de = {
 
   // REVIEW
   overview: {
+    nav: 'Übersicht',
     hello: 'Hallo, {name}',
     today: 'Demo-Datum: {date}',
     orderEyebrow: 'Bestellung in Prüfung',

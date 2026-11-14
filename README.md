@@ -102,7 +102,10 @@ overriding the brief's original rule (see the header of `lang/id.js`).
 
 ```
 index.html              load order of every script
-css/style.css           tokens, components, print layout
+css/style.css           components, layout mechanics, print layout
+css/theme.css           brand colours, page frame, navigation, footer
+css/country-de.css      the German importer's interface
+css/country-id.css      the Indonesian exporter's interface (owned by the Indonesian members)
 js/config.js            settings the team may change
 js/icons.js             inline SVG icons (Lucide, ISC licence)
 js/i18n.js              t(), language handling
@@ -165,7 +168,7 @@ afterwards, on the product owner's decision:
 | five learn cards, three threads | plus two short courses with questions, help links at the steps, a forum list with five threads, new threads, "helpful" | learning should be more than cards (Task 2a: explain the rule at the step) |
 | two-step sign-in screen | one sign-in screen with a note | less friction in a test |
 | language tied to the persona; no Indonesian by Claude Code | all three languages everywhere | product owner's decision |
-| desktop view for the label, phone frame for the others | one responsive layout for both | must work on a phone and a laptop for either company |
+| desktop view for the label, phone frame for the others | one responsive layout with a country layer per account (`css/country-de.css`, `css/country-id.css`) | must work on a phone and a laptop for either company; each country still gets its own design |
 
 ## Open points for the team
 

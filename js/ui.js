@@ -91,6 +91,13 @@ FOC.ui = (function () {
     }
     var p = persona();
     document.body.setAttribute('data-signed-in', p ? 'yes' : 'no');
+    // The country layer of the stylesheet: the importer's interface is
+    // the German one, the exporter's the Indonesian one.
+    if (p) {
+      document.body.setAttribute('data-country', p === 'label' ? 'de' : 'id');
+    } else {
+      document.body.removeAttribute('data-country');
+    }
     renderDemoBar();
 
     var accountHtml = '';
@@ -241,7 +248,7 @@ FOC.ui = (function () {
 
   var NAV = {
     label: [
-      { key: 'styles', icon: 'layers', route: '#/label/dashboard' },
+      { key: 'styles', icon: 'layers', route: '#/label/dashboard', labelKey: 'overview.nav' },
       { key: 'shipments', icon: 'truck', route: '#/label/shipments' },
       { key: 'learn', icon: 'bookOpen', route: '#/label/courses' },
       { key: 'circles', icon: 'users', route: '#/label/circles', shortKey: 'shell.circlesShort' },
@@ -310,7 +317,22 @@ FOC.ui = (function () {
       '<div class="page' + (opts.narrow ? ' page-narrow' : '') + '">' +
       (opts.back ? backLink(opts.back, opts.backLabel) : '') +
       html +
+      footer() +
       '</div>';
+  }
+
+  /**
+   * The footer of every page: what the product is, that the data are
+   * fictional, and that a result is a self-check.
+   */
+  function footer() {
+    return (
+      '<footer class="app-footer no-print">' +
+      '<p><strong>WeaveBridge</strong><br />' + esc(t('app.name')) + '</p>' +
+      '<p>' + t('common.selfCheckNote') + '<br />' + t('common.demoData') + '</p>' +
+      '<p>' + t('auth.footer') + '</p>' +
+      '</footer>'
+    );
   }
 
   function backLink(href, label) {
@@ -1004,6 +1026,7 @@ FOC.ui = (function () {
     emptyState: emptyState,
     notice: notice,
     legalNote: legalNote,
+    footer: footer,
     helpLink: helpLink,
     card: card,
     pageTitle: pageTitle,

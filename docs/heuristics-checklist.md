@@ -5,8 +5,8 @@ Each heuristic mapped to concrete places in this build.
 1. **Visibility of system status.** The process stepper on both home
    screens (stage, "your turn" / "with …"); two separate result badges;
    a state badge on every step and document; "5 of 7 done"; a counter
-   on the Approvals tab; a toast after every action; a "Demo" chip in
-   the header.
+   on the Approvals tab; a toast after every action; a note on fictional data in
+   every footer.
 2. **Match with the real world.** Screens are named for what they hold
    (Styles, Shipments, Tasks, Approvals). Documents look like
    documents. Dates, money and time zones follow the reader's locale.
@@ -17,7 +17,7 @@ Each heuristic mapped to concrete places in this build.
    link on every sub-screen; dialogs close on Escape, scrim and Cancel;
    switch account and reset from the account menu.
 4. **Consistency and standards.** One set of components for both
-   accounts (`js/ui.js`); the same five-item navigation as side bar or
+   accounts (`js/ui.js`); the same navigation as a strip under the header or
    tab bar; one token file; the glossary's terms everywhere.
 5. **Error prevention.** Required evidence cannot be unticked; Continue
    stays disabled until every field is confirmed; the pack cannot be

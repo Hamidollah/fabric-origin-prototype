@@ -1148,6 +1148,7 @@ FOC.lang.id = {
 
   // REVIEW - draft, to be checked by the Indonesian members
   overview: {
+    nav: 'Ringkasan',
     hello: 'Halo, {name}',
     today: 'Tanggal demo: {date}',
     orderEyebrow: 'Pesanan yang sedang diperiksa',

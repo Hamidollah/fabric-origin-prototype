@@ -1,0 +1,70 @@
+/*
+ * css/country-id.css
+ *
+ * The Indonesian exporter's interface (body[data-country='id']).
+ *
+ * OWNED BY THE INDONESIAN TEAM MEMBERS (team brief spec/09). What is
+ * here is a first proposal by the German builder; colours, tone and
+ * the amount of information per screen are theirs to change, and this
+ * file is the one place to do it.
+ *
+ * Why it looks like this (culture model, Task 0 and Task 1):
+ *  - Device: owners and staff mainly use a smartphone (Task 1). One
+ *    task per screen, large touch targets, full-width buttons.
+ *  - Uncertainty avoidance is lower (48 vs. 65): the next step first,
+ *    the full list one scroll away, less on each screen.
+ *  - High-context communication, relationships first: a warmer ground
+ *    tone, people shown with name and company, soft shapes, and no
+ *    alarm colours outside the status marks.
+ *
+ * Open for the Indonesian members:
+ *  - Is the warm paper tone with a copper accent right, or does it
+ *    look foreign? (No Indonesian reference product could be opened
+ *    during the design research.)
+ *  - Is 17 px body text the right size on common phones?
+ */
+
+body[data-country='id'] {
+  --bg: #FFFCF8;               /* warm paper */
+  --surface: #FFFFFF;
+  --panel: #F7EFE6;
+  --border: #E3D8CB;
+  --hairline: #E3D8CB;
+  --accent: #7E4A2A;           /* copper from the mark, darkened: 6.9:1 on white */
+  --accent-tint: #F6E9DD;
+  --radius-card: 12px;
+  --radius-control: 10px;
+
+  font-size: 106.25%;          /* 17 px: easier to read on a phone in a factory */
+}
+
+body[data-country='id'] #app-header,
+body[data-country='id'] #app-bottomnav {
+  background: var(--bg);
+}
+
+/* One task per screen: the action spans the screen on a phone. */
+@media (max-width: 640px) {
+  body[data-country='id'] .next-actions .btn,
+  body[data-country='id'] .card-actions .btn,
+  body[data-country='id'] .action-bar .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Roomy rows: each one is a touch target. */
+body[data-country='id'] .list-row {
+  min-height: 3.5rem;
+}
+
+/* The next step is the screen's one strong element. */
+body[data-country='id'] .next-card {
+  border-color: var(--accent);
+}
+
+body[data-country='id'] .next-card .btn-primary,
+body[data-country='id'] .next-card .btn-primary:hover,
+body[data-country='id'] .next-card .btn-primary:active {
+  background: var(--primary);
+}

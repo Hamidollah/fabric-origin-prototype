@@ -1175,6 +1175,7 @@ FOC.lang.en = {
   },
 
   overview: {
+    nav: 'Overview',
     hello: 'Hello, {name}',
     today: 'Demo date: {date}',
     orderEyebrow: 'Order being checked',

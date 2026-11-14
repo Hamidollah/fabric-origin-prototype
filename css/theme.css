@@ -1,0 +1,378 @@
+/*
+ * css/theme.css
+ *
+ * The look of the product: brand colours, page frame, navigation and
+ * footer. It is loaded after css/style.css (the components) and before
+ * the two country layers:
+ *
+ *   css/style.css        components and layout mechanics
+ *   css/theme.css        brand and page frame, the same for everyone
+ *   css/country-de.css   the German importer's interface
+ *   css/country-id.css   the Indonesian exporter's interface
+ *
+ * Where the direction comes from (research protocol of 14 Nov 2026):
+ *  - Flexport's app: the objects of the work as navigation in the top
+ *    bar, flat surfaces with lines instead of floating cards.
+ *  - IBM Carbon: few status marks, plain text where nothing is to do,
+ *    two font weights, a small fixed type scale.
+ *  - The WeaveBridge mark gives the colours: navy, teal, copper.
+ *
+ * Colour roles
+ *   navy    text and the primary button
+ *   teal    links, the current navigation item, focus
+ *   copper  people (avatar ring) and the Indonesian layer's accent
+ * Status colours appear only inside status badges.
+ */
+
+:root {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --panel: #F3F5F7;            /* navigation strip, table heads */
+  --text: #14253A;             /* 15.3:1 on white */
+  --text-muted: #3F4B5B;       /*  8.9:1 on white: secondary, never grey-on-grey */
+  --border: #D3D9E0;
+  --hairline: #D3D9E0;
+
+  --primary: #183047;          /* WeaveBridge navy, 13.5:1 with white */
+  --primary-press: #0F1F30;
+  --accent: #0B6E70;           /* WeaveBridge teal, darkened for text: 6.0:1 on white */
+  --accent-tint: #E4F1F1;
+  --primary-tint: var(--accent-tint);
+  --brand-copper: #C98A64;
+  --copper-text: #7E4A2A;      /* 6.9:1 on white */
+
+  /* Solid chrome. No blur, no translucency. */
+  --material: #FFFFFF;
+  --material-blur: none;
+
+  --radius-card: 6px;
+  --radius-control: 6px;
+  --shadow-card: none;
+  --shadow-float: 0 8px 24px rgba(20, 37, 58, 0.16);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline-color: var(--accent);
+}
+
+/* A label above a block: plain small bold text, not tracked capitals. */
+.eyebrow {
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* --------------------------------------------------------------- header */
+
+#app-header {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-lang,
+.header-account {
+  border-radius: var(--radius-control);
+}
+
+.menu {
+  border-radius: var(--radius-card);
+}
+
+/* ---------------------------------------------------------- navigation */
+
+#app-bottomnav {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: #fff;
+  border-top: 1px solid var(--border);
+}
+
+.tabbar-link.is-active {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.nav-count {
+  background: var(--copper-text);
+}
+
+/*
+ * Wide screens: the navigation is a strip under the header, not a side
+ * bar. The page keeps its full width for tables and the overview.
+ */
+@media (min-width: 1024px) {
+  .app-shell {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #app-sidebar:not(:empty) {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 20;
+    flex: none;
+    width: 100%;
+    height: auto;
+    padding: 0 var(--s6);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    overflow: visible;
+  }
+
+  .sidenav {
+    display: flex;
+    gap: var(--s2);
+    max-width: 66rem;
+    margin: 0 auto;
+  }
+
+  .sidenav-link {
+    min-height: 2.75rem;
+    padding: 0 var(--s3);
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+    font-size: 0.9375rem;
+  }
+
+  .sidenav-link .icon {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .sidenav-link.is-active,
+  .sidenav-link.is-active:hover {
+    background: transparent;
+    border-bottom-color: var(--accent);
+    color: var(--text);
+  }
+
+  .sidenav-link.is-active .icon {
+    color: var(--accent);
+  }
+
+  .sidenav-link:hover {
+    background: rgba(20, 37, 58, 0.06);
+  }
+
+  html {
+    scroll-padding-top: calc(var(--header-h) + 2.75rem + var(--s4));
+  }
+}
+
+/* ------------------------------------------------------------- surfaces */
+
+.foc-card,
+.stepper,
+.next-card.is-waiting,
+.next-card.is-done {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+/* The exporter's "next step": a framed block with a navy head line. */
+.next-card {
+  border: 1px solid var(--primary);
+  border-top-width: 4px;
+  background: #fff;
+  color: var(--text);
+}
+
+.next-card .eyebrow {
+  color: var(--text);
+}
+
+.next-card .btn-primary,
+.next-card .btn-primary:hover,
+.next-card .btn-primary:active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.next-card.is-waiting,
+.next-card.is-done {
+  border-top-width: 1px;
+}
+
+.next-card.is-waiting .eyebrow,
+.next-card.is-done .eyebrow {
+  color: var(--text);
+}
+
+.next-card a:not(.btn) {
+  color: var(--accent);
+}
+
+/* Counters of the styles list: one row of plain numbers, no tiles. */
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  margin-bottom: var(--s3);
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.stat-value {
+  display: inline;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.stat-label {
+  display: inline;
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.data-table th {
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.avatar {
+  background: #fff;
+  color: var(--text);
+}
+
+.tab.is-active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.chip.is-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* A course answer: a full frame and a tint, no coloured side stripe. */
+.quiz-feedback {
+  border: 1px solid var(--unclear-text);
+  border-radius: var(--radius-control);
+}
+
+.quiz-feedback.is-right {
+  border-color: var(--meets-text);
+}
+
+.status-line {
+  border-top-color: var(--primary);
+}
+
+.help-link {
+  color: var(--accent);
+  padding: 0.75rem;            /* 40 px touch target around a 16 px icon */
+  margin: -0.75rem -0.25rem;
+}
+
+/* --------------------------------------------------------------- footer */
+
+.app-footer {
+  margin-top: var(--s7);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: var(--s1) var(--s5);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.app-footer strong {
+  font-weight: 600;
+}
+
+@media (min-width: 760px) {
+  .app-footer {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+/* -------------------------------------------------------------- welcome */
+
+.welcome-hero .display {
+  max-width: 18ch;
+}
+
+.account-card {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+@media print {
+  .app-footer {
+    display: none;
+  }
+}
+
+/* Inside the order block the stage line is part of the block, not a card in a card. */
+.order-block .stepper {
+  margin: var(--s4) 0 0;
+  padding: var(--s4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.order-columns {
+  padding-top: var(--s4);
+  border-top: 1px solid var(--border);
+}
+
+.order-column .list-card {
+  margin-top: var(--s3);
+}
+
+/*
+ * Phones: a row puts its status under the text instead of squeezing
+ * the title into a narrow column.
+ */
+@media (max-width: 560px) {
+  .list-card .list-row {
+    flex-wrap: wrap;
+  }
+
+  .list-card .list-row > .list-row-main {
+    flex: 1 1 60%;
+  }
+
+  .list-card .list-row > .list-row-end,
+  .forum-row .forum-meta {
+    flex: 1 1 100%;
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+
+  .list-card .step-mark ~ .list-row-end {
+    padding-left: 2.5rem;
+  }
+
+  .row-chevron {
+    display: none;
+  }
+}
