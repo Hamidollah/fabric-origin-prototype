@@ -50,6 +50,22 @@ FOC.ui = (function () {
     return p === 'label' ? '#/label/dashboard' : '#/producer/tasks';
   }
 
+  /**
+   * The WeaveBridge mark: two interlocking chevrons (navy, teal) for
+   * "weave", bridged by a copper arc for "bridge" - the three colors
+   * the brand review settled on. Drawn in fixed brand colors, not
+   * currentColor, since it is a mark, not a monochrome UI icon.
+   */
+  function brandMark(extraClass) {
+    return (
+      '<svg class="' + (extraClass || '') + '" viewBox="0 0 48 48" aria-hidden="true" focusable="false">' +
+      '<path d="M6 9 L22 24 L6 39" fill="none" stroke="#183047" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />' +
+      '<path d="M42 9 L26 24 L42 39" fill="none" stroke="#168C88" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />' +
+      '<path d="M13 31 Q24 16 35 31" fill="none" stroke="#D49A70" stroke-width="6" stroke-linecap="round" />' +
+      '</svg>'
+    );
+  }
+
   // -------------------------------------------------------------- header
 
   /**
@@ -96,7 +112,7 @@ FOC.ui = (function () {
     el.innerHTML =
       '<div class="header-bar">' +
       '<a class="header-brand" href="' + (p ? homeRoute(p) : '#/start') + '">' +
-      FOC.icon('logo', 'header-logo') +
+      brandMark('header-logo') +
       '<span class="header-appname">' + t('brand.short') + '</span>' +
       '<span class="demo-chip">' + t('brand.demo') + '</span>' +
       '</a>' +

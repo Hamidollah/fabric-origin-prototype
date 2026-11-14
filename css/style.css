@@ -37,9 +37,17 @@
   --border-input: #7D8796;    /*  3.6:1, input borders */
   --hairline: rgba(28, 36, 48, 0.1);
 
-  --primary: #1D4E89;         /*  8.4:1 with white */
-  --primary-press: #163C6B;
+  --primary: #183047;         /* 13.5:1 with white · WeaveBridge brand navy */
+  --primary-press: #0F1F30;
   --primary-tint: #EAF0F7;
+
+  /* Brand accents from the WeaveBridge mark. Used only in specific,
+     isolated spots (the mark itself, avatars, the start screen) -
+     never swapped in for --primary's existing active/selected
+     meaning, so nothing that already relies on --primary changes. */
+  --brand-teal: #168C88;
+  --brand-teal-tint: #E6F4F3;
+  --brand-copper: #D49A70;
 
   --meets-text: #1B6B43;      --meets-bg: #E6F4EC;      /* 5.7:1 */
   --notmeet-text: #9A3324;    --notmeet-bg: #FBEAE7;    /* 6.3:1 */
@@ -283,9 +291,9 @@ code {
 }
 
 .header-logo {
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--primary);
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: 0 0 auto;
 }
 
 .header-appname {
@@ -2335,6 +2343,9 @@ body[data-signed-in='no'] .signin {
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+  /* Copper ring: the brand mark's third color, carried onto every
+     person in the app instead of staying symbol-only decoration. */
+  box-shadow: inset 0 0 0 2px var(--brand-copper);
 }
 
 .avatar-large {
