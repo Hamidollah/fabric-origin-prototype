@@ -32,6 +32,14 @@ window.FOC = window.FOC || {};
 FOC.lang = FOC.lang || {};
 
 FOC.lang.id = {
+  // REVIEW: interface labels for the revised layout.
+  design: {
+    examples: 'Lihat contoh model',
+    costDetails: 'Lihat perhitungan',
+    workspace: 'Ruang kerja',
+    checksComplete: '{complete} dari {total} selesai',
+    customsHelp: 'Apa yang diperlukan untuk bea cukai?'
+  },
   app: {
     name: 'Fabric Origin Check & Learning Circles',
     tagline: 'Periksa satu pakaian terhadap aturan asal barang CEPA bersama-sama, kumpulkan bukti, dan pelajari aturannya.',

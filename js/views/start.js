@@ -22,8 +22,8 @@ FOC.views.start = (function () {
   }
 
   var ACCOUNTS = [
-    { persona: 'label', icon: 'building', roleKey: 'auth.importerRole', doesKey: 'auth.importerDoes' },
-    { persona: 'producer', icon: 'factory', roleKey: 'auth.exporterRole', doesKey: 'auth.exporterDoes' }
+    { persona: 'label', roleKey: 'auth.importerRole', doesKey: 'auth.importerDoes' },
+    { persona: 'producer', roleKey: 'auth.exporterRole', doesKey: 'auth.exporterDoes' }
   ];
 
   function bare(html) {
@@ -65,6 +65,7 @@ FOC.views.start = (function () {
         '<p class="eyebrow">' + esc(t('app.name')) + '</p>' +
         '<h1 class="display">' + t('auth.heroTitle') + '</h1>' +
         '<p class="welcome-lead">' + t('auth.heroText') + '</p>' +
+        '<div class="textile-scene" aria-hidden="true"><div class="fabric-piece fabric-back"></div><div class="fabric-piece fabric-front"></div><span class="fabric-label">WeaveBridge<br /><small>ORIGIN / 01</small></span></div>' +
         '</section>' +
         '<section class="welcome-accounts" aria-labelledby="choose-account">' +
         '<h2 id="choose-account">' + t('auth.chooseAccount') + '</h2>' +
@@ -94,8 +95,8 @@ FOC.views.start = (function () {
     var company = FOC.ui.accountCompany(acc.persona);
     return (
       '<li><button type="button" class="account-card" data-account="' + acc.persona + '">' +
-      '<span class="account-card-icon">' + FOC.icon(acc.icon) + '</span>' +
-      '<span class="account-card-role">' + t(acc.roleKey) + '</span>' +
+      '<span class="account-card-top"><span class="country-flag flag-' + (acc.persona === 'label' ? 'de' : 'id') + '" aria-hidden="true"></span>' +
+      '<span class="account-card-role">' + t(acc.roleKey) + '</span></span>' +
       '<span class="account-card-company">' + esc(company.name) + '</span>' +
       '<span class="account-card-does">' + t(acc.doesKey) + '</span>' +
       '<span class="account-card-person">' + FOC.ui.avatar(person) +

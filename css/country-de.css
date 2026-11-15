@@ -1,54 +1,12 @@
-/*
- * css/country-de.css
- *
- * The German importer's interface (body[data-country='de']).
- * Decided by the German members.
- *
- * Why it looks like this (culture model, Task 0 and Task 1):
- *  - Uncertainty avoidance is higher in Germany (65 vs. 48): the
- *    importer wants the whole picture and every detail on one screen.
- *    So: a wide page, dense tables, small type, everything visible.
- *  - Low-context communication: facts in rows and columns, open points
- *    listed plainly, little decoration.
- *  - Device: office staff on a laptop (Task 1). The phone layout still
- *    works, but the design is made for a wide screen.
+/* German importer: cool neutral surfaces and the brand teal accent.
+ * Shared component sizing and breakpoints live in theme.css.
  */
-
 body[data-country='de'] {
-  --accent: #0B6E70;           /* teal from the mark */
-  --accent-tint: #E4F1F1;
-  --panel: #F3F5F7;            /* cool neutral */
+  --accent: #086D68;
+  --accent-tint: #E9F3F1;
+  --panel: #F0F3F5;
 }
 
 @media (min-width: 1024px) {
-  /* More columns fit: the page and the navigation strip get wider. */
-  body[data-country='de'] .page,
-  body[data-country='de'] .sidenav {
-    max-width: 74rem;
-  }
-
-  body[data-country='de'] .page-narrow {
-    max-width: 48rem;
-  }
-
-  /* Dense tables and lists: more rows without scrolling. */
-  body[data-country='de'] .data-table th,
-  body[data-country='de'] .data-table td {
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
-    font-size: 0.875rem;
-  }
-
-  body[data-country='de'] .list-row {
-    padding-top: 0.5rem;
-    padding-bottom: 0.5rem;
-  }
-
-  body[data-country='de'] .list-row-title {
-    font-size: 0.9375rem;
-  }
-
-  body[data-country='de'] .foc-card {
-    padding: var(--s4) var(--s5);
-  }
+  body[data-country='de'] .page-narrow { max-width: 48rem; }
 }

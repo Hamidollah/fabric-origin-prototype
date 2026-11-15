@@ -314,7 +314,10 @@ FOC.ui = (function () {
         .join('');
     }
 
-    side.innerHTML = '<ul class="sidenav">' + items('sidenav-link') + '</ul>';
+    side.innerHTML = '<p class="sidenav-heading">' + t('design.workspace') + '</p>' +
+      '<ul class="sidenav">' + items('sidenav-link') + '</ul>' +
+      '<div class="sidenav-foot">' + FOC.icon('shieldCheck', 'icon-small') +
+      '<span>' + t('common.selfCheckNote') + '</span></div>';
     bottom.innerHTML = '<ul class="tabbar">' + items('tabbar-link', true) + '</ul>';
   }
 
@@ -326,7 +329,7 @@ FOC.ui = (function () {
     renderNav(activeKey);
     var main = document.getElementById('app-main');
     main.innerHTML =
-      '<div class="page' + (opts.narrow ? ' page-narrow' : '') + '">' +
+      '<div class="page' + (opts.narrow ? ' page-narrow' : '') + (opts.pageClass ? ' ' + opts.pageClass : '') + '">' +
       (opts.back ? backLink(opts.back, opts.backLabel) : '') +
       html +
       footer() +

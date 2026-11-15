@@ -18,6 +18,13 @@ window.FOC = window.FOC || {};
 FOC.lang = FOC.lang || {};
 
 FOC.lang.en = {
+  design: {
+    examples: 'Explore example styles',
+    costDetails: 'View calculation',
+    workspace: 'Workspace',
+    checksComplete: '{complete} of {total} complete',
+    customsHelp: 'What does customs need?'
+  },
   app: {
     name: 'Fabric Origin Check & Learning Circles',
     tagline:

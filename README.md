@@ -192,5 +192,10 @@ afterwards, on the product owner's decision:
   in German, Indonesian and a 40 %-longer pseudo-language.
 - `docs/screenshots/` shows the main screens at 1366 px and 390 px.
 
+The 15 November design revision is documented in
+`docs/design-guidelines.md`; current desktop and mobile reference images
+are in `docs/screenshots/redesign/`. Older screenshots show the previous
+design.
+
 Not checked here: a screen-reader pass, real devices, and the user test
 itself (Task 9).

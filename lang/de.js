@@ -27,6 +27,13 @@ window.FOC = window.FOC || {};
 FOC.lang = FOC.lang || {};
 
 FOC.lang.de = {
+  design: {
+    examples: 'Beispielartikel ansehen',
+    costDetails: 'Berechnung ansehen',
+    workspace: 'Arbeitsbereich',
+    checksComplete: '{complete} von {total} erledigt',
+    customsHelp: 'Was wird für den Zoll benötigt?'
+  },
   app: {
     name: 'Fabric Origin Check & Learning Circles',
     tagline:

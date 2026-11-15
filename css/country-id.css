@@ -13,34 +13,31 @@
  *    task per screen, large touch targets, full-width buttons.
  *  - Uncertainty avoidance is lower (48 vs. 65): the next step first,
  *    the full list one scroll away, less on each screen.
- *  - High-context communication, relationships first: a warmer ground
- *    tone, people shown with name and company, soft shapes, and no
- *    alarm colours outside the status marks.
+ *  - Relationships first: people are shown with name and company,
+ *    with no alarm colours outside the status marks.
  *
  * Open for the Indonesian members:
- *  - Is the warm paper tone with a copper accent right, or does it
- *    look foreign? (No Indonesian reference product could be opened
- *    during the design research.)
- *  - Is 17 px body text the right size on common phones?
+ *  - Is the shared neutral colour palette suitable for this team?
+ *  - Is the shared 16 px body text comfortable on common phones?
  */
 
 body[data-country='id'] {
-  --bg: #FFFCF8;               /* warm paper */
+  --bg: #EAF0EE;
   --surface: #FFFFFF;
-  --panel: #F7EFE6;
-  --border: #E3D8CB;
-  --hairline: #E3D8CB;
-  --accent: #7E4A2A;           /* copper from the mark, darkened: 6.9:1 on white */
-  --accent-tint: #F6E9DD;
+  --panel: #F0F5F3;
+  --border: #D6E1DE;
+  --hairline: #E3EBE8;
+  --accent: #086D68;
+  --accent-tint: #E4F1EC;
   --radius-card: 12px;
-  --radius-control: 10px;
+  --radius-control: 8px;
 
-  font-size: 106.25%;          /* 17 px: easier to read on a phone in a factory */
+  font-size: 100%;
 }
 
 body[data-country='id'] #app-header,
 body[data-country='id'] #app-bottomnav {
-  background: var(--bg);
+  background: var(--surface);
 }
 
 /* One task per screen: the action spans the screen on a phone. */
@@ -59,9 +56,7 @@ body[data-country='id'] .list-row {
 }
 
 /* The next step is the screen's one strong element. */
-body[data-country='id'] .next-card {
-  border-color: var(--accent);
-}
+body[data-country='id'] .next-card { border-color: var(--border); }
 
 body[data-country='id'] .next-card .btn-primary,
 body[data-country='id'] .next-card .btn-primary:hover,

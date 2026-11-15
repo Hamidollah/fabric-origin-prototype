@@ -98,3 +98,62 @@ Finding after pass 4, while checking the new screenshots: thread 1
 piqué). The two are about different garments. Fix: link removed; the
 mark "Good answer · suggested for the case library" still shows that a
 moderator can turn an answer into a case (UC10).
+
+## Pass 5 – 15 Nov 2026, workspace and responsive design
+
+Request: make the interface clearer, more modern, and responsive.
+
+- Replaced the decorative header stripe and tinted navigation band with
+  a neutral frame, a left sidebar from 1280 px, horizontal navigation
+  at 1024–1279 px, and bottom navigation on smaller screens.
+- Reworked type hierarchy, spacing, buttons, inputs, lists, and status
+  labels in the shared theme. Inter stays self-hosted.
+- Moved the active order and estimate into adjacent panels. The customs
+  checklist shows a completion count and expands on demand; recent
+  history follows the styles list in a separate disclosure.
+- Put the exporter's next action before its process tracker.
+- Made mobile style rows into compact labelled cards, with status and
+  dates grouped into two columns. No data fields were removed.
+- Added the new interface labels to English, German, and Indonesian.
+
+Verification used installed Playwright Chromium in an isolated browser
+context, without changing the user's live demo state:
+
+- Initial layout sweep: 30 routes/states × 4 languages (`de`, `en`,
+  `id`, and the expanded `xx` test locale) × 4 widths (360, 768, 1024,
+  1440 px): 480 rendered views, no document overflow or JavaScript errors.
+- After the mobile-card refinement: 36 additional cases at 320, 390,
+  and 600 px, including expanded checklist/history and open language
+  menus. No horizontal overflow; menus remained within the viewport.
+- Real click paths: choose account, sign in, create a style, switch
+  language, open/close menus, switch account. All passed.
+- Keyboard: Enter toggles the checklist, all six rows become visible,
+  focus has a visible outline, and Escape closes the account menu.
+- Print-media check: evidence pack renders as A4 PDF with application
+  navigation hidden. JavaScript syntax checks passed for all 18 files.
+- Visually reviewed the overview, welcome page, exporter tasks, form,
+  and learning area at desktop and mobile sizes. Current reference
+  screenshots: `docs/screenshots/redesign/`.
+
+Calculated contrast: primary button 12.0:1; teal text on white 6.2:1;
+secondary text on the page ground 5.3:1; input border on white 3.0:1.
+No real-device or screen-reader validation was performed.
+
+## Pass 6 – 15 Nov 2026, company entry and shared workspace
+
+Following feedback, both account choices are now side by side on desktop,
+with labelled company roles and German/Indonesian flags. The decorative
+divider inside each choice was removed. The accounts share a green-grey
+page ground and teal accent. The importer has a single primary action,
+an icon and clearer text hierarchy; the exporter groups the next task,
+progress and the incoming request together. The no-request state groups
+the explanation with the account-switch link.
+
+The task-list approach was informed by the [Scottish Government Design
+System](https://designsystem.gov.scot/patterns/task-list) and the
+[Alberta workspace pattern](https://design.alberta.ca/examples/workspace/).
+The layout sweep was repeated for 480 views across four widths and four
+languages; no page errors, redirects, or horizontal overflow were found.
+Sign-in, creation of a style, disclosures, menus, language switching,
+320–600 px layouts, and the print layout were checked again. Reference
+screenshots in `docs/screenshots/redesign/` show the revised layout.

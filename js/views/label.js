@@ -128,8 +128,12 @@ FOC.views.label = (function () {
 
     return (
       '<section class="status-line' + (waiting ? ' is-waiting' : '') + '">' +
+      '<span class="status-symbol" aria-hidden="true">' + FOC.icon(waiting ? 'clock' : kind === 'done' ? 'circleCheck' : 'listChecks') + '</span>' +
+      '<div class="status-copy">' +
       '<p class="eyebrow">' + (waiting ? t('next.waiting') : kind === 'done' ? t('flow.finished') : t('next.heading')) + '</p>' +
-      '<p class="status-text"><strong>' + t('next.' + kind + '.title', { producer: esc(producer) }) + '.</strong> ' + text + '</p>' +
+      '<h2 class="status-title">' + t('next.' + kind + '.title', { producer: esc(producer) }) + '</h2>' +
+      '<p class="status-text">' + text + '</p>' +
+      '</div>' +
       (cta ? '<div class="next-actions">' + cta + '</div>' : '') +
       switchHint +
       '</section>'
@@ -143,20 +147,22 @@ FOC.views.label = (function () {
   function orderBlock() {
     var d = md().demoStyle;
     return (
-      '<section class="foc-card order-block">' +
+      '<div class="overview-grid"><section class="foc-card order-block">' +
       '<p class="eyebrow">' + t('overview.orderEyebrow') + '</p>' +
       '<h2><a href="' + styleRoute() + '">PO ' + esc(d.purchaseOrder) + ' · ' + esc(d.name) + '</a></h2>' +
       '<p class="muted">' + FOC.format.number(d.quantity) + ' ' + t('unit.pcs') + ' · ' +
       esc(md().companies[d.producer].name) + ' · ' + t(d.shipmentMonthKey) + '</p>' +
       FOC.ui.stepper(VIEWER) +
-      '<div class="order-columns">' + readinessList() + dutyBlock() + '</div>' +
-      '</section>'
+      readinessList() +
+      '</section>' + dutyBlock() + '</div>'
     );
   }
 
   /** What the customs broker needs, row by row, with whose turn it is. */
   function readinessList() {
-    var rows = FOC.rules.customsReadiness()
+    var readiness = FOC.rules.customsReadiness();
+    var complete = readiness.filter(function (r) { return r.done; }).length;
+    var rows = readiness
       .map(function (r) {
         var turn = r.done
           ? ''
@@ -178,14 +184,18 @@ FOC.views.label = (function () {
       })
       .join('');
     return (
-      '<div class="order-column">' +
-      '<h3>' + t('overview.readyTitle') + FOC.ui.helpLink('LC3') + '</h3>' +
+      '<details class="readiness-details">' +
+      '<summary><span>' + t('overview.readyTitle') + '</span>' +
+      '<span class="disclosure-meta">' + t('design.checksComplete', { complete: complete, total: readiness.length }) + '</span>' +
+      FOC.icon('chevronDown', 'icon-small disclosure-chevron') + '</summary>' +
+      '<div class="readiness-body">' +
       '<p class="fine">' + t('overview.readyIntro', {
         name: esc(md().people[md().shipment.customsBroker].name),
         company: esc(md().companies.beispielzoll.name)
       }) + '</p>' +
       '<ul class="list-card">' + rows + '</ul>' +
-      '</div>'
+      '<p class="quiet-action"><a href="#/label/learn/LC3">' + t('design.customsHelp') + '</a></p>' +
+      '</div></details>'
     );
   }
 
@@ -200,30 +210,32 @@ FOC.views.label = (function () {
     var caseFee = md().fees.caseFeeEur;
     var shipFee = md().shipmentFee(value);
     return (
-      '<div class="order-column">' +
+      '<aside class="foc-card duty-summary">' +
       '<h3>' + t('overview.dutyTitle') + '</h3>' +
       '<p class="stake-figure"><span class="stake-value">' + FOC.format.eur(duty - caseFee - shipFee) + '</span>' +
       '<span class="stake-label">' + t('overview.saving') + '</span></p>' +
+      '<details class="cost-details"><summary>' + t('design.costDetails') + '</summary>' +
       '<dl class="data-list">' +
       FOC.ui.dataRow(t('overview.orderValue'), FOC.format.eur(value)) +
       FOC.ui.dataRow(t('overview.dutyWithout', { rate: legal.dutyWithoutPreference }), FOC.format.eur(duty)) +
       FOC.ui.dataRow(t('overview.dutyWith', { rate: legal.dutyWithPreference }), FOC.format.eur(0)) +
       FOC.ui.dataRow(t('overview.fees'), FOC.format.eur(caseFee + shipFee)) +
-      '</dl>' +
+      '</dl></details>' +
       '<p class="fine">' + t('overview.feesDetail', {
         caseFee: FOC.format.eur(caseFee),
         shipFee: FOC.format.eur(shipFee)
       }) + ' ' + t('overview.dutyNote') + '</p>' +
-      '</div>'
+      '</aside>'
     );
   }
 
   /** The newest entries of the history, so a returning user sees what changed. */
   function activityBlock() {
     return (
-      '<h2 class="section-title">' + t('overview.activity') + '</h2>' +
-      FOC.ui.card('', FOC.ui.historyList(VIEWER, 4) +
-        '<p class="quiet-action"><a href="' + styleRoute() + '?tab=history">' + t('overview.allActivity') + '</a></p>')
+      '<details class="activity-details"><summary>' + FOC.icon('clock', 'icon-small') +
+      '<span>' + t('overview.activity') + '</span>' + FOC.icon('chevronDown', 'icon-small disclosure-chevron') + '</summary>' +
+      '<div class="activity-body">' + FOC.ui.historyList(VIEWER, 4) +
+        '<p class="quiet-action"><a href="' + styleRoute() + '?tab=history">' + t('overview.allActivity') + '</a></p></div></details>'
     );
   }
 
@@ -248,15 +260,11 @@ FOC.views.label = (function () {
     FOC.ui.shell(
       'styles',
       FOC.ui.pageTitle(t('overview.hello', { name: esc(md().people.anna.name.split(' ')[0]) }), {
-        sub: esc(md().companies.musterlabel.name) + ' · ' + t('overview.today', { date: FOC.format.dateLong(FOC.state.now()) }),
-        actions: style()
-          ? ''
-          : '<a class="btn btn-primary" href="#/label/new">' + FOC.icon('plus', 'icon-small') +
-            '<span>' + t('label.dashboard.newStyle') + '</span></a>'
+        sub: esc(md().companies.musterlabel.name) + ' · ' + t('overview.today', { date: FOC.format.dateLong(FOC.state.now()) })
       }) +
         statusLine() +
-        (style() ? orderBlock() + activityBlock() : '') +
-        '<h2 class="section-title">' + t('imp.allStyles') + '</h2>' +
+        (style() ? orderBlock() : '') +
+        '<details class="portfolio-details"' + (style() ? ' open' : '') + '><summary>' + FOC.icon('layers') + '<span>' + t(style() ? 'imp.allStyles' : 'design.examples') + '</span>' + FOC.icon('chevronDown', 'icon-small') + '</summary>' +
         '<ul class="stat-row">' +
         stat('counterStyles', counters.total) +
         stat('counterMeets', counters.meets) +
@@ -265,7 +273,8 @@ FOC.views.label = (function () {
         stat('counterOpenItems', counters.openItems) +
         '</ul>' +
         table +
-        '<p class="fine">' + t('common.importerResponsible') + '</p>'
+        '<p class="fine">' + t('common.importerResponsible') + '</p></details>' +
+        (style() ? activityBlock() : '')
     );
 
     Array.prototype.forEach.call(document.querySelectorAll('[data-style-id]'), function (el) {

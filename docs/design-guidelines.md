@@ -1,8 +1,42 @@
 # Design and development guidelines
 
+## Current visual direction: Studio, 15 November 2026
+
+`css/studio.css` is the final screen-only visual layer, loaded after the
+shared component and country styles. It uses a linen-coloured canvas,
+dark green desktop navigation and muted green task surfaces in both
+accounts. The entry page pairs a serif introduction and CSS textile
+illustration with two company choices identified by flags. Inter remains
+the interface font; the introductory serif uses the local Georgia stack.
+
+Example styles are collapsed before the first active style is created.
+The estimate keeps its qualification visible while its calculation is
+expandable. Versioned local asset URLs ensure a refreshed preview loads
+the current stylesheet and scripts. Screenshots in `screenshots/redesign/`
+show this direction; the older notes below record the earlier iterations.
+
+References reviewed: [Linear](https://linear.app/),
+[Flexport](https://www.flexport.com/), and the
+[Alberta workspace pattern](https://design.alberta.ca/examples/workspace/).
+
 What the prototype does and why, for Task 8. Data, rules and legal
 texts follow the team brief in `brief/` (spec 1.4). Where the build
 departs from it, the README says so.
+
+## Layout revision, 15 November 2026
+
+The revised workspace puts the next action before supporting information.
+The importer sees the active order and the estimate side by side; the six
+customs checks and recent history open on demand using native `details`
+elements. The checklist's completion count remains visible when closed.
+The exporter sees the next task before the process tracker.
+
+Both accounts now share a muted green-grey page ground and teal accent;
+Germany and Indonesia are distinguished by labelled flags at sign-in.
+Waiting states use a neutral surface; actionable steps use a pale teal
+tint. The header has no decorative colour strip. Component sizing and
+breakpoints are defined in `css/theme.css`. Current reference images are in
+`docs/screenshots/redesign/`. Earlier screenshots document the old layout.
 
 ## 1. Principles
 
@@ -71,16 +105,13 @@ colours. Each has one job (`css/theme.css`):
 
 | Colour | Token | Job | Contrast on white |
 |---|---|---|---|
-| Navy `#183047` | `--primary` | text, the primary button | 13.5:1 |
-| Teal `#0B6E70` (darkened from the mark) | `--accent` | links, the current navigation item, focus ring | 6.0:1 |
-| Copper `#C98A64` / `#7E4A2A` for text | `--brand-copper`, `--copper-text` | people (avatar ring) and the accent of the Indonesian interface | 6.9:1 (text shade) |
+| Deep blue-green `#183B46` | `--primary` | primary buttons | 12.0:1 |
+| Teal `#086D68` | `--accent` | links, the current navigation item, focus ring | 6.2:1 |
+| Copper `#B67750` / `#875336` for text | `--brand-copper`, `--copper-text` | supporting details inherited from the brand | 6.3:1 (text shade) |
 
-Where colour is used beyond text and buttons, it has a job: the
-brand line at the top of the header, the navigation strip on a light
-accent tint, done and current stages in the accent colour, the state
-of the process on a tinted band, and the possible saving as the one
-large number in green. The accent is teal for the importer and copper
-for the exporter, so the same rules give each country its own colour.
+Colour identifies the active navigation item, completed and current
+stages, actionable next steps, and the labelled saving estimate. The
+accent is teal across both accounts.
 
 Status colours appear only inside status badges, and never alone:
 check (meets the rule, complete), cross (does not meet the rule),
@@ -97,8 +128,10 @@ producer), paper plane (requested), "AI" tag (AI-read).
 | waiting for approval | `#3B4BA0` / `#ECEFFC` | 6.8:1 |
 | AI-read | `#5B3E96` / `#F1ECFA` | 7.0:1 |
 
-Type: Inter, one family, two weights in running interface text;
-sizes in `rem`. Secondary text is dark (`#3F4B5B`, 8.9:1), not grey.
+Type: locally hosted variable Inter, with regular running text and
+medium/semibold headings. Sizes use `rem`; page headings scale with the
+viewport. Secondary text is `#596976`.
+Form inputs stay at 16 px to avoid automatic zoom on mobile browsers.
 
 ## 5. Page frame
 
@@ -107,7 +140,7 @@ Every page has the same three parts.
 | Part | Content |
 |---|---|
 | Header | logo (home), language menu, account menu (person, company, switch account, reset) |
-| Navigation | wide screens: a strip under the header; phones: a tab bar at the bottom. Same items in both. |
+| Navigation | 1280 px and wider: sticky left sidebar; 1024–1279 px: strip below the header; below 1024 px: fixed bottom tab bar. The same items appear in each. |
 | Footer | product name, "Self-check, not a legal decision", the note on fictional data, the case-study line |
 
 Navigation items name what they hold: Overview, Shipments, Learn,
@@ -125,14 +158,14 @@ spec/09); what is there now is a first proposal for them to change.
 
 | Aspect | German importer | Indonesian exporter | Level | Reason |
 |---|---|---|---|---|
-| Device and layout | wide page (74 rem), dense tables, small type | phone first, 17 px text, one task per screen, full-width buttons, roomy rows | surface | Task 1: laptops vs. smartphones; NFR09 |
-| First screen | the whole picture: state, order, "Ready for customs?", "What is at stake", all styles | one next step, then the steps in order | deep | uncertainty avoidance DE 65 vs. ID 48 (Task 0), NFR07 |
+| Device and layout | page up to 82 rem, scannable tables; mobile rows become compact labelled cards | phone first, 16 px body text, full-width primary actions, roomy rows | surface | Task 1: laptops vs. smartphones; NFR09 |
+| First screen | next action, active order, estimate, styles; customs checklist and history expand on demand | one next step, then process tracker and task list | deep | NFR07; revised to reduce competing information |
 | Hierarchy | staff act alone | the owner has his own sign-in and approves or returns a document; a private list; can be switched off | deep | power distance DE 35 vs. ID 78, UC6 |
 | Communication | direct, formal "Sie", open points listed plainly | "Anda", greeting with Ibu/Bapak, the person and company behind every request, thanks after an action | surface + deep | Hall: low vs. high context, NFR06 |
 | Problems | "open", with whose turn it is | neutral words, no ranking, a return carries a polite comment; the importer never sees a return | deep | face saving (Task 0), NFR06 |
 | Confidentiality | sees the status of a restricted document, not the file | decides who sees each document, and is told so before the upload; the mill's name stays hidden | deep | supplier confidentiality (Task 0) |
 | Formats and time | de-DE / en-GB, Berlin first | id-ID, Jakarta (WIB) first | surface | NFR04 |
-| Colour and shape | cool neutral, teal accent, 6 px corners | warm paper tone, copper accent, 10–12 px corners | surface | hypothesis, to be decided by the Indonesian members |
+| Colour and shape | shared green-grey ground, teal accent, 12 px panels and 8 px controls | same shared palette and component geometry | surface | a consistent workspace across both company accounts |
 | Learning | courses and case library (codification) | the same, plus learning circles in Bahasa Indonesia (personalization) | deep | individualism DE 79 vs. ID 5; SECI (Task 1) |
 
 National scores (Hofstede) are averages, not descriptions of people.

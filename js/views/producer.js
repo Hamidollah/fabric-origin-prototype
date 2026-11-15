@@ -78,12 +78,12 @@ FOC.views.producer = (function () {
       FOC.ui.shell(
         'tasks',
         FOC.ui.pageTitle(t('nav.tasks')) +
-          FOC.ui.emptyState('listChecks', t('exp.empty.title'), t('exp.empty.text', {
+          '<div class="empty-request">' + FOC.ui.emptyState('listChecks', t('exp.empty.title'), t('exp.empty.text', {
             importer: md().companies.musterlabel.name
           })) +
           '<p class="next-switch">' + FOC.icon('info', 'icon-small') + '<span>' +
           t('next.demoSwitch', { company: esc(md().companies.musterlabel.name) }) + ' ' +
-          '<a href="#/signin/label">' + t('next.switchCta') + '</a></span></p>',
+          '<a href="#/signin/label">' + t('next.switchCta') + '</a></span></p></div>',
         { narrow: true }
       );
       return;
@@ -100,8 +100,9 @@ FOC.views.producer = (function () {
       FOC.ui.pageTitle(t('nav.tasks'), {
         sub: esc(md().demoStyle.name) + ' · ' + FOC.format.number(md().demoStyle.quantity) + ' ' + t('unit.pcs')
       }) +
+        '<div class="task-overview"><div class="task-main">' + nextStepCard() +
         FOC.ui.stepper(VIEWER) +
-        nextStepCard() +
+        '</div>' +
         '<section class="foc-card request-card">' +
         '<p class="eyebrow">' + t('exp.requestFrom') + '</p>' +
         FOC.ui.personCard('anna') +
@@ -110,7 +111,7 @@ FOC.views.producer = (function () {
         '<details class="disclosure"><summary>' + t('exp.showMessage', { name: esc(anna.name) }) + '</summary>' +
         FOC.ui.requestMessageBlock(s.request.message) +
         '</details>' +
-        '</section>' +
+        '</section></div>' +
         '<div class="section-head">' +
         '<h2 class="section-title">' + t('exp.allSteps') + '</h2>' +
         '<span class="fine">' + t('exp.progress', { done: done, total: steps.length }) + '</span>' +
@@ -118,7 +119,7 @@ FOC.views.producer = (function () {
         stepGroup(steps, 'evidence') +
         stepGroup(steps, 'shipment') +
         '<p class="quiet-action"><a href="#/producer/details">' + t('exp.detailsLink') + '</a></p>',
-      { narrow: true }
+      { narrow: true, pageClass: 'page-tasks' }
     );
 
     var registerBtn = document.getElementById('btn-next-register');
