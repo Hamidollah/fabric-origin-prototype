@@ -123,6 +123,10 @@ js/views/shared.js      learn, learning circles, company profile
 lang/en.js de.js id.js  interface strings
 data/mock-data.js       all demo data and content
 assets/docs/*.svg       the four demo documents D1–D4
+assets/brand/           the WeaveBridge mark: favicon, logo (the .png is the master, the .webp is what the header loads)
+assets/fonts/           Inter, self-hosted
+assets/icon-*.png       app icons for a phone's home screen, drawn from the mark
+manifest.json           web app manifest (linked by js/app.js on a web host only)
 brief/                  the team brief (reference)
 docs/                   design guidelines, task flows, demo script, heuristics, screenshots
 ```
@@ -191,6 +195,13 @@ afterwards, on the product owner's decision:
 - No horizontal scrolling at 360 px across all screens of both accounts
   in German, Indonesian and a 40 %-longer pseudo-language.
 - `docs/screenshots/` shows the main screens at 1366 px and 390 px.
+- Quality pass of 15 Nov 2026 (`docs/qa-log.md`, pass 5): Lighthouse
+  100 for accessibility, best practices and SEO on the welcome page and
+  both home screens; axe-core without a finding on every screen at
+  1366 px and 390 px; no horizontal scrolling at 320 px in all three
+  languages and the pseudo-language; menus, dialogs, tabs and forms
+  tested with the keyboard alone; no console message when opened by
+  double-click.
 
 The 15 November design revision is documented in
 `docs/design-guidelines.md`; current desktop and mobile reference images

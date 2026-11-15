@@ -222,7 +222,7 @@ FOC.lang.en = {
         'Based on the data provided by {producer} on {date}, {failedPart} does not take place in Indonesia.',
       R6:
         "The documents do not match each other or the production data yet ({checkList}). Please check the fields " +
-        "and use 'Withdraw and check again' on the document concerned.",
+        "and use “Withdraw and check again” on the document concerned.",
       R6Label: 'The documents do not match each other or the production data yet. The producer is checking.',
       R6Mill: 'Please check the knitting record again.'
     },
@@ -348,7 +348,7 @@ FOC.lang.en = {
     ibu: 'Ibu',
     bapak: 'Bapak',
     tip:
-      "Many Indonesians use one name or are addressed by their first name with 'Ibu' (Ms) or 'Bapak' (Mr)."
+      "Many Indonesians use one name or are addressed by their first name with “Ibu” (Ms) or “Bapak” (Mr)."
   },
 
   company: {
@@ -399,7 +399,7 @@ FOC.lang.en = {
     complete: 'Complete.',
     H1: '{user} created the style file. Case fee {fee} recorded.',
     H2: 'Self-check: {result}.',
-    H3: '{user} changed the fabric plan to "{plan}". Self-check: {result}.',
+    H3: '{user} changed the fabric plan to “{plan}”. Self-check: {result}.',
     H4: 'Request sent to {company}, due {deadline}. Fabric plan locked.',
     H5: '{user} {action} the production data. Self-check: {result}.',
     H6: '{user} submitted the {document} ({fields} fields confirmed, {corrected} corrected). Visible to: {visibility}. {followUp}',
@@ -572,8 +572,8 @@ FOC.lang.en = {
     },
     'ST-2028-011': {
       reason:
-        "Woven garment (Chapter 62). The alternative rule 'making-up preceded by printing (as standalone " +
-        "operation)' needs at least two preparatory or finishing operations, and the value of all non-originating " +
+        "Woven garment (Chapter 62). The alternative rule “making-up preceded by printing (as standalone " +
+        "operation)” needs at least two preparatory or finishing operations, and the value of all non-originating " +
         'materials may be at most 50 % of the ex-works price. Value data are still needed.'
     },
     'ST-2028-012': {
@@ -686,7 +686,7 @@ FOC.lang.en = {
     blockersTitle: 'Still open',
     blocker: {
       noShipment: 'A shipment is not registered yet.',
-      ruleNotMet: 'The rule self-check does not show "meets the rule" yet.',
+      ruleNotMet: 'The rule self-check does not show “meets the rule” yet.',
       noActualProduction: 'Actual production: not confirmed by the exporter yet.',
       noCommercialInvoice: 'Commercial invoice with statement on origin: not received yet.',
       item: {
@@ -820,8 +820,8 @@ FOC.lang.en = {
     shipment: {
       title: 'Shipment {id}',
       gateClosed:
-        'The data for a statement on origin are not available, because the self-check does not show "meets the ' +
-        'rule" with complete documents.',
+        'The data for a statement on origin are not available, because the self-check does not show “meets the ' +
+        'rule” with complete documents.',
       e4Title: 'Confirm actual production',
       e4Text:
         'Cutting and sewing of {quantity} pcs (style {style}, fabric lot {lot}) were completed in our factory in ' +
@@ -1028,8 +1028,8 @@ FOC.lang.en = {
       waitingMill: 'Requested'
     },
     lock: {
-      shipment: 'Available when all documents are complete and the self-check shows "meets the rule".',
-      gate: 'Available when the self-check shows "meets the rule" with complete documents.',
+      shipment: 'Available when all documents are complete and the self-check shows “meets the rule”.',
+      gate: 'Available when the self-check shows “meets the rule” with complete documents.',
       needShipment: 'Available after the shipment is registered.',
       needE4: 'Available after the actual production is confirmed.'
     },
@@ -1040,7 +1040,7 @@ FOC.lang.en = {
       },
       approval: {
         title: 'Owner approval needed',
-        text: '{count} document(s) wait for the owner\'s approval before they count.',
+        text: 'Documents waiting for the owner\'s approval before they count: {count}.',
         cta: 'Open approvals'
       },
       notMet: {
@@ -1157,7 +1157,7 @@ FOC.lang.en = {
     settingFixed: 'This setting is fixed in the prototype.',
     noShipment: 'There is no shipment yet.',
     exporterGateClosed:
-      'The statement data are not available while the self-check does not show "meets the rule" with complete ' +
+      'The statement data are not available while the self-check does not show “meets the rule” with complete ' +
       'documents.',
     actualProductionNeeded: 'Please confirm the actual production first.',
     claimUseNotConfirmed: 'Please confirm that you will use this evidence for a duty claim.',
@@ -1177,7 +1177,7 @@ FOC.lang.en = {
       budi: 'Approves or returns documents before they are shared with the customer.'
     },
     waitTitle: 'Waiting for {name}',
-    waitText: '{count} document(s) wait for the owner\'s approval. They count only after he has approved them.',
+    waitText: 'Documents waiting for the owner\'s approval: {count}. They count only after he has approved them.',
     demoSwitch: 'In this demo you can also play {name}.',
     switchCta: 'Sign in as {name}',
     privateList: 'Only you see this list. Your decision goes to your colleague, not to the customer.',
@@ -1192,7 +1192,7 @@ FOC.lang.en = {
     readyTitle: 'Ready for customs?',
     readyIntro: 'What your customs broker ({name}, {company}) needs for the duty claim.',
     ready: {
-      rule: 'Rule self-check shows "meets the rule"',
+      rule: 'Rule self-check shows “meets the rule”',
       evidence: 'Evidence from the producer and the mill ({complete} of {total} complete)',
       production: 'Actual production confirmed by the exporter',
       invoice: 'Commercial invoice with the statement on origin',
@@ -1247,7 +1247,7 @@ FOC.lang.en = {
         explain: 'The rule asks for knitting and making-up in Indonesia. The yarn may be imported.'
       },
       q3: {
-        text: 'The self-check shows "does not meet the rule" because the fabric is knitted abroad. What can the label do?',
+        text: 'The self-check shows “does not meet the rule” because the fabric is knitted abroad. What can the label do?',
         o1: 'Use fabric knitted in Indonesia or originating in the EU, or ship without the CEPA preference.',
         o2: 'Print a logo on the finished T-shirt.',
         o3: 'Nothing. The app decides, and the decision is final.',
@@ -1272,10 +1272,10 @@ FOC.lang.en = {
         explain: 'Importers: at least three years from the claim. Exporters: at least four years from the statement. National law can require longer.'
       },
       q3: {
-        text: 'All documents are "complete". Does that mean customs will accept the claim?',
+        text: 'All documents are “complete”. Does that mean customs will accept the claim?',
         o1: 'Yes, complete documents guarantee the lower duty.',
         o2: 'No. It is a self-check. Customs can check the claim before or after the goods are released.',
-        explain: 'The importer is responsible for the claim, and customs can check it. "Complete" is not a legal decision.'
+        explain: 'The importer is responsible for the claim, and customs can check it. “Complete” is not a legal decision.'
       }
     }
   },

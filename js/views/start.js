@@ -26,10 +26,17 @@ FOC.views.start = (function () {
     { persona: 'producer', roleKey: 'auth.exporterRole', doesKey: 'auth.exporterDoes' }
   ];
 
-  function bare(html) {
+  /** A page without navigation. cls names its wrapper: "welcome" or "signin". */
+  function bare(cls, html) {
     FOC.ui.renderHeader();
     FOC.ui.renderNav(null);
-    document.getElementById('app-main').innerHTML = html;
+    var main = document.getElementById('app-main');
+    // Choosing the other person draws the form again: the focus stays on
+    // the choice, and only a new page plays the entrance animation.
+    var focused = FOC.ui.focusKeyIn(main);
+    main.innerHTML =
+      '<div class="' + cls + (FOC.ui.isNewScreen() ? ' is-entering' : '') + '">' + html + '</div>';
+    FOC.ui.restoreFocus(focused, main);
   }
 
   // ------------------------------------------------------------ welcome
@@ -60,9 +67,8 @@ FOC.views.start = (function () {
     }
 
     bare(
-      '<div class="welcome">' +
-        '<section class="welcome-hero">' +
-        '<p class="eyebrow">' + esc(t('app.name')) + '</p>' +
+      'welcome',
+      '<section class="welcome-hero">' +
         '<h1 class="display">' + t('auth.heroTitle') + '</h1>' +
         '<p class="welcome-lead">' + t('auth.heroText') + '</p>' +
         '<div class="textile-scene" aria-hidden="true"><div class="fabric-piece fabric-back"></div><div class="fabric-piece fabric-front"></div><span class="fabric-label">WeaveBridge<br /><small>ORIGIN / 01</small></span></div>' +
@@ -74,19 +80,14 @@ FOC.views.start = (function () {
         memoryNotice +
         '</section>' +
         '<footer class="welcome-foot">' +
+        '<p><strong>WeaveBridge</strong><br />' + esc(t('app.name')) + '</p>' +
         '<p>' + t('common.demoData') + '</p>' +
         '<p>' + t('auth.footer') + '</p>' +
         '<button type="button" class="btn-text" id="btn-reset-demo">' +
         FOC.icon('rotateCcw', 'icon-small') + '<span>' + t('auth.resetDemo') + '</span></button>' +
-        '</footer>' +
-        '</div>'
+        '</footer>'
     );
 
-    Array.prototype.forEach.call(document.querySelectorAll('[data-account]'), function (btn) {
-      btn.addEventListener('click', function () {
-        FOC.router.navigate('#/signin/' + btn.getAttribute('data-account'));
-      });
-    });
     document.getElementById('btn-reset-demo').addEventListener('click', FOC.ui.confirmReset);
   }
 
@@ -94,7 +95,7 @@ FOC.views.start = (function () {
     var person = FOC.mockData.personaPerson(acc.persona);
     var company = FOC.ui.accountCompany(acc.persona);
     return (
-      '<li><button type="button" class="account-card" data-account="' + acc.persona + '">' +
+      '<li><a class="account-card" href="#/signin/' + acc.persona + '" data-account="' + acc.persona + '">' +
       '<span class="account-card-top"><span class="country-flag flag-' + (acc.persona === 'label' ? 'de' : 'id') + '" aria-hidden="true"></span>' +
       '<span class="account-card-role">' + t(acc.roleKey) + '</span></span>' +
       '<span class="account-card-company">' + esc(company.name) + '</span>' +
@@ -102,7 +103,7 @@ FOC.views.start = (function () {
       '<span class="account-card-person">' + FOC.ui.avatar(person) +
       '<span>' + esc(person.name) + ' · ' + t(person.roleKey) + '</span></span>' +
       '<span class="account-card-cta">' + t('auth.submit') + FOC.icon('arrowRight', 'icon-small') + '</span>' +
-      '</button></li>'
+      '</a></li>'
     );
   }
 
@@ -134,8 +135,8 @@ FOC.views.start = (function () {
       : '';
 
     bare(
-      '<div class="signin">' +
-        FOC.ui.backLink('#/start', t('auth.otherAccount')) +
+      'signin',
+      FOC.ui.backLink('#/start', t('auth.otherAccount')) +
         '<section class="foc-card signin-card">' +
         '<div class="signin-who">' +
         FOC.ui.avatar(person, 'avatar-large') +
@@ -146,7 +147,8 @@ FOC.views.start = (function () {
         userChoice +
         '<div class="field">' +
         '<label for="signin-email">' + t('auth.email') + '</label>' +
-        '<input type="email" id="signin-email" value="' + esc(person.email) + '" autocomplete="off" />' +
+        '<input type="email" id="signin-email" value="' + esc(person.email) + '" autocomplete="off" ' +
+        'autocapitalize="off" spellcheck="false" />' +
         '</div>' +
         '<div class="field">' +
         '<label for="signin-password">' + t('auth.password') + '</label>' +
@@ -156,8 +158,7 @@ FOC.views.start = (function () {
         t('auth.signInAs', { name: esc(person.name) }) + '</button>' +
         '</form>' +
         '<p class="fine">' + t('auth.prefilled') + ' ' + t('auth.twoStepNote') + '</p>' +
-        '</section>' +
-        '</div>'
+        '</section>'
     );
 
     document.getElementById('signin-form').addEventListener('submit', function (evt) {

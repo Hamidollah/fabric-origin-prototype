@@ -1,30 +1,36 @@
 {
-  "name": "Fabric Origin Check & Learning Circles",
-  "short_name": "Origin Check",
+  "name": "WeaveBridge – Fabric Origin Check & Learning Circles",
+  "short_name": "WeaveBridge",
   "description": "Prototype: evidence and rule self-check for CEPA origin, plus learning circles. Demo data only.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F6F7F9",
-  "theme_color": "#1D4E89",
+  "background_color": "#F5F7F8",
+  "theme_color": "#F5F7F8",
   "icons": [
+    {
+      "src": "assets/brand/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

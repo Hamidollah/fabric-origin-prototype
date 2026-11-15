@@ -72,7 +72,13 @@ runs from a double-clicked `index.html` and from any static host.
 | All demo content in one file | `data/mock-data.js` |
 
 Fonts and icons are in the repository: Inter (SIL Open Font License,
-`assets/fonts/`), Lucide icons (ISC licence, `js/icons.js`).
+`assets/fonts/`), Lucide icons (ISC licence, `js/icons.js`). While
+Inter is still loading on a slow connection, the text is set in Arial
+scaled to Inter's line length, so nothing moves when Inter arrives.
+
+Two rules follow from "runs by double-click": nothing in `index.html`
+may need a web server (the manifest is linked by `js/app.js` on a host
+only), and no file is minified, so every file can be read as written.
 
 ## 3. How the design was made
 
@@ -97,6 +103,12 @@ Fonts and icons are in the repository: Inter (SIL Open Font License,
    areas, no `transition: all`), `web-design-guidelines` (labels,
    focus, contrast). The scripts of `impeccable` were not run.
 4. **A check loop** after building: `docs/qa-log.md`.
+5. **A measured quality pass** (pass 5): Lighthouse and axe-core in a
+   browser, plus the skills `web-quality-audit`, `accessibility`,
+   `performance`, `core-web-vitals`, `best-practices`, `seo`
+   (addyosmani/web-quality-skills) and the current versions of
+   `web-design-guidelines`, `frontend-design` and `impeccable` as
+   checklists. The scripts of `impeccable` were again not run.
 
 ## 4. Brand and tokens
 
@@ -191,8 +203,20 @@ with a pseudo-language that is 40 % longer (`?lang=xx`).
 
 ## 8. Accessibility
 
-Semantic HTML, a label for every input, a visible focus ring, toasts
-in an `aria-live` region, dialogs that take and return focus and close
-on Escape, text contrast of at least 4.5:1, touch targets of 44 px in
-navigation and buttons, no horizontal scrolling at 375 px, reduced
-motion respected. Not checked: a screen reader pass and real devices.
+Semantic HTML, a label for every input, a visible focus ring, text
+contrast of at least 4.5:1, touch targets of 44 px in navigation and
+buttons, reduced motion respected, no horizontal scrolling at 320 px.
+
+| Rule | How it is done |
+|---|---|
+| Every control has a name | the account button keeps company and person in its text on a phone (hidden from the eye only); the language button says "Language: English EN" |
+| Menus work with the keyboard | Enter or Arrow down opens, arrows and Home/End move, Escape closes and returns to the button, Tab leaves and closes |
+| A dialog keeps the focus | focus on the title, Tab goes round inside, Escape closes, focus returns to the button that opened it |
+| A redraw never drops the focus | after an action, a tab, a filter or a language change the same control has the focus again (`focusKey` in `js/ui.js`) |
+| A message is heard | toasts in an `aria-live` region; a toast waits while the pointer or the focus is on it; a form message has `role="alert"`, marks the empty field and moves the focus there |
+| A text in another language says so | originals in the forum, English fall-back texts, rule quotes and the statement on origin carry `lang`, so a screen reader pronounces them correctly |
+| Links go, buttons do | whatever opens another page is an `<a>` (account cards, tabs, rows) |
+| Motion has a reason | a new screen fades in; the same screen drawn again does not |
+
+Measured with Lighthouse 13.6 and axe-core 4.14 (see `docs/qa-log.md`,
+pass 5). Not checked: a screen reader pass and real devices.

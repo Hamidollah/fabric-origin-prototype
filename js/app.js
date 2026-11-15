@@ -163,7 +163,24 @@ FOC.app = (function () {
     }
   }
 
+  /**
+   * The web app manifest lets a phone add the prototype to its home
+   * screen. A browser reads it only from a web host; from a
+   * double-clicked file it refuses and logs an error, so the link is
+   * added here and only when the page comes from a host.
+   */
+  function linkManifest() {
+    if (!/^https?:$/.test(window.location.protocol)) {
+      return;
+    }
+    var link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = 'manifest.json';
+    document.head.appendChild(link);
+  }
+
   function init() {
+    linkManifest();
     FOC.i18n.setLanguage(FOC.state.get('lang') || 'en');
     registerRoutes();
     FOC.router.setGuard(guard);

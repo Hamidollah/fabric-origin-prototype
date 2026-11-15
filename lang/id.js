@@ -189,7 +189,7 @@ FOC.lang.id = {
       R5: 'Berdasarkan data yang diberikan oleh {producer} pada {date}, {failedPart} tidak berlangsung di Indonesia.',
       R6:
         'Dokumen belum cocok satu sama lain atau dengan data produksi ({checkList}). Silakan periksa kolom ' +
-        'dan gunakan \'Tarik kembali dan periksa ulang\' pada dokumen terkait.',
+        'dan gunakan “Tarik kembali dan periksa ulang” pada dokumen terkait.',
       R6Label: 'Dokumen belum cocok satu sama lain atau dengan data produksi. Produsen sedang memeriksa.',
       R6Mill: 'Silakan periksa kembali laporan produksi rajut.'
     },
@@ -310,7 +310,7 @@ FOC.lang.id = {
   honorific: {
     ibu: 'Ibu',
     bapak: 'Bapak',
-    tip: 'Banyak orang Indonesia menggunakan satu nama atau disapa dengan nama depan disertai \'Ibu\' atau \'Bapak\'.'
+    tip: 'Banyak orang Indonesia menggunakan satu nama atau disapa dengan nama depan disertai “Ibu” atau “Bapak”.'
   },
 
   company: {
@@ -359,7 +359,7 @@ FOC.lang.id = {
     complete: 'Lengkap.',
     H1: '{user} membuat berkas model. Biaya kasus {fee} dicatat.',
     H2: 'Pemeriksaan mandiri: {result}.',
-    H3: '{user} mengubah rencana kain menjadi "{plan}". Pemeriksaan mandiri: {result}.',
+    H3: '{user} mengubah rencana kain menjadi “{plan}”. Pemeriksaan mandiri: {result}.',
     H4: 'Permintaan dikirim ke {company}, jatuh tempo {deadline}. Rencana kain dikunci.',
     H5: '{user} {action} data produksi. Pemeriksaan mandiri: {result}.',
     H6: '{user} mengirimkan {document} ({fields} kolom dikonfirmasi, {corrected} dikoreksi). Terlihat oleh: {visibility}. {followUp}',
@@ -524,8 +524,8 @@ FOC.lang.id = {
     },
     'ST-2028-011': {
       reason:
-        'Pakaian tenun (Bab 62). Aturan alternatif \'penjahitan yang didahului pencetakan (sebagai operasi ' +
-        'tersendiri)\' memerlukan setidaknya dua operasi persiapan atau penyelesaian, dan nilai semua bahan ' +
+        'Pakaian tenun (Bab 62). Aturan alternatif “penjahitan yang didahului pencetakan (sebagai operasi ' +
+        'tersendiri)” memerlukan setidaknya dua operasi persiapan atau penyelesaian, dan nilai semua bahan ' +
         'non-asal paling banyak 50% dari harga ex-works. Data nilai masih diperlukan.'
     },
     'ST-2028-012': {
@@ -624,7 +624,7 @@ FOC.lang.id = {
     blockersTitle: 'Masih terbuka',
     blocker: {
       noShipment: 'Pengiriman belum didaftarkan.',
-      ruleNotMet: 'Pemeriksaan mandiri aturan belum menunjukkan "memenuhi ketentuan".',
+      ruleNotMet: 'Pemeriksaan mandiri aturan belum menunjukkan “memenuhi ketentuan”.',
       noActualProduction: 'Produksi aktual: belum dikonfirmasi oleh eksportir.',
       noCommercialInvoice: 'Faktur komersial dengan pernyataan asal barang: belum diterima.',
       item: {
@@ -751,7 +751,7 @@ FOC.lang.id = {
       title: 'Pengiriman {id}',
       gateClosed:
         'Data untuk pernyataan asal barang belum tersedia, karena pemeriksaan mandiri belum menunjukkan ' +
-        '"memenuhi ketentuan" dengan dokumen lengkap.',
+        '“memenuhi ketentuan” dengan dokumen lengkap.',
       e4Title: 'Konfirmasi produksi aktual',
       e4Text:
         'Pemotongan dan penjahitan {quantity} pcs (style {style}, lot kain {lot}) telah diselesaikan di ' +
@@ -958,8 +958,8 @@ FOC.lang.id = {
       waitingMill: 'Sudah diminta'
     },
     lock: {
-      shipment: 'Tersedia setelah semua dokumen lengkap dan pemeriksaan mandiri menunjukkan "memenuhi ketentuan".',
-      gate: 'Tersedia setelah pemeriksaan mandiri menunjukkan "memenuhi ketentuan" dengan dokumen lengkap.',
+      shipment: 'Tersedia setelah semua dokumen lengkap dan pemeriksaan mandiri menunjukkan “memenuhi ketentuan”.',
+      gate: 'Tersedia setelah pemeriksaan mandiri menunjukkan “memenuhi ketentuan” dengan dokumen lengkap.',
       needShipment: 'Tersedia setelah pengiriman didaftarkan.',
       needE4: 'Tersedia setelah produksi aktual dikonfirmasi.'
     },
@@ -1132,7 +1132,7 @@ FOC.lang.id = {
     ownerOnly: 'Hanya pemilik yang dapat mengubah pengaturan ini.',
     settingFixed: 'Pengaturan ini tetap dalam prototipe.',
     noShipment: 'Belum ada pengiriman.',
-    exporterGateClosed: 'Data pernyataan belum tersedia selama pemeriksaan mandiri belum menunjukkan "memenuhi ketentuan" dengan dokumen lengkap.',
+    exporterGateClosed: 'Data pernyataan belum tersedia selama pemeriksaan mandiri belum menunjukkan “memenuhi ketentuan” dengan dokumen lengkap.',
     actualProductionNeeded: 'Mohon konfirmasi produksi aktual terlebih dahulu.',
     claimUseNotConfirmed: 'Mohon konfirmasi bahwa Anda akan menggunakan bukti ini untuk klaim bea masuk.',
     exportCheckBlocked: 'Beberapa item masih terbuka. Mohon periksa daftarnya.',
@@ -1168,7 +1168,7 @@ FOC.lang.id = {
     readyTitle: 'Siap untuk bea cukai?',
     readyIntro: 'Yang dibutuhkan agen kepabeanan Anda ({name}, {company}) untuk klaim tarif preferensi.',
     ready: {
-      rule: 'Pemeriksaan mandiri menunjukkan "memenuhi ketentuan"',
+      rule: 'Pemeriksaan mandiri menunjukkan “memenuhi ketentuan”',
       evidence: 'Bukti dari produsen dan pabrik kain ({complete} dari {total} lengkap)',
       production: 'Produksi aktual dikonfirmasi oleh eksportir',
       invoice: 'Faktur komersial dengan pernyataan asal barang',
@@ -1225,7 +1225,7 @@ FOC.lang.id = {
         explain: 'Ketentuannya meminta perajutan dan penjahitan di Indonesia. Benang boleh impor.'
       },
       q3: {
-        text: 'Pemeriksaan mandiri menunjukkan "tidak memenuhi ketentuan" karena kain dirajut di luar negeri. Apa yang dapat dilakukan label?',
+        text: 'Pemeriksaan mandiri menunjukkan “tidak memenuhi ketentuan” karena kain dirajut di luar negeri. Apa yang dapat dilakukan label?',
         o1: 'Menggunakan kain yang dirajut di Indonesia atau berasal dari UE, atau mengirim tanpa preferensi CEPA.',
         o2: 'Mencetak logo pada kaos jadi.',
         o3: 'Tidak ada. Aplikasi yang memutuskan, dan keputusannya final.',
@@ -1250,10 +1250,10 @@ FOC.lang.id = {
         explain: 'Importir: setidaknya tiga tahun sejak klaim. Eksportir: setidaknya empat tahun sejak pernyataan. Hukum nasional dapat mensyaratkan lebih lama.'
       },
       q3: {
-        text: 'Semua dokumen "lengkap". Apakah itu berarti bea cukai akan menerima klaim?',
+        text: 'Semua dokumen “lengkap”. Apakah itu berarti bea cukai akan menerima klaim?',
         o1: 'Ya, dokumen lengkap menjamin tarif yang lebih rendah.',
         o2: 'Tidak. Ini pemeriksaan mandiri. Bea cukai dapat memeriksa klaim sebelum atau sesudah barang dikeluarkan.',
-        explain: 'Importir bertanggung jawab atas klaim, dan bea cukai dapat memeriksanya. "Lengkap" bukan keputusan hukum.'
+        explain: 'Importir bertanggung jawab atas klaim, dan bea cukai dapat memeriksanya. “Lengkap” bukan keputusan hukum.'
       }
     }
   },

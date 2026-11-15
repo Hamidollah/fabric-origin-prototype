@@ -96,7 +96,7 @@ FOC.views.shared = (function () {
       wide: true,
       bodyHtml:
         '<div class="doc-pair">' +
-        '<figure class="doc-figure"><img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" /></figure>' +
+        '<figure class="doc-figure"><img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" width="600" height="850" decoding="async" /></figure>' +
         fieldTable(itemId, { correctedBy: viewer === 'label' ? md().people.dewi.name : null }) +
         '</div>',
       hideCancel: true,
@@ -217,8 +217,8 @@ FOC.views.shared = (function () {
         return (
           '<li><a class="tile" href="' + base() + '/learn/' + c.id + '">' +
           '<span class="eyebrow">' + t(c.tagKey) + '</span>' +
-          '<span class="tile-title">' + esc(md().localized(c.title)) + '</span>' +
-          '<span class="tile-text">' + esc(md().localized(c.summary)) + '</span>' +
+          '<span class="tile-title">' + FOC.ui.contentHtml(c.title) + '</span>' +
+          '<span class="tile-text">' + FOC.ui.contentHtml(c.summary) + '</span>' +
           '</a></li>'
         );
       })
@@ -243,7 +243,7 @@ FOC.views.shared = (function () {
         var other = md().getLearnCard(id);
         return other
           ? '<li><a class="list-row list-row-link" href="' + base() + '/learn/' + id + '">' +
-            '<span class="list-row-main"><span class="list-row-title">' + esc(md().localized(other.title)) + '</span></span>' +
+            '<span class="list-row-main"><span class="list-row-title">' + FOC.ui.contentHtml(other.title) + '</span></span>' +
             FOC.icon('chevronRight', 'icon-small row-chevron') + '</a></li>'
           : '';
       })
@@ -251,14 +251,13 @@ FOC.views.shared = (function () {
 
     FOC.ui.shell(
       'learn',
-      '<p class="eyebrow">' + t(card.tagKey) + '</p>' +
-        FOC.ui.pageTitle(md().localized(card.title)) +
+      FOC.ui.pageTitle(md().localized(card.title), { lang: FOC.ui.contentLang(card.title), sub: t(card.tagKey) }) +
         notTranslatedNote(card.body) +
         '<article class="foc-card prose">' +
-        '<p>' + esc(md().localized(card.body)) + '</p>' +
+        '<p>' + FOC.ui.contentHtml(card.body) + '</p>' +
         '<h2>' + t('learn.example') + '</h2>' +
-        '<p>' + esc(md().localized(card.example)) + '</p>' +
-        '<p class="fine">' + t('learn.source') + ': ' + esc(md().localized(card.source)) + '<br />' +
+        '<p>' + FOC.ui.contentHtml(card.example) + '</p>' +
+        '<p class="fine">' + t('learn.source') + ': ' + FOC.ui.contentHtml(card.source) + '<br />' +
         t('rule.versionLine', { ruleSet: md().legal.ruleSet }) + '</p>' +
         FOC.ui.notice(t('learn.contentNote')) +
         '</article>' +
@@ -351,7 +350,7 @@ FOC.views.shared = (function () {
               '<li><a class="tile" href="' + base() + '/cases/' + c.id + '">' +
               '<span class="badge-row">' +
               FOC.ui.badge(c.status, t('cases.status' + (c.status === 'current' ? 'Current' : 'Outdated'))) + '</span>' +
-              '<span class="tile-title">' + esc(md().localized(c.title)) + '</span>' +
+              '<span class="tile-title">' + FOC.ui.contentHtml(c.title) + '</span>' +
               '<span class="tag-row">' + c.tagKeys.map(function (k) {
                 return '<span class="tag">' + t(k) + '</span>';
               }).join('') + '</span>' +
@@ -378,13 +377,13 @@ FOC.views.shared = (function () {
 
     FOC.ui.shell(
       'learn',
-      FOC.ui.pageTitle(md().localized(c.title)) +
+      FOC.ui.pageTitle(md().localized(c.title), { lang: FOC.ui.contentLang(c.title) }) +
         (c.status === 'outdated' ? FOC.ui.notice(t('cases.outdatedBanner', { ruleSet: esc(c.ruleSet) })) : '') +
         notTranslatedNote(c.situation) +
         '<article class="foc-card prose">' +
-        '<h2>' + t('cases.situation') + '</h2><p>' + esc(md().localized(c.situation)) + '</p>' +
-        '<h2>' + t('cases.whatHappened') + '</h2><p>' + esc(md().localized(c.whatHappened)) + '</p>' +
-        '<h2>' + t('cases.lesson') + '</h2><p>' + esc(md().localized(c.lesson)) + '</p>' +
+        '<h2>' + t('cases.situation') + '</h2><p>' + FOC.ui.contentHtml(c.situation) + '</p>' +
+        '<h2>' + t('cases.whatHappened') + '</h2><p>' + FOC.ui.contentHtml(c.whatHappened) + '</p>' +
+        '<h2>' + t('cases.lesson') + '</h2><p>' + FOC.ui.contentHtml(c.lesson) + '</p>' +
         '<p class="tag-row">' + c.tagKeys.map(function (k) {
           return '<span class="tag">' + t(k) + '</span>';
         }).join('') + '</p>' +
@@ -392,7 +391,7 @@ FOC.views.shared = (function () {
           name: esc(reviewer.name),
           role: t(reviewer.roleKey),
           ruleSet: esc(c.ruleSet)
-        }) + '<br />' + esc(md().localized(c.source)) + '</p>' +
+        }) + '<br />' + FOC.ui.contentHtml(c.source) + '</p>' +
         FOC.ui.legalNote() +
         '</article>',
       { narrow: true, back: base() + '/cases', backLabel: t('cases.title') }
@@ -471,8 +470,8 @@ FOC.views.shared = (function () {
         return (
           '<li><a class="list-row list-row-link" href="' + base() + '/learn/' + id + '">' +
           '<span class="step-mark">' + (i + 1) + '</span>' +
-          '<span class="list-row-main"><span class="list-row-title">' + esc(md().localized(card.title)) + '</span>' +
-          '<span class="list-row-sub">' + esc(md().localized(card.summary)) + '</span></span>' +
+          '<span class="list-row-main"><span class="list-row-title">' + FOC.ui.contentHtml(card.title) + '</span>' +
+          '<span class="list-row-sub">' + FOC.ui.contentHtml(card.summary) + '</span></span>' +
           FOC.icon('chevronRight', 'icon-small row-chevron') + '</a></li>'
         );
       })
@@ -495,7 +494,7 @@ FOC.views.shared = (function () {
             '<div class="quiz-feedback' + (right ? ' is-right' : '') + '">' +
             FOC.ui.badge(right ? 'complete' : 'returned', right ? t('course.right') : t('course.notQuite')) +
             '<p>' + t(key + '.q' + (i + 1) + '.explain') + ' ' +
-            '<a href="' + base() + '/learn/' + q.card + '">' + esc(md().localized(md().getLearnCard(q.card).title)) + '</a></p></div>';
+            '<a href="' + base() + '/learn/' + q.card + '">' + FOC.ui.contentHtml(md().getLearnCard(q.card).title) + '</a></p></div>';
         }
         return (
           '<fieldset class="choice-group quiz-question">' +
@@ -661,10 +660,10 @@ FOC.views.shared = (function () {
               return '<option value="' + c.id + '"' + (c.id === preselected ? ' selected' : '') + '>' + esc(c.name) + '</option>';
             }).join('') + '</select></div>' +
             '<div class="field"><label for="thread-title">' + t('forum.titleLabel') + '</label>' +
-            '<input type="text" id="thread-title" maxlength="120" /></div>' +
+            '<input type="text" id="thread-title" maxlength="120" autocomplete="off" aria-required="true" /></div>' +
             '<div class="field"><label for="thread-text">' + t('forum.textLabel') + '</label>' +
-            '<textarea id="thread-text" rows="5"></textarea>' +
-            '<p class="field-error" id="thread-error" hidden>' + t('forum.needBoth') + '</p></div>' +
+            '<textarea id="thread-text" rows="5" aria-required="true"></textarea>' +
+            '<p class="field-error" id="thread-error" role="alert" hidden>' + t('forum.needBoth') + '</p></div>' +
             '<label class="choice"><input type="checkbox" id="thread-anonymous" />' +
             '<span>' + t('circles.anonymousToggle') + '</span></label>' +
             '<p class="fine">' + t('circles.anonymousNote') + ' ' + t('circles.savedLocally') + '</p>'
@@ -685,7 +684,10 @@ FOC.views.shared = (function () {
         document.getElementById('thread-anonymous').checked
       );
       if (!res.ok) {
-        document.getElementById('thread-error').hidden = false;
+        FOC.ui.showFieldError('thread-error', [
+          document.getElementById('thread-title'),
+          document.getElementById('thread-text')
+        ]);
         return;
       }
       FOC.ui.toast(t('toast.posted'));

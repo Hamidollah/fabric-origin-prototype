@@ -1,28 +1,31 @@
 /*
  * css/style.css
  *
- * One stylesheet, no build step. One layout for both accounts: which
- * navigation shows (side bar or bottom tab bar) depends on the width of
- * the screen only.
+ * Components and layout mechanics. No build step. One layout for both
+ * accounts: which navigation shows (the strip under the header or the
+ * bottom tab bar) depends on the width of the screen only.
  *
- * The design follows the principles of the apple-design skill:
+ * This file is the base layer. The look that is shown comes from the
+ * layers loaded after it, which override the tokens below:
+ *
+ *   css/theme.css        brand colours, solid surfaces, page frame
+ *   css/country-de.css   the German importer's interface
+ *   css/country-id.css   the Indonesian exporter's interface
+ *
+ * What the components keep to, whatever the layer:
  *
  *  Response      every control answers on press, not on release
  *                (:active), with no delay in the input path.
- *  Materials     header and tab bar are translucent layers the content
- *                scrolls under; a dialog dims what is behind it.
  *  Spatial       a sheet rises from the bottom edge and leaves the same
  *  consistency   way; a menu grows out of the button that opened it.
- *  Typography    system font; tracking and leading change with size
- *                (tight on titles, open on body text); sizes in rem so
- *                the user's own text size is respected.
+ *  Typography    tracking and leading change with size (tight on
+ *                titles, open on body text); sizes in rem so the
+ *                user's own text size is respected.
  *  Simplicity    one primary action per screen, one accent colour,
  *                status colour only inside badges.
  *  Accessibility reduced motion, reduced transparency and higher
  *                contrast each get their own treatment.
  *
- * Colours are the tokens of the team brief (07_Prototype spec/06 §3),
- * with the contrast ratio of every text colour on white noted.
  * Status is never colour alone: each badge has an icon and a word.
  */
 
@@ -109,6 +112,33 @@
   src: url('../assets/fonts/inter-variable-latin.woff2') format('woff2');
 }
 
+/*
+ * The stand-in while Inter is still on its way (a slow connection):
+ * Arial, scaled so that its lines are as long as Inter's. When Inter
+ * arrives, no line breaks differently and nothing on the screen moves.
+ * The scale was measured with the app's own texts, once for regular
+ * and once for bold, because the two differ.
+ */
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 100 549;
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 106.3%;
+  ascent-override: 91.1%;
+  descent-override: 22.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 550 900;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 102.2%;
+  ascent-override: 94.8%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header-h) + var(--s4));
@@ -118,7 +148,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 100%/1.5 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+  font: 100%/1.5 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   overflow-wrap: break-word;
@@ -200,6 +230,18 @@ textarea {
 
 button {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* A tap acts at once: no wait for a possible double-tap zoom. Pinch
+   zoom is not affected. */
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary {
+  touch-action: manipulation;
 }
 
 code {
@@ -286,6 +328,14 @@ code {
   padding-top: env(safe-area-inset-top);
 }
 
+/* Until the scripts have drawn the header it is empty. It keeps its
+   height all the same, so the page below does not jump down later. */
+#app-header:empty::before {
+  content: '';
+  display: block;
+  height: var(--header-h);
+}
+
 .header-bar {
   display: flex;
   align-items: center;
@@ -311,17 +361,6 @@ code {
   max-width: 45vw;
   object-fit: contain;
   flex: 0 1 auto;
-}
-
-.demo-chip {
-  padding: 0.0625rem 0.4375rem;
-  border-radius: 999px;
-  background: var(--needed-bg);
-  color: var(--needed-text);
-  font-size: 0.6875rem;
-  font-weight: 650;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 
 .header-controls {
@@ -356,12 +395,26 @@ code {
 }
 
 .header-account-text {
-  display: none;
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   min-width: 0;
   line-height: 1.2;
   text-align: left;
+}
+
+/* A phone shows the avatar only. The names stay in the button, out of
+   sight, so a screen reader can still say whose account it is. */
+@media (max-width: 719px) {
+  .header-account-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 .header-account-company {
@@ -385,12 +438,6 @@ code {
   .header-lang:hover,
   .header-account:hover {
     background: rgba(28, 36, 48, 0.06);
-  }
-}
-
-@media (min-width: 720px) {
-  .header-account-text {
-    display: flex;
   }
 }
 
@@ -501,6 +548,11 @@ code {
   max-width: 66rem;
   margin: 0 auto;
   padding: var(--s5) var(--s4) calc(var(--s7) + var(--tabbar-h));
+}
+
+/* A new screen arrives with a short fade; the same screen drawn again
+   (an action, a tab, a filter, the language) appears at once. */
+.page.is-entering {
   animation: page-in 240ms var(--ease);
 }
 
@@ -1272,6 +1324,11 @@ body[data-signed-in='no'] .signin {
   font-size: 0.8125rem;
 }
 
+/* A style number and its tariff heading belong on one line. */
+.styles-table .cell-sub {
+  white-space: nowrap;
+}
+
 .review-mark {
   color: var(--ai-text);
   font-weight: 700;
@@ -1319,12 +1376,19 @@ body[data-signed-in='no'] .signin {
     text-align: right;
   }
 
+  /* The column name gives way last: the value shrinks first (a long
+     status wraps inside its badge), and only on a very narrow screen
+     does the name itself break onto a second line. */
   .data-table td::before {
     content: attr(data-label);
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     color: var(--text-muted);
     font-size: 0.8125rem;
     text-align: left;
+  }
+
+  .data-table td > * {
+    flex-shrink: 1000;
   }
 
   .data-table td.cell-main {
@@ -1583,12 +1647,19 @@ body[data-signed-in='no'] .signin {
   resize: vertical;
 }
 
+/* A field in focus: its border doubles in the accent colour, with a
+   soft ring around it. (The page-wide outline would sit too far out.) */
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(29, 78, 137, 0.25);
+  border-color: var(--accent, var(--primary));
+  box-shadow: 0 0 0 1px var(--accent, var(--primary)), 0 0 0 4px var(--accent-tint, var(--primary-tint));
+}
+
+/* A field that still needs an entry. The message below it says what. */
+.field [aria-invalid='true'] {
+  border-color: var(--notmeet-text);
 }
 
 .field-help {
@@ -1819,6 +1890,13 @@ body[data-signed-in='no'] .signin {
   color: var(--text-muted);
   font-size: 0.8125rem;
   font-weight: 600;
+}
+
+/* A long step name breaks inside its third of the row instead of
+   pushing the row wider than the screen. */
+.wizard-steps li > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .wizard-steps li.is-done,
@@ -2426,6 +2504,9 @@ body[data-signed-in='no'] .signin {
   max-width: 56rem;
   margin: 0 auto;
   padding: var(--s6) var(--s4) var(--s7);
+}
+
+.welcome.is-entering {
   animation: page-in 320ms var(--ease);
 }
 
@@ -2472,10 +2553,12 @@ body[data-signed-in='no'] .signin {
   height: 100%;
   padding: var(--s5);
   border: 1px solid var(--hairline);
-  border-radius: 18px;
+  border-radius: var(--radius-card);
   background: var(--surface);
   box-shadow: var(--shadow-card);
+  color: var(--text);
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: transform 120ms ease-out, box-shadow 200ms var(--ease);
 }
@@ -2555,6 +2638,9 @@ body[data-signed-in='no'] .signin {
   max-width: 26rem;
   margin: 0 auto;
   padding: var(--s6) var(--s4) var(--s7);
+}
+
+.signin.is-entering {
   animation: page-in 280ms var(--ease);
 }
 

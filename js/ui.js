@@ -22,8 +22,8 @@ window.FOC = window.FOC || {};
 
 FOC.ui = (function () {
   var toastTimeoutId = null;
-  var lastFocusBeforeDialog = null;
   var menusBound = false;
+  var lastShellPath = null;
 
   function esc(text) {
     return String(text == null ? '' : text)
@@ -77,12 +77,81 @@ FOC.ui = (function () {
     return isOwner() ? '#/producer/approvals' : '#/producer/tasks';
   }
 
+  // --------------------------------------------------------------- focus
+
+  /**
+   * A screen is drawn again after every action, tab or language change,
+   * and that replaces the control the user was on. Without help, the
+   * keyboard focus would fall back to the top of the page each time.
+   * focusKey() describes a control so that "the same" control can be
+   * found in the new markup; restoreFocus() puts the focus back on it.
+   */
+  function focusKey(el) {
+    if (!el || !el.getAttribute || el === document.body) {
+      return null;
+    }
+    var tag = el.tagName.toLowerCase();
+    if (el.id) {
+      return '[id="' + el.id + '"]';
+    }
+    if (tag === 'a' && el.getAttribute('href')) {
+      return 'a[href="' + el.getAttribute('href') + '"]';
+    }
+    if (el.name) {
+      return tag + '[name="' + el.name + '"][value="' + el.value + '"]';
+    }
+    var data = Array.prototype.filter.call(el.attributes, function (a) {
+      return a.name.indexOf('data-') === 0;
+    });
+    if (!data.length) {
+      return null;
+    }
+    return tag + data.map(function (a) {
+      return '[' + a.name + '="' + a.value + '"]';
+    }).join('');
+  }
+
+  /** The key of the focused control, if it sits inside the given region. */
+  function focusKeyIn(region) {
+    var active = document.activeElement;
+    return region && active && region.contains(active) && active !== region ? focusKey(active) : null;
+  }
+
+  /** The control a key describes, or null if the new markup has none. */
+  function findByFocusKey(key, region) {
+    if (!key || !region) {
+      return null;
+    }
+    var el;
+    try {
+      el = region.querySelector(key);
+    } catch (err) {
+      return null;
+    }
+    // A control inside a closed menu cannot take focus; its button can.
+    var menu = el && el.closest('.menu[hidden]');
+    if (menu) {
+      el = region.querySelector('[data-menu="' + menu.id + '"]');
+    }
+    return el && !el.disabled ? el : null;
+  }
+
+  /** After a region was drawn again: focus the control the user was on. */
+  function restoreFocus(key, region) {
+    if (!key || !region || region.contains(document.activeElement)) {
+      return;
+    }
+    var el = findByFocusKey(key, region);
+    if (el) {
+      el.focus({ preventScroll: true });
+    }
+  }
+
   // -------------------------------------------------------------- header
 
   /**
    * The header: brand on the left, language and account on the right.
-   * It is a translucent layer the content scrolls under, so it gives
-   * structure without taking a solid strip of the screen.
+   * It stays at the top of the screen while the content scrolls.
    */
   function renderHeader() {
     var el = document.getElementById('app-header');
@@ -90,9 +159,14 @@ FOC.ui = (function () {
       return;
     }
     var p = persona();
+    var focused = focusKeyIn(el);
     document.body.setAttribute('data-signed-in', p ? 'yes' : 'no');
     // The text that lives in index.html itself follows the language too.
     document.title = t('common.pageTitle');
+    var description = document.querySelector('meta[name="description"]');
+    if (description) {
+      description.setAttribute('content', t('app.tagline') + ' ' + t('common.demoData'));
+    }
     var skip = document.getElementById('skip-link');
     if (skip) {
       skip.textContent = t('common.skipToMain');
@@ -118,10 +192,10 @@ FOC.ui = (function () {
       var company = accountCompany(p);
       accountHtml =
         '<div class="menu-wrap">' +
-        '<button type="button" class="header-account" data-menu="account-menu" aria-haspopup="true" aria-expanded="false">' +
+        '<button type="button" class="header-account" data-menu="account-menu" aria-haspopup="menu" aria-expanded="false">' +
         avatar(person) +
         '<span class="header-account-text">' +
-        '<span class="header-account-company">' + esc(company.name) + '</span>' +
+        '<span class="header-account-company">' + esc(company.name) + '</span> ' +
         '<span class="header-account-person">' + esc(person.name) + '</span>' +
         '</span>' +
         FOC.icon('chevronDown', 'icon-small') +
@@ -143,12 +217,13 @@ FOC.ui = (function () {
     el.innerHTML =
       '<div class="header-bar">' +
       '<a class="header-brand" href="' + (p ? homeRoute(p) : '#/start') + '" aria-label="WeaveBridge – ' + esc(t('brand.short')) + '">' +
-      '<img class="header-logo" src="assets/brand/logo-horizontal.png" alt="WeaveBridge" />' +
+      '<img class="header-logo" src="assets/brand/logo-horizontal.webp" width="156" height="52" alt="WeaveBridge" />' +
       '</a>' +
       '<div class="header-controls">' + languageMenu() + accountHtml + '</div>' +
       '</div>';
 
     wireHeader(el);
+    restoreFocus(focused, el);
   }
 
   /** All three languages, for either account, in one small menu. */
@@ -167,35 +242,91 @@ FOC.ui = (function () {
       })
       .join('');
     var code = current === 'xx' ? 'XX' : current.toUpperCase();
+    var name = FOC.i18n.supported.indexOf(current) === -1 ? '' : t('lang.' + current);
+    // The button shows the short code; a screen reader also hears what
+    // the button is for and the language's name.
     return (
       '<div class="menu-wrap">' +
-      '<button type="button" class="header-lang" data-menu="lang-menu" aria-haspopup="true" aria-expanded="false" ' +
-      'aria-label="' + esc(t('common.language')) + '">' +
-      FOC.icon('globe', 'icon-small') + '<span>' + code + '</span>' +
+      '<button type="button" class="header-lang" data-menu="lang-menu" aria-haspopup="menu" aria-expanded="false">' +
+      FOC.icon('globe', 'icon-small') +
+      '<span class="visually-hidden">' + esc(t('common.language')) + ': ' + esc(name) + ' </span>' +
+      '<span>' + code + '</span>' +
       '</button>' +
-      '<div class="menu" id="lang-menu" role="menu" hidden>' + options + '</div>' +
+      '<div class="menu" id="lang-menu" role="menu" aria-label="' + esc(t('common.language')) + '" hidden>' + options + '</div>' +
       '</div>'
     );
   }
 
-  function closeMenus() {
+  /**
+   * Closes every menu. With returnFocus, the focus goes back to the
+   * button of the menu that was open (Escape); without it, the focus
+   * stays where the user put it (a click elsewhere, Tab).
+   */
+  function closeMenus(returnFocus) {
+    var opener = document.querySelector('[data-menu][aria-expanded="true"]');
     Array.prototype.forEach.call(document.querySelectorAll('.menu'), function (m) {
       m.hidden = true;
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-menu]'), function (b) {
       b.setAttribute('aria-expanded', 'false');
     });
+    if (returnFocus && opener) {
+      opener.focus();
+    }
+  }
+
+  function menuItems(menu) {
+    return Array.prototype.slice.call(menu.querySelectorAll('[role^="menuitem"]'));
+  }
+
+  /** Opens a menu and puts the focus on its current (or first) entry. */
+  function openMenu(btn) {
+    var menu = document.getElementById(btn.getAttribute('data-menu'));
+    closeMenus();
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    var first = menu.querySelector('[aria-checked="true"]') || menuItems(menu)[0];
+    if (first) {
+      first.focus();
+    }
+  }
+
+  /** Arrow keys, Home and End move through an open menu; Tab leaves and closes it. */
+  function onMenuKey(evt) {
+    var target = evt.target;
+    var opener = target.closest ? target.closest('[data-menu]') : null;
+    if (opener && evt.key === 'ArrowDown') {
+      evt.preventDefault();
+      openMenu(opener);
+      return;
+    }
+    var menu = target.closest ? target.closest('.menu') : null;
+    if (!menu) {
+      return;
+    }
+    if (evt.key === 'Tab') {
+      closeMenus();
+      return;
+    }
+    var items = menuItems(menu);
+    var index = items.indexOf(document.activeElement);
+    var next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: items.length - 1 }[evt.key];
+    if (next === undefined || !items.length) {
+      return;
+    }
+    evt.preventDefault();
+    items[(next + items.length) % items.length].focus();
   }
 
   function wireHeader(el) {
     Array.prototype.forEach.call(el.querySelectorAll('[data-menu]'), function (btn) {
       btn.addEventListener('click', function (evt) {
         evt.stopPropagation();
-        var menu = document.getElementById(btn.getAttribute('data-menu'));
-        var willOpen = menu.hidden;
-        closeMenus();
-        menu.hidden = !willOpen;
-        btn.setAttribute('aria-expanded', String(willOpen));
+        if (btn.getAttribute('aria-expanded') === 'true') {
+          closeMenus();
+        } else {
+          openMenu(btn);
+        }
       });
     });
 
@@ -225,7 +356,9 @@ FOC.ui = (function () {
       });
       document.addEventListener('keydown', function (evt) {
         if (evt.key === 'Escape') {
-          closeMenus();
+          closeMenus(true);
+        } else {
+          onMenuKey(evt);
         }
       });
     }
@@ -301,14 +434,18 @@ FOC.ui = (function () {
         })
         .map(function (l) {
           var active = l.key === activeKey;
-          var count = l.key === 'approvals' && pending
-            ? '<span class="nav-count" aria-label="' + esc(t('exp.approvalCount', { count: pending })) + '">' + pending + '</span>'
+          var hasCount = l.key === 'approvals' && pending;
+          // The number is for the eye; a screen reader gets the sentence.
+          var count = hasCount ? '<span class="nav-count" aria-hidden="true">' + pending + '</span>' : '';
+          var countText = hasCount
+            ? '<span class="visually-hidden">, ' + esc(t('exp.approvalCount', { count: pending })) + '</span>'
             : '';
           return (
             '<li><a href="' + l.route + '" class="' + cls + (active ? ' is-active' : '') + '"' +
             (active ? ' aria-current="page"' : '') + '>' +
             '<span class="nav-icon">' + FOC.icon(l.icon) + count + '</span>' +
-            '<span class="nav-label">' + t((short && l.shortKey) || l.labelKey || 'nav.' + l.key) + '</span></a></li>'
+            '<span class="nav-label">' + t((short && l.shortKey) || l.labelKey || 'nav.' + l.key) + '</span>' +
+            countText + '</a></li>'
           );
         })
         .join('');
@@ -328,12 +465,27 @@ FOC.ui = (function () {
     renderHeader();
     renderNav(activeKey);
     var main = document.getElementById('app-main');
+    var focused = focusKeyIn(main);
     main.innerHTML =
-      '<div class="page' + (opts.narrow ? ' page-narrow' : '') + (opts.pageClass ? ' ' + opts.pageClass : '') + '">' +
+      '<div class="page' + (opts.narrow ? ' page-narrow' : '') + (opts.pageClass ? ' ' + opts.pageClass : '') +
+      (isNewScreen() ? ' is-entering' : '') + '">' +
       (opts.back ? backLink(opts.back, opts.backLabel) : '') +
       html +
       footer() +
       '</div>';
+    restoreFocus(focused, main);
+  }
+
+  /**
+   * True when the screen itself changed, false when the same screen is
+   * drawn again (an action, a tab, a filter, the language). Only a new
+   * screen plays the entrance animation; a redraw must not flicker.
+   */
+  function isNewScreen() {
+    var path = (window.location.hash || '#/start').split('?')[0];
+    var isNew = path !== lastShellPath;
+    lastShellPath = path;
+    return isNew;
   }
 
   /**
@@ -526,11 +678,14 @@ FOC.ui = (function () {
       return '<blockquote class="mt-block"><p class="mt-text">' + esc(originalText) + '</p></blockquote>';
     }
 
+    // The original is in another language than the page: it says so, and
+    // a screen reader reads it with the right pronunciation.
+    var originalAttr = originalLang ? ' lang="' + esc(originalLang) + '"' : '';
     var translation = message.byLang ? message.byLang[readerLang] : null;
     if (!translation) {
       return (
         '<blockquote class="mt-block">' +
-        '<p class="mt-text">' + esc(originalText) + '</p>' +
+        '<p class="mt-text"' + originalAttr + '>' + esc(originalText) + '</p>' +
         '<p class="mt-note">' + t('mt.simulatedOnly') + '</p>' +
         '</blockquote>'
       );
@@ -543,7 +698,7 @@ FOC.ui = (function () {
       '<p class="mt-text">' + esc(translation) + '</p>' +
       '<details class="mt-original"' + (isNarrow() ? '' : ' open') + '>' +
       '<summary>' + t('mt.showOriginal') + '</summary>' +
-      '<p>' + esc(originalText) + '</p>' +
+      '<p' + originalAttr + '>' + esc(originalText) + '</p>' +
       '</details>' +
       '</blockquote>'
     );
@@ -700,9 +855,27 @@ FOC.ui = (function () {
       });
     }
 
-    toastTimeoutId = window.setTimeout(function () {
-      region.innerHTML = '';
-    }, opts.onUndo ? FOC.config.undoWindowMs : 4000);
+    // The message leaves by itself, but not while someone is reading it
+    // or reaching for Undo: the clock stops under the pointer and under
+    // the keyboard focus, and starts again afterwards.
+    var lifetime = opts.onUndo ? FOC.config.undoWindowMs : 4000;
+    var toastEl = region.firstChild;
+    function startClock() {
+      window.clearTimeout(toastTimeoutId);
+      toastTimeoutId = window.setTimeout(function () {
+        if (region.firstChild === toastEl) {
+          region.innerHTML = '';
+        }
+      }, lifetime);
+    }
+    function stopClock() {
+      window.clearTimeout(toastTimeoutId);
+    }
+    toastEl.addEventListener('mouseenter', stopClock);
+    toastEl.addEventListener('mouseleave', startClock);
+    toastEl.addEventListener('focusin', stopClock);
+    toastEl.addEventListener('focusout', startClock);
+    startClock();
   }
 
   /** Shows an action's outcome; a refusal is explained in neutral words. */
@@ -723,14 +896,16 @@ FOC.ui = (function () {
    * The app's own dialog - never window.alert or window.confirm. On a
    * phone it is a sheet that rises from the bottom edge and leaves the
    * same way; on a wide screen it is a centred panel. Focus moves to
-   * the title on open and back to the opener on close; Escape closes.
+   * the title on open, stays inside while the dialog is open (Tab goes
+   * round), and returns to the opener on close; Escape closes.
    */
   function dialog(opts) {
     var root = document.getElementById('dialog-root');
     if (!root) {
       return;
     }
-    lastFocusBeforeDialog = document.activeElement;
+    var opener = document.activeElement;
+    var openerKey = focusKey(opener);
 
     root.innerHTML =
       '<div class="dialog-scrim" id="dialog-scrim">' +
@@ -767,14 +942,68 @@ FOC.ui = (function () {
           document.body.classList.remove('has-dialog');
         }
       }, 180);
-      if (lastFocusBeforeDialog && lastFocusBeforeDialog.focus && document.contains(lastFocusBeforeDialog)) {
-        lastFocusBeforeDialog.focus();
+      returnFocus();
+    }
+
+    /**
+     * Back to the button that opened the dialog. If the screen was drawn
+     * again meanwhile, that button is gone: then the same button in the
+     * new markup takes the focus, or the content area, so a keyboard user
+     * never starts again from the top of the page.
+     */
+    function returnFocus() {
+      var active = document.activeElement;
+      var newer = document.getElementById('dialog-scrim');
+      // The confirmed action opened the next dialog or moved on to
+      // another screen: the focus is already where it belongs.
+      if ((newer && newer !== scrim) || (active && active !== document.body && !scrim.contains(active))) {
+        return;
+      }
+      // The opener can be gone (the screen was drawn again) or hidden (an
+      // entry of a menu that has closed): then its counterpart takes over.
+      var usable = opener && opener !== document.body && document.contains(opener) && opener.getClientRects().length > 0;
+      var target = usable
+        ? opener
+        : findByFocusKey(openerKey, document.getElementById('app-header')) ||
+          findByFocusKey(openerKey, document.getElementById('app-main'));
+      if (!target) {
+        target = document.getElementById('app-main');
+        target.setAttribute('tabindex', '-1');
+      }
+      target.focus({ preventScroll: true });
+    }
+
+    /** Tab and Shift+Tab stay inside the dialog. */
+    function trapTab(evt) {
+      var panel = scrim.firstChild;
+      var stops = Array.prototype.filter.call(
+        panel.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'),
+        function (el) {
+          return !el.disabled && el.getClientRects().length > 0;
+        }
+      );
+      if (!stops.length) {
+        evt.preventDefault();
+        return;
+      }
+      var first = stops[0];
+      var last = stops[stops.length - 1];
+      var active = document.activeElement;
+      var inside = panel.contains(active);
+      if (evt.shiftKey && (active === first || !inside || stops.indexOf(active) === -1)) {
+        evt.preventDefault();
+        last.focus();
+      } else if (!evt.shiftKey && (active === last || !inside)) {
+        evt.preventDefault();
+        first.focus();
       }
     }
 
     function onKey(evt) {
       if (evt.key === 'Escape') {
         close();
+      } else if (evt.key === 'Tab') {
+        trapTab(evt);
       }
     }
 
@@ -946,12 +1175,53 @@ FOC.ui = (function () {
     return (
       '<header class="page-head">' +
       '<div class="page-head-text">' +
-      '<h1>' + esc(text) + '</h1>' +
+      '<h1' + (opts.lang ? ' lang="' + esc(opts.lang) + '"' : '') + '>' + esc(text) + '</h1>' +
       (opts.sub ? '<p class="page-sub">' + opts.sub + '</p>' : '') +
       '</div>' +
       (opts.actions ? '<div class="page-actions">' + opts.actions + '</div>' : '') +
       '</header>'
     );
+  }
+
+  /**
+   * Shows the message under a form field. A screen reader hears it at
+   * once (the message has role="alert"), the empty fields are marked as
+   * needing attention, and the focus goes to the first of them.
+   */
+  function showFieldError(errorId, fields) {
+    var error = document.getElementById(errorId);
+    if (!error) {
+      return;
+    }
+    error.hidden = false;
+    var first = null;
+    fields.forEach(function (field) {
+      if (field.value && field.value.trim()) {
+        field.removeAttribute('aria-invalid');
+        return;
+      }
+      field.setAttribute('aria-invalid', 'true');
+      field.setAttribute('aria-describedby', errorId);
+      first = first || field;
+    });
+    if (first) {
+      first.focus();
+    }
+  }
+
+  /**
+   * A content text (learn card, case) as HTML. A text that has no
+   * version in the reader's language is shown in English - and marked
+   * as English, so a screen reader pronounces it correctly.
+   */
+  function contentHtml(value) {
+    var text = esc(FOC.mockData.localized(value));
+    return FOC.mockData.isLocalized(value) ? text : '<span lang="en">' + text + '</span>';
+  }
+
+  /** The language a content text is shown in, if it is not the reader's own. */
+  function contentLang(value) {
+    return FOC.mockData.isLocalized(value) ? '' : 'en';
   }
 
   /** One label/value pair in a definition list. */
@@ -980,8 +1250,8 @@ FOC.ui = (function () {
     function fallback() {
       dialog({
         title: t('common.copy'),
-        bodyHtml: '<p>' + t('common.copyFallback') + '</p><textarea readonly rows="6" class="copy-area">' +
-          esc(text) + '</textarea>',
+        bodyHtml: '<p>' + t('common.copyFallback') + '</p>' +
+          '<textarea readonly rows="6" class="copy-area" aria-labelledby="dialog-title">' + esc(text) + '</textarea>',
         hideCancel: true,
         confirmLabel: t('common.close')
       });
@@ -1012,6 +1282,9 @@ FOC.ui = (function () {
     renderHeader: renderHeader,
     renderNav: renderNav,
     shell: shell,
+    focusKeyIn: focusKeyIn,
+    restoreFocus: restoreFocus,
+    isNewScreen: isNewScreen,
     backLink: backLink,
     signOut: signOut,
     confirmReset: confirmReset,
@@ -1045,8 +1318,11 @@ FOC.ui = (function () {
     helpLink: helpLink,
     card: card,
     pageTitle: pageTitle,
+    contentHtml: contentHtml,
+    contentLang: contentLang,
     dataRow: dataRow,
     feedbackLink: feedbackLink,
+    showFieldError: showFieldError,
     copyText: copyText
   };
 })();

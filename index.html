@@ -4,28 +4,33 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Origin Check – Fabric Origin Check &amp; Learning Circles (prototype)</title>
+  <!-- Title and description follow the reader's language once js/ui.js has run. -->
+  <meta name="description" content="Check one garment against the CEPA rules of origin together, collect the evidence, and learn the rules. Demo data: all companies, people and documents are fictional." />
+  <meta name="theme-color" content="#F5F7F8" />
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg" />
   <link rel="alternate icon" type="image/x-icon" href="assets/brand/favicon.ico" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
 
   <!--
     Plain HTML5, CSS and JavaScript. No framework, no build step, no npm
-    package, no CDN, no web font, no external request of any kind.
+    package, no CDN, no external request of any kind: the font and the
+    icons are files in this folder.
 
     It runs two ways without changes: double-click index.html (file://)
     or any static web host. So: classic <script src> tags in a fixed
     order, no ES modules, no fetch() of local files, one global
     namespace: window.FOC.
+
+    The web app manifest is linked by js/app.js, and only on a web
+    host: a browser refuses to read it from a double-clicked file and
+    would log an error.
   -->
+
   <link rel="stylesheet" href="css/style.css?v=studio-3" />
   <link rel="stylesheet" href="css/theme.css?v=studio-3" />
   <link rel="stylesheet" href="css/country-de.css?v=studio-3" />
   <link rel="stylesheet" href="css/country-id.css?v=studio-3" />
   <link rel="stylesheet" href="css/studio.css?v=studio-3" />
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#F5F7F8" />
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
-  <link rel="icon" href="assets/icon-192.png" type="image/png" sizes="192x192" />
 </head>
 <body>
   <a class="skip-link" id="skip-link" href="#app-main">Skip to main content</a>

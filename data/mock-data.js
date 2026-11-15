@@ -736,8 +736,8 @@ window.FOC = window.FOC || {};
       },
       body: {
         en:
-          "For knitted clothing (Chapter 61) that is cut and sewn, the CEPA rule is 'knitting and making-up " +
-          '(including cutting)\'. The fabric must be knitted in Indonesia, and the garment must be cut and sewn in ' +
+          "For knitted clothing (Chapter 61) that is cut and sewn, the CEPA rule is “knitting and making-up " +
+          '(including cutting)”. The fabric must be knitted in Indonesia, and the garment must be cut and sewn in ' +
           'Indonesia. The yarn may come from another country. Fabric originating in the EU also counts.',
         // REVIEW - German members
         de:
@@ -963,7 +963,7 @@ window.FOC = window.FOC || {};
       situation: {
         en:
           'A German label planned a polo shirt from piqué knitted outside Indonesia. The self-check showed ' +
-          "'does not meet the rule'.",
+          '“does not meet the rule”.',
         // REVIEW - German members
         de:
           'Ein deutsches Label plante ein Polo-Shirt aus Piqué, der außerhalb Indonesiens gestrickt wurde. Die ' +
@@ -988,7 +988,7 @@ window.FOC = window.FOC || {};
       },
       source: {
         en:
-          "From a discussion in the learning circle 'Knitwear producers Bandung' (not shown), published with the " +
+          "From a discussion in the learning circle “Knitwear producers Bandung” (not shown), published with the " +
           'consent of the companies involved (demo).',
         de:
           'Aus einer Diskussion im Lernkreis „Knitwear producers Bandung“ (nicht gezeigt), veröffentlicht mit ' +
@@ -1017,7 +1017,7 @@ window.FOC = window.FOC || {};
       },
       whatHappened: {
         en:
-          "The result stayed 'unclear' until the producer calculated the values: all non-originating materials " +
+          "The result stayed “unclear” until the producer calculated the values: all non-originating materials " +
           'together (fabric, thread, buttons) were 42 % of the ex-works price, below the 50 % limit.',
         // REVIEW - German members
         de:
@@ -1217,7 +1217,7 @@ window.FOC = window.FOC || {};
               'yang tidak berstatus asal paling banyak 50% dari harga ex-works.',
             en:
               'No. Printing a logo on a finished T-shirt does not replace the rule. A knitted T-shirt that is ' +
-              "cut and sewn (Chapter 61) follows the rule 'knitting and making-up'. The printing alternative " +
+              "cut and sewn (Chapter 61) follows the rule “knitting and making-up”. The printing alternative " +
               'discussed here belongs to woven garments (Chapter 62): the fabric must be printed before cutting, ' +
               'with at least two preparatory or finishing operations, and all non-originating materials together ' +
               'may be at most 50 % of the ex-works price.',
@@ -1270,7 +1270,7 @@ window.FOC = window.FOC || {};
           en:
             'The importer keeps the statement on origin at least three years from the claim. The exporter keeps ' +
             'its records at least four years from the statement. National law can require longer periods ' +
-            '(CEPA Art. 3.22, see the learn card "Keep your records").',
+            '(CEPA Art. 3.22, see the learn card “Keep your records”).',
           de:
             'Der Einführer bewahrt die Erklärung zum Ursprung mindestens drei Jahre ab dem Präferenzantrag auf. ' +
             'Der Ausführer bewahrt seine Unterlagen mindestens vier Jahre ab der Erklärung auf. Nationales Recht ' +
@@ -1299,7 +1299,7 @@ window.FOC = window.FOC || {};
         date: '2028-08-22',
         text: {
           en:
-            'Our printed blouse stayed "unclear" until we had the value data. What helped: we now ask the ' +
+            'Our printed blouse stayed “unclear” until we had the value data. What helped: we now ask the ' +
             'producer for the ex-works price and the value of all non-originating materials before the order, ' +
             'not after it.',
           de:
@@ -1308,7 +1308,7 @@ window.FOC = window.FOC || {};
             'ohne Ursprungseigenschaft, nicht erst danach.',
           // REVIEW - Indonesian team: draft translation
           id:
-            'Blus bermotif kami tetap "belum jelas" sampai kami memiliki data nilai. Yang membantu: sekarang kami ' +
+            'Blus bermotif kami tetap “belum jelas” sampai kami memiliki data nilai. Yang membantu: sekarang kami ' +
             'meminta harga ex-works dan nilai seluruh bahan yang tidak berstatus asal kepada produsen sebelum ' +
             'pesanan, bukan sesudahnya.'
         }

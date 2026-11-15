@@ -47,6 +47,8 @@ Each heuristic mapped to concrete places in this build.
 ## Accessibility
 
 Contrast ≥ 4.5:1 (token table); visible focus ring; real buttons and
-labels; `aria-live` toasts; dialogs manage focus; 44 px targets; no
-horizontal scrolling at 360 px; reduced motion, reduced transparency
-and higher contrast each handled; status never colour alone.
+labels; `aria-live` toasts; menus and dialogs usable with the keyboard
+alone, and the focus survives every redraw; 44 px targets; no
+horizontal scrolling at 320 px; reduced motion, reduced transparency
+and higher contrast each handled; status never colour alone; texts in
+another language are marked with `lang`.

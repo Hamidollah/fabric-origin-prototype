@@ -475,7 +475,7 @@ FOC.views.label = (function () {
       body =
         '<h2>' + t('label.styleFile.howToMeet') + '</h2>' +
         '<p>' + t('label.styleFile.howToMeetBody') + '</p>' +
-        '<p><a href="#/label/learn/LC2">' + esc(md().localized(md().getLearnCard('LC2').title)) + '</a></p>';
+        '<p><a href="#/label/learn/LC2">' + FOC.ui.contentHtml(md().getLearnCard('LC2').title) + '</a></p>';
       actions = '<button type="button" class="btn btn-primary" id="btn-change-plan">' + t('fabricPlan.change') + '</button>';
     } else if (kind === 'undecided') {
       body = '<h2>' + t('next.undecided.title') + '</h2><p>' + t('next.undecided.text') + '</p>';
@@ -499,7 +499,7 @@ FOC.views.label = (function () {
 
       if (kind === 'notMetData') {
         body += '<p>' + t('label.styleFile.doesNotMeetAfterData') + '</p>' +
-          '<p><a href="#/label/learn/LC2">' + esc(md().localized(md().getLearnCard('LC2').title)) + '</a></p>';
+          '<p><a href="#/label/learn/LC2">' + FOC.ui.contentHtml(md().getLearnCard('LC2').title) + '</a></p>';
       } else if (rule.code === 'R6') {
         body += '<p>' + t('label.styleFile.unclearR6') + '</p>';
       } else if (demo().shipment) {
@@ -590,16 +590,16 @@ FOC.views.label = (function () {
     return FOC.ui.card(
       '',
       '<dl class="data-list">' +
-        FOC.ui.dataRow(t('rule.ruleText'), '<q>' + esc(legal.ruleQuote) + '</q>', true) +
+        FOC.ui.dataRow(t('rule.ruleText'), '<q lang="en">' + esc(legal.ruleQuote) + '</q>', true) +
         FOC.ui.dataRow(t('rule.plainLanguage'), t('rule.plainText')) +
-        FOC.ui.dataRow(t('rule.productType'), '<q>' + esc(legal.productTypeQuote) + '</q>', true) +
-        FOC.ui.dataRow(t('rule.othersRule'), '<q>' + esc(legal.othersRuleQuote) + '</q><br />' +
+        FOC.ui.dataRow(t('rule.productType'), '<q lang="en">' + esc(legal.productTypeQuote) + '</q>', true) +
+        FOC.ui.dataRow(t('rule.othersRule'), '<q lang="en">' + esc(legal.othersRuleQuote) + '</q><br />' +
           esc(t('rule.othersNotApplicable')), true) +
         '</dl>' +
-        '<p class="fine">' + esc(legal.annex) + ' · ' + t('legal.ruleSource') + '</p>' +
+        '<p class="fine"><span lang="en">' + esc(legal.annex) + '</span> · ' + t('legal.ruleSource') + '</p>' +
         FOC.ui.legalNote() +
-        '<p><a href="#/label/learn/LC1">' + esc(md().localized(md().getLearnCard('LC1').title)) + '</a> · ' +
-        '<a href="#/label/learn/LC2">' + esc(md().localized(md().getLearnCard('LC2').title)) + '</a></p>'
+        '<p><a href="#/label/learn/LC1">' + FOC.ui.contentHtml(md().getLearnCard('LC1').title) + '</a> · ' +
+        '<a href="#/label/learn/LC2">' + FOC.ui.contentHtml(md().getLearnCard('LC2').title) + '</a></p>'
     );
   }
 
@@ -1071,7 +1071,8 @@ FOC.views.label = (function () {
         '<section><h2>' + t('pack.sectionProductRule') + '</h2>' +
         '<dl class="data-list">' +
         FOC.ui.dataRow(t('style.id'), d.id + ' ' + d.name + ' · CN ' + d.cnCode) +
-        FOC.ui.dataRow(t('rule.ruleText'), legal.ruleQuote + ' (' + legal.annex + ', ' + legal.ruleSet + ')') +
+        FOC.ui.dataRow(t('rule.ruleText'), '<span lang="en">' +
+          esc(legal.ruleQuote + ' (' + legal.annex + ', ' + legal.ruleSet + ')') + '</span>', true) +
         FOC.ui.dataRow(t('rule.selfCheck'), t('result.' + FOC.rules.ruleResult(VIEWER).result) + '. ' +
           FOC.rules.reasonText(VIEWER)) +
         '</dl></section>' +
@@ -1122,7 +1123,7 @@ FOC.views.label = (function () {
     var doc = md().documentForItem(itemId);
     return (
       '<div class="doc-pair">' +
-      '<figure class="doc-figure"><img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" /></figure>' +
+      '<figure class="doc-figure"><img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" width="600" height="850" decoding="async" /></figure>' +
       FOC.views.shared.fieldTable(itemId) +
       '</div>'
     );

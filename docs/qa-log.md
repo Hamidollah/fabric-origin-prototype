@@ -157,3 +157,72 @@ languages; no page errors, redirects, or horizontal overflow were found.
 Sign-in, creation of a style, disclosures, menus, language switching,
 320–600 px layouts, and the print layout were checked again. Reference
 screenshots in `docs/screenshots/redesign/` show the revised layout.
+
+## Pass 7 – 15 Nov 2026, measured quality pass
+
+Measured before the redesign of passes 5 and 6 was merged in; the
+fixes were carried over onto it afterwards.
+
+Until now the checks were done by reading and clicking. This pass
+measured: Lighthouse 13.6 (simulated phone on slow 4G, and desktop),
+axe-core 4.14 on every screen, and scripted keyboard tests, in Chrome
+on a local web server and opened as a file. Checklists: the skills
+named in `design-guidelines.md` section 3, point 5.
+
+| Signal | Conditions | Before | After |
+|---|---|---|---|
+| Lighthouse accessibility | welcome / importer home / exporter home, phone | 100 / 95 / 95 | 100 / 100 / 100 |
+| Lighthouse best practices | same three pages | 100 | 100 |
+| Lighthouse SEO | same three pages | 91 | 100 |
+| Lighthouse performance | phone, slow 4G, server without compression | 71 / 67 / 72 | 71 / 72 / 72 |
+| Lighthouse performance | phone, slow 4G, server with gzip (like a web host) | not measured | 94 / 96 / 94 (260 KiB) |
+| Lighthouse performance | importer home, desktop | 98 | 98 |
+| Layout shift (CLS) | both home screens, phone and desktop, slow 4G | up to 0.068, depending on timing | 0 |
+| Page weight | first load, everything | 1,009 KiB | 665 KiB |
+| axe-core | 408 screens: both accounts and the owner, states A–F, 1366 px and 390 px | 2 rules broken on every screen | 0 |
+| Horizontal scrolling | 320 px, en / de / id / pseudo-language, 816 screens | 8 screens | 0 |
+| Console | opened by double-click (`file://`) | 1 error on every load | 0 |
+
+| Finding | Fix |
+|---|---|
+| The header logo was a 387 KB picture, 2172 px wide, shown 156 px wide | `logo-horizontal.webp`, 20 KB, with fixed dimensions; the PNG stays as the master |
+| On a phone the account button had no name for a screen reader (its text was removed, not hidden) | the names stay in the button, hidden from the eye only |
+| The language button was announced as "Language" while showing "EN" | it says "Language: English EN" |
+| Menus claimed to be menus but had no arrow keys; Escape left the focus nowhere | arrow keys, Home/End, Escape back to the button, Tab closes |
+| Tab could leave an open dialog and reach the page behind it | Tab goes round inside the dialog |
+| After an action, a tab, a filter or a language change the focus fell back to the top of the page | the same control has the focus again |
+| The counter on "Approvals" used a label that screen readers ignore | hidden text in the link |
+| An empty form showed its message without telling a screen reader, and left the focus on the button | message with `role="alert"`, empty field marked, focus moved to it |
+| The fallback dialog for "Copy text" had a text field without a name | named by the dialog title |
+| Originals in the forum, English fall-back texts, rule quotes: no language set | `lang` on each |
+| Account cards on the welcome page were buttons that changed the page | links |
+| The whole page faded in again after every action and every tab | only a new screen fades in |
+| The page jumped down 56 px when the scripts had drawn the header | the empty header keeps its height |
+| Text moved when Inter replaced the system font on a slow connection | stand-in font scaled to Inter's line length |
+| Style number and tariff heading broke onto two lines in the styles table | kept on one line |
+| At 320 px the status badge pushed a table card wider than the screen (Indonesian) | the column name gives way |
+| Opening by double-click logged an error: the browser refuses a manifest from a file | the manifest is linked on a web host only |
+| No page description; browser colour and app icons still in the blue of the first design | description in the reader's language; white theme colour; icons drawn from the WeaveBridge mark |
+| A toast with "Undo" left after 6 s even while the pointer was on it | it waits under the pointer and under the focus |
+| "2 document(s)", "2 Dokument(e)" | "Documents waiting …: 2" |
+| Straight quotes in English and Indonesian texts | “ ” |
+| A label above the headline on the welcome page and on a learn card | removed; the product name is in the footer, the chapter under the title |
+| Field focus ring still in the old blue, welcome cards with their own corner radius, one unused style rule, a file header describing the first design | cleaned up |
+
+Re-check: Lighthouse and axe-core as in the first table; 35 keyboard
+and focus checks and 27 form and dialog checks pass; every screen at
+320, 390, 640 and 1366 px in four languages without horizontal
+scrolling, raw key or console message.
+
+Known and left as it is:
+
+- Without compression, performance on a phone stays at about 72:
+  600 KiB of scripts and styles arrive before the first screen. A web
+  host compresses them (94–96 measured with gzip). They are not
+  minified and not split, because the brief asks for no build step and
+  readable files.
+- Cache lifetimes and security headers belong to the web host, not to
+  these files.
+- Learn cards and cases have no Indonesian version (brief).
+- Middle dots as separators (see pass 3).
+- Still not checked: a screen reader, real phones, the print preview.

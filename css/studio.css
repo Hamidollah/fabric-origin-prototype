@@ -3,7 +3,7 @@
 @media screen {
   :root, body[data-country='de'], body[data-country='id'] {
     --bg: #f2f1ed; --panel: #e9ece8; --border: #dce0da;
-    --hairline: #e4e7e1; --text: #23342f; --text-muted: #606e67;
+    --hairline: #e4e7e1; --text: #23342f; --text-muted: #56635c;
     --primary: #234f44; --primary-press: #173c32;
     --accent: #28644f; --accent-tint: #e5eee7;
     --radius-card: 16px; --radius-control: 8px;
@@ -21,7 +21,7 @@
   .foc-card, .table-card, .list-card { box-shadow: 0 3px 12px #253c2b05; }
   .btn { min-height: 2.875rem; padding: .75rem 1.125rem; font-size: .875rem; }
   .avatar { border: 0; background: #e7e9df; box-shadow: none; }
-  .app-footer { font-size: .6875rem; opacity: .85; }
+  .app-footer { font-size: .6875rem; }
 
   /* A distinct entry screen: editorial introduction and two company doors. */
   body[data-signed-in='no'] .app-shell { background: #f2f1ed; }

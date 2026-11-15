@@ -433,7 +433,7 @@ FOC.views.producer = (function () {
           '<div id="demo-doc" hidden>' +
           '<p class="eyebrow">' + t('doc.chooseDemo') + '</p>' +
           '<button type="button" class="doc-pick" id="btn-pick-demo">' +
-          '<img src="' + doc.file + '" alt="" class="doc-thumb" />' +
+          '<img src="' + doc.file + '" alt="" class="doc-thumb" width="600" height="850" decoding="async" />' +
           '<span class="list-row-main"><span class="list-row-title">' + t(doc.titleKey) + '</span>' +
           '<span class="list-row-sub">' + t('doc.demoOnly') + '</span></span>' +
           FOC.icon('chevronRight', 'icon-small') + '</button>' +
@@ -486,7 +486,7 @@ FOC.views.producer = (function () {
       '<div class="confirm-layout">' +
       '<figure class="doc-figure">' +
       '<button type="button" class="doc-zoom" id="btn-zoom-doc" aria-label="' + esc(t('doc.tapToEnlarge')) + '">' +
-      '<img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" /></button>' +
+      '<img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" width="600" height="850" decoding="async" /></button>' +
       '<figcaption class="fine">' + t('doc.tapToEnlarge') + '</figcaption>' +
       '</figure>' +
       '<div>' +
@@ -562,7 +562,7 @@ FOC.views.producer = (function () {
         FOC.ui.dialog({
           title: t(doc.titleKey),
           wide: true,
-          bodyHtml: '<img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" />',
+          bodyHtml: '<img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" width="600" height="850" decoding="async" />',
           hideCancel: true,
           confirmLabel: t('common.close')
         });
@@ -814,7 +814,7 @@ FOC.views.producer = (function () {
         })
       }) +
         '<div class="confirm-layout">' +
-        '<figure class="doc-figure"><img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" /></figure>' +
+        '<figure class="doc-figure"><img src="' + doc.file + '" alt="' + esc(t(doc.titleKey)) + '" class="doc-image" width="600" height="850" decoding="async" /></figure>' +
         '<div>' +
         FOC.ui.card(
           '',
@@ -844,8 +844,9 @@ FOC.views.producer = (function () {
         title: t('mobile.approvals.return'),
         bodyHtml:
           '<div class="field"><label for="return-comment">' + t('mobile.approvals.commentLabel') + '</label>' +
-          '<textarea id="return-comment" rows="3" placeholder="' + esc(t('mobile.approvals.commentPlaceholder')) + '"></textarea>' +
-          '<p class="field-error" id="return-error" hidden>' + t('mobile.approvals.commentNeeded') + '</p></div>' +
+          '<textarea id="return-comment" rows="3" aria-required="true" placeholder="' +
+          esc(t('mobile.approvals.commentPlaceholder')) + '"></textarea>' +
+          '<p class="field-error" id="return-error" role="alert" hidden>' + t('mobile.approvals.commentNeeded') + '</p></div>' +
           '<div class="chip-row">' +
           ['checkDate', 'checkLot'].map(function (k) {
             return '<button type="button" class="chip" data-suggestion="' + k + '">' +
@@ -863,7 +864,7 @@ FOC.views.producer = (function () {
         onConfirm: function () {
           var comment = document.getElementById('return-comment').value;
           if (!comment.trim()) {
-            document.getElementById('return-error').hidden = false;
+            FOC.ui.showFieldError('return-error', [document.getElementById('return-comment')]);
             return false;
           }
           var lang = FOC.i18n.current === 'xx' ? 'en' : FOC.i18n.current;

@@ -958,7 +958,7 @@ FOC.lang.de = {
       },
       approval: {
         title: 'Freigabe durch den Inhaber nötig',
-        text: '{count} Dokument(e) warten auf die Freigabe durch den Inhaber, bevor sie zählen.',
+        text: 'Dokumente, die auf die Freigabe durch den Inhaber warten, bevor sie zählen: {count}.',
         cta: 'Freigaben öffnen'
       },
       notMet: {
@@ -1235,7 +1235,7 @@ FOC.lang.de = {
       budi: 'Gibt Dokumente frei oder zurück, bevor sie mit dem Kunden geteilt werden.'
     },
     waitTitle: 'Wartet auf {name}',
-    waitText: '{count} Dokument(e) warten auf die Freigabe durch den Inhaber. Sie zählen erst nach seiner Freigabe.',
+    waitText: 'Dokumente, die auf die Freigabe durch den Inhaber warten: {count}. Sie zählen erst nach seiner Freigabe.',
     demoSwitch: 'In dieser Demo können Sie auch {name} spielen.',
     switchCta: 'Als {name} anmelden',
     privateList: 'Nur Sie sehen diese Liste. Ihre Entscheidung geht an Ihre Kollegin, nicht an den Kunden.',
