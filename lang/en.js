@@ -34,6 +34,9 @@ FOC.lang.en = {
   },
 
   common: {
+    skipToMain: 'Skip to main content',
+    primaryNav: 'Main navigation',
+    pageTitle: 'Origin Check – Fabric Origin Check & Learning Circles (prototype)',
     cancel: 'Cancel',
     confirm: 'Confirm',
     save: 'Save',

@@ -47,6 +47,11 @@ FOC.lang.id = {
   },
 
   common: {
+    // REVIEW
+    skipToMain: 'Langsung ke konten utama',
+    // REVIEW
+    primaryNav: 'Navigasi utama',
+    pageTitle: 'Origin Check – Fabric Origin Check & Learning Circles (prototipe)',
     // REVIEW - from the brief's glossary
     selfCheckNote: 'Pemeriksaan mandiri, bukan keputusan hukum.',
     // REVIEW

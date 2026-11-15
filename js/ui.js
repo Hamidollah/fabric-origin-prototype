@@ -91,6 +91,18 @@ FOC.ui = (function () {
     }
     var p = persona();
     document.body.setAttribute('data-signed-in', p ? 'yes' : 'no');
+    // The text that lives in index.html itself follows the language too.
+    document.title = t('common.pageTitle');
+    var skip = document.getElementById('skip-link');
+    if (skip) {
+      skip.textContent = t('common.skipToMain');
+    }
+    ['app-sidebar', 'app-bottomnav'].forEach(function (navId) {
+      var nav = document.getElementById(navId);
+      if (nav) {
+        nav.setAttribute('aria-label', t('common.primaryNav'));
+      }
+    });
     // The country layer of the stylesheet: the importer's interface is
     // the German one, the exporter's the Indonesian one.
     if (p) {

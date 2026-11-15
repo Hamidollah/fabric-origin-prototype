@@ -44,6 +44,9 @@ FOC.lang.de = {
   },
 
   common: {
+    skipToMain: 'Zum Hauptinhalt springen',
+    primaryNav: 'Hauptnavigation',
+    pageTitle: 'Origin Check – Fabric Origin Check & Learning Circles (Prototyp)',
     cancel: 'Abbrechen',
     confirm: 'Bestätigen',
     save: 'Speichern',
@@ -409,8 +412,8 @@ FOC.lang.de = {
 
   history: {
     title: 'Verlauf',
-    provided: 'hat',
-    changed: 'hat',
+    provided: 'angegeben',
+    changed: 'geändert',
     approved: 'freigegeben',
     returned: 'mit Kommentar zurückgegeben',
     waitingApproval: 'Wartet auf Freigabe durch den Inhaber.',
@@ -420,7 +423,7 @@ FOC.lang.de = {
     H2: 'Selbstprüfung: {result}.',
     H3: '{user} hat den Stoffplan auf „{plan}“ geändert. Selbstprüfung: {result}.',
     H4: 'Anfrage an {company} gesendet, fällig {deadline}. Stoffplan gesperrt.',
-    H5: '{user} hat die Produktionsdaten gespeichert. Selbstprüfung: {result}.',
+    H5: '{user} hat die Produktionsdaten {action}. Selbstprüfung: {result}.',
     H6: '{user} hat die {document} abgesendet ({fields} Felder bestätigt, {corrected} korrigiert). Sichtbar für: {visibility}. {followUp}',
     H7: '{user} hat {mill} um das Strickprotokoll gebeten.',
     H8: '{user} hat die {document} abgesendet ({fields} Felder bestätigt, {corrected} korrigiert). Sichtbar für: {visibility}. {followUp}',
