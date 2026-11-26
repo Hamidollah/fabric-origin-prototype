@@ -416,6 +416,7 @@ FOC.lang.en = {
     HX_withdraw: '{user} withdrew the {document} to check it again.',
     HX_approvalSetting: '{user} switched the owner approval {state}.',
     HX_export: '{user} exported own records.',
+    HX_customsSent: '{user} sent the data for the import declaration of {shipmentId} to {name} ({company}).',
     // The importer's view: the mill is never named.
     H7Label: '{user} asked the fabric mill for the knitting record.',
     H9Label: 'The fabric mill submitted the knitting record. Visible to: {visibility}.',
@@ -1299,10 +1300,158 @@ FOC.lang.en = {
     helpful: 'Helpful ({count})',
   },
 
+  // --------------------------------------- who is involved (all parties)
+
+  parties: {
+    nav: 'Who is involved',
+    title: 'Who is involved',
+    sub: 'One order, six parties. Each one sees what its step needs, and no more.',
+    chainTitle: 'How the evidence travels',
+    chainIntro: 'From the knitting machine to the import declaration, in the order it happens.',
+    chain: {
+      mill: { title: 'Fabric mill', text: 'Knits the fabric and sends the knitting record.' },
+      exporter: { title: 'Exporter', text: 'Collects the documents. The owner approves what leaves the company.' },
+      app: { title: 'WeaveBridge', text: 'Checks the rule and keeps the shared file and its history.' },
+      importer: { title: 'Importer', text: 'Creates the evidence pack and the data for the declaration.' },
+      broker: { title: 'Customs broker', text: 'Files the import declaration with the preference claim.' },
+      customs: { title: 'German customs', text: 'Receives the declaration in ATLAS and decides on the preference.' }
+    },
+    listTitle: 'Who sees what',
+    you: 'You',
+    does: 'Role',
+    delivers: 'Delivers',
+    sees: 'Sees',
+    hidden: 'Does not see',
+    status: {
+      account: 'Own account in the demo',
+      secondUser: 'Own sign-in in the exporter’s account',
+      simulated: 'Simulated in the demo',
+      receives: 'Receives a link and a data file',
+      noAccess: 'No access to WeaveBridge',
+      moderates: 'Moderates the learning circles'
+    },
+    label: {
+      does: 'Checks whether a style can use the CEPA preference and claims the lower duty.',
+      delivers: 'The style, the fabric plan, the request for evidence and the evidence pack.',
+      sees: 'The rule result, the status of every document and the documents the exporter shares.',
+      hidden: 'The name of the fabric mill and the documents the exporter keeps to itself.'
+    },
+    exporter: {
+      does: 'Enters the production data, uploads the documents and makes out the statement on origin.',
+      delivers: 'Production data, fabric purchase invoice, production order confirmation and the commercial invoice with the statement on origin.',
+      sees: 'The whole order, including the name of the fabric mill.',
+      hidden: 'The importer’s other styles and suppliers.'
+    },
+    owner: {
+      does: 'Approves documents before they leave the company. Only the owner can switch this step off.',
+      delivers: 'Approval, or a return with a comment.',
+      sees: 'Everything the exporter sees, plus the list of approvals.',
+      hidden: 'Nothing in this order.'
+    },
+    mill: {
+      does: 'Knits the fabric and answers the exporter’s request for the knitting record.',
+      delivers: 'The knitting record and the fabric purchase invoice.',
+      sees: 'Only the request from the exporter.',
+      hidden: 'The importer and the rest of the order.'
+    },
+    millName: 'The fabric mill',
+    millPerson: 'Name and place stay with {exporter}',
+    broker: {
+      does: 'Files the import declaration in ATLAS for the importer and claims the CEPA preference.',
+      delivers: 'The import declaration and its date, the claim date.',
+      sees: 'The evidence pack and the data for the declaration, once the importer sends them.',
+      hidden: 'The documents the exporter keeps to itself and the history of the style file.'
+    },
+    customs: {
+      name: 'German customs (Zoll)',
+      person: 'Customs office of import',
+      does: 'Decides whether the preference applies. Can ask for the statement on origin and start a check with Indonesia.',
+      delivers: 'The decision on the declaration.',
+      sees: 'What the broker declares in ATLAS. On request: the statement on origin and the evidence.',
+      hidden: 'WeaveBridge itself. Customs is not a user of the app.'
+    },
+    team: {
+      name: 'WeaveBridge',
+      person: 'Community manager and FTA advisor',
+      does: 'Verifies each company before it joins and moderates the learning circles.',
+      delivers: 'Company checks, learn cards and answers in the learning circles.',
+      sees: 'The learning circles.',
+      hidden: 'The style files and their documents.'
+    },
+    confidentialTitle: 'The mill’s name stays with the exporter',
+    confidentialText:
+      'Many Indonesian producers protect their fabric suppliers. Musterlabel sees that the knitting record exists ' +
+      'and that it meets the rule, but not who made the fabric. The exporter can show the document to customs on request.'
+  },
+
+  // ---------------------------- data for the import declaration (customs)
+
+  customs: {
+    open: 'Data for the import declaration',
+    title: 'Data for the import declaration',
+    intro:
+      'WeaveBridge hands these data to your customs broker, so nobody types them in twice. The broker checks them ' +
+      'and files the import declaration in ATLAS. WeaveBridge files nothing with customs.',
+    statusNotSent: 'Not sent to the customs broker yet.',
+    statusSent: 'Sent to {name} ({company}) on {date}.',
+    simulatedNote: 'Simulated: in the prototype nothing leaves this browser.',
+    fromAppTitle: 'From WeaveBridge, checked in this order',
+    brokerTitle: 'Added by the customs broker',
+    row: {
+      importer: 'Importer',
+      exporter: 'Exporter',
+      goods: 'Goods',
+      commodity: 'Commodity code (CN)',
+      quantity: 'Quantity',
+      origin: 'Country of origin',
+      preference: 'Preference requested',
+      proof: 'Proof of origin',
+      invoiceValue: 'Invoice value',
+      selfCheck: 'Rule self-check',
+      evidence: 'Evidence pack',
+      customsValue: 'Customs value',
+      netMass: 'Net mass and packages',
+      documentCode: 'Code for the proof of origin',
+      exporterRef: 'Exporter reference number',
+      transport: 'Transport and arrival'
+    },
+    value: {
+      preference: 'CEPA EU–Indonesia, tariff preference (code 300, the broker confirms it)',
+      proof: 'Statement on origin on commercial invoice {invoice} of {date}',
+      evidence: '{id}, created {date}',
+      customsValue: 'Invoice value plus freight and insurance up to the EU border. The terms are FOB, so these costs come on top.',
+      netMass: 'From the packing list.',
+      documentCode: 'Set by German customs once CEPA applies. The broker enters the current code.',
+      exporterRef: 'As written in the statement on origin. Which number Indonesian exporters use under CEPA is still open.',
+      transport: 'From the forwarder: bill of lading, vessel and port of arrival.'
+    },
+    duty: 'Duty on the invoice value: {without} without the preference, {with} with it (estimate).',
+    handOver: 'Hand-over',
+    send: 'Send to customs broker',
+    sendHint: 'Simulated in the prototype. The data stay in this browser.',
+    download: 'Download data file',
+    downloadHint: 'A JSON file the broker’s customs software could read. The format is our own draft.',
+    sent: 'Sent to the customs broker',
+    pathTitle: 'How the data reach customs',
+    path: {
+      app: { title: 'WeaveBridge', text: 'Evidence pack and data, checked in this order.' },
+      broker: { title: 'Customs broker', text: 'Today a file or a secure link. Planned: a direct interface to the broker’s customs software.' },
+      atlas: { title: 'ATLAS, German customs', text: 'Import declaration with the preference claim.' },
+      back: { title: 'Back to WeaveBridge', text: 'The broker reports the claim date, and you record it here.' }
+    },
+    hub:
+      'Later: under the EU customs reform, customs data are to go to one EU Customs Data Hub. Voluntary use is ' +
+      'planned from 2031. WeaveBridge would then deliver the same data there.',
+    asOf: 'As of November 2026. Codes and dates have to be checked again once CEPA applies.',
+    toastSent: 'Sent to {name}. Thank you.',
+    toastDownloaded: 'Data file downloaded.'
+  },
+
   demo: {
     title: 'Demo',
     chapters: 'Chapters of the demo story',
     people: 'Person',
+    parties: 'Who is involved',
     close: 'Hide the demo bar',
     chapter: {
       A: 'Start',

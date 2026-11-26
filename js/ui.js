@@ -207,6 +207,8 @@ FOC.ui = (function () {
         '</div>' +
         '<a class="menu-item" role="menuitem" href="#/' + p + '/company">' +
         FOC.icon('building', 'icon-small') + '<span>' + t('shell.menu.company') + '</span></a>' +
+        '<a class="menu-item" role="menuitem" href="#/' + p + '/parties">' +
+        FOC.icon('users', 'icon-small') + '<span>' + t('parties.nav') + '</span></a>' +
         '<button type="button" class="menu-item" role="menuitem" id="menu-switch">' +
         FOC.icon('logOut', 'icon-small') + '<span>' + t('shell.menu.switch') + '</span></button>' +
         '<button type="button" class="menu-item menu-item-quiet" role="menuitem" id="menu-reset">' +
@@ -1110,6 +1112,7 @@ FOC.ui = (function () {
     document.body.setAttribute('data-demo-bar', 'yes');
     var current = FOC.state.get('demo.preset');
     var user = currentUser();
+    var onPartiesPage = /\/parties$/.test((window.location.hash || '').split('?')[0]);
 
     bar.innerHTML =
       '<span class="demo-bar-title">' + t('demo.title') + '</span>' +
@@ -1126,6 +1129,11 @@ FOC.ui = (function () {
           '" data-demo-person="' + i + '">' + esc(FOC.mockData.people[d.key].name.split(' ')[0]) + '</button>';
       }).join('') +
       '</span>' +
+      // All parties of the order, for the moment in a talk when someone
+      // asks who else is involved (the two accounts are not all of them).
+      '<button type="button" class="demo-bar-btn' + (onPartiesPage ? ' is-active' : '') + '" id="demo-bar-parties" ' +
+      'aria-label="' + esc(t('demo.parties')) + '">' + FOC.icon('users', 'icon-small') +
+      ' <span class="demo-bar-long" aria-hidden="true">' + t('demo.parties') + '</span></button>' +
       '<button type="button" class="demo-bar-btn" id="demo-bar-close" aria-label="' + esc(t('demo.close')) + '">' +
       FOC.icon('x', 'icon-small') + '</button>';
 
@@ -1150,6 +1158,15 @@ FOC.ui = (function () {
       btn.addEventListener('click', function () {
         go(DEMO_PEOPLE[Number(btn.getAttribute('data-demo-person'))]);
       });
+    });
+    document.getElementById('demo-bar-parties').addEventListener('click', function () {
+      var p = persona();
+      if (!p) {
+        // Not signed in yet: open the page in the importer's account.
+        FOC.state.update({ persona: 'label', user: null });
+        p = 'label';
+      }
+      FOC.router.navigate('#/' + p + '/parties');
     });
     document.getElementById('demo-bar-close').addEventListener('click', function () {
       FOC.state.set('demoBar', false);

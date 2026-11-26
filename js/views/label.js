@@ -846,7 +846,8 @@ FOC.views.label = (function () {
 
     if (packed) {
       status = FOC.ui.badge('complete', t('label.shipments.statusPackCreated'));
-      actions = '<a class="btn btn-primary" href="#/label/pack/' + s.id + '">' + t('label.shipments.viewPack') + '</a>';
+      actions = '<a class="btn btn-primary" href="#/label/pack/' + s.id + '">' + t('label.shipments.viewPack') + '</a>' +
+        '<a class="btn btn-secondary" href="#/label/customs/' + s.id + '">' + t('customs.open') + '</a>';
     } else if (rule.result !== FOC.rules.MEETS) {
       status = FOC.ui.badge(rule.result, t('label.shipments.statusRuleNotMet', { result: t('result.' + rule.result) }));
       actions = '<a class="btn btn-secondary" href="#/label/export/' + s.id + '">' + t('label.shipments.checkReadiness') + '</a>';
@@ -1048,6 +1049,8 @@ FOC.views.label = (function () {
         FOC.icon('printer', 'icon-small') + '<span>' + t('common.print') + '</span></button>' +
         '<button type="button" class="btn btn-secondary" id="btn-share-pack">' +
         FOC.icon('share2', 'icon-small') + '<span>' + t('pack.share') + '</span></button>' +
+        '<a class="btn btn-secondary" href="#/label/customs/' + esc(s.id) + '">' +
+        FOC.icon('send', 'icon-small') + '<span>' + t('customs.open') + '</span></a>' +
         '</div>' +
         '<article class="foc-card pack-doc">' +
         '<header class="pack-cover">' +
@@ -1115,6 +1118,187 @@ FOC.views.label = (function () {
     });
   }
 
+  // ------------------------------------- data for the import declaration
+
+  /**
+   * The data the customs broker needs for the import declaration with
+   * the CEPA preference claim, taken from the checked style file so that
+   * nobody types them in twice (lecturer feedback, November 2026: "one button,
+   * and the data go into the EU systems").
+   *
+   * What WeaveBridge knows is listed apart from what only the broker can
+   * add (customs value, mass, the current document code). The app files
+   * nothing with customs: the broker does, in ATLAS. Sending is simulated
+   * like the share link; the data file is real and made in the browser.
+   */
+  function customsDataSet() {
+    var s = md().shipment;
+    var d = md().demoStyle;
+    var imp = md().companies.musterlabel;
+    var exp = md().companies.contohgarmen;
+    var ship = demo().shipment;
+    var eori = imp.identifiers.filter(function (x) { return x.indexOf('EORI') === 0; })[0] || '';
+    return {
+      format: 'WeaveBridge customs hand-over, draft 0.1 (prototype, demo data)',
+      note: 'Self-check, not a legal decision. The customs broker checks every value and files the declaration.',
+      shipment: s.id,
+      importer: { name: imp.name, city: imp.city, country: imp.country, eori: eori.replace(/^EORI\s*/, '') },
+      exporter: { name: exp.name, city: exp.city, country: exp.country, exporterReference: null },
+      goods: [{
+        style: d.id,
+        description: d.name + ', ' + d.material,
+        cnCode: d.cnCode.replace(/\s/g, ''),
+        quantity: s.quantity,
+        unit: 'pcs',
+        countryOfOrigin: 'ID'
+      }],
+      preference: {
+        agreement: 'EU-Indonesia CEPA',
+        preferenceCode: '300',
+        countryOfPreferentialOrigin: 'ID',
+        toBeConfirmedByBroker: true
+      },
+      proofOfOrigin: {
+        type: 'statement on origin',
+        onDocument: 'commercial invoice',
+        invoiceNumber: s.invoiceNumber,
+        invoiceDate: s.invoiceDate,
+        documentCode: null
+      },
+      value: {
+        invoiceValue: s.invoiceValueEur,
+        currency: 'EUR',
+        incoterms: 'FOB Tanjung Priok',
+        customsValue: null
+      },
+      selfCheck: {
+        result: FOC.rules.ruleResult(VIEWER).result,
+        ruleSet: md().legal.ruleSet,
+        evidencePack: s.id,
+        evidencePackCreated: ship.packCreatedAt
+      },
+      addedByBroker: ['value.customsValue', 'netMass', 'packages', 'proofOfOrigin.documentCode',
+        'exporter.exporterReference', 'transport']
+    };
+  }
+
+  function downloadCustomsFile() {
+    var data = customsDataSet();
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = data.shipment + '_customs-data.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    FOC.ui.toast(t('customs.toastDownloaded'));
+  }
+
+  function renderCustoms() {
+    var ship = demo().shipment;
+    if (!ship || !ship.packCreatedAt) {
+      FOC.router.navigate('#/label/shipments');
+      return;
+    }
+    var s = md().shipment;
+    var d = md().demoStyle;
+    var legal = md().legal;
+    var imp = md().companies.musterlabel;
+    var exp = md().companies.contohgarmen;
+    var broker = md().people[s.customsBroker];
+    var brokerCompany = md().companies[broker.company];
+    var eori = imp.identifiers.filter(function (x) { return x.indexOf('EORI') === 0; })[0] || '';
+    var sent = !!ship.customsSentAt;
+
+    var status = sent
+      ? '<div class="badge-row">' + FOC.ui.badge('complete', t('customs.sent')) + '</div>' +
+        '<p>' + t('customs.statusSent', {
+          name: esc(broker.name),
+          company: esc(brokerCompany.name),
+          date: FOC.format.date(ship.customsSentAt)
+        }) + '</p>' +
+        '<p class="fine">' + t('customs.simulatedNote') + '</p>'
+      : '<p>' + t('customs.statusNotSent') + '</p>';
+
+    var actions =
+      '<div class="card-actions">' +
+      (sent ? '' : '<button type="button" class="btn btn-primary" id="btn-send-customs">' +
+        FOC.icon('send', 'icon-small') + '<span>' + t('customs.send') + '</span></button>') +
+      '<button type="button" class="btn btn-secondary" id="btn-download-customs">' +
+      FOC.icon('download', 'icon-small') + '<span>' + t('customs.download') + '</span></button>' +
+      '</div>' +
+      '<p class="fine">' + (sent ? '' : t('customs.sendHint') + ' ') + t('customs.downloadHint') + '</p>';
+
+    var fromApp =
+      '<dl class="data-list">' +
+      FOC.ui.dataRow(t('customs.row.importer'), imp.name + ', ' + imp.city + ' · ' + eori) +
+      FOC.ui.dataRow(t('customs.row.exporter'), exp.name + ', ' + exp.city) +
+      FOC.ui.dataRow(t('customs.row.goods'), d.name + ' · ' + d.material) +
+      FOC.ui.dataRow(t('customs.row.commodity'), d.cnCode) +
+      FOC.ui.dataRow(t('customs.row.quantity'), FOC.format.number(s.quantity) + ' ' + t('unit.pcs')) +
+      FOC.ui.dataRow(t('customs.row.origin'), t('country.ID')) +
+      FOC.ui.dataRow(t('customs.row.preference'), t('customs.value.preference')) +
+      FOC.ui.dataRow(t('customs.row.proof'), t('customs.value.proof', {
+        invoice: esc(s.invoiceNumber),
+        date: FOC.format.date(s.invoiceDate)
+      }), true) +
+      FOC.ui.dataRow(t('customs.row.invoiceValue'), FOC.format.eur(s.invoiceValueEur) + ' (' + t(s.termsKey) + ')') +
+      FOC.ui.dataRow(t('customs.row.selfCheck'), t('result.' + FOC.rules.ruleResult(VIEWER).result) + ' · ' +
+        legal.ruleSet + '. ' + t('common.selfCheckNote')) +
+      FOC.ui.dataRow(t('customs.row.evidence'), '<a href="#/label/pack/' + esc(s.id) + '">' +
+        t('customs.value.evidence', { id: esc(s.id), date: FOC.format.date(ship.packCreatedAt) }) + '</a>', true) +
+      '</dl>' +
+      FOC.ui.notice(t('customs.duty', {
+        without: FOC.format.eur(s.invoiceValueEur * legal.dutyWithoutPreference / 100),
+        'with': FOC.format.eur(s.invoiceValueEur * legal.dutyWithPreference / 100)
+      }));
+
+    var byBroker =
+      '<dl class="data-list">' +
+      ['customsValue', 'netMass', 'documentCode', 'exporterRef', 'transport'].map(function (k) {
+        return FOC.ui.dataRow(t('customs.row.' + k), t('customs.value.' + k));
+      }).join('') +
+      '</dl>';
+
+    var path =
+      '<ol class="thread is-vertical">' +
+      ['app', 'broker', 'atlas', 'back'].map(function (k) {
+        return (
+          '<li class="thread-step' + (k === 'app' ? ' is-mine' : '') + '">' +
+          '<span class="thread-knot" aria-hidden="true"></span>' +
+          '<span class="thread-title">' + t('customs.path.' + k + '.title') + '</span>' +
+          '<span class="thread-text">' + t('customs.path.' + k + '.text') + '</span>' +
+          '</li>'
+        );
+      }).join('') +
+      '</ol>' +
+      '<p class="fine">' + t('customs.hub') + '</p>' +
+      '<p class="fine">' + t('customs.asOf') + ' <a href="#/label/parties">' + t('parties.nav') + '</a></p>';
+
+    FOC.ui.shell(
+      'shipments',
+      FOC.ui.pageTitle(t('customs.title'), { sub: esc(s.id) + ' · ' + esc(d.name) }) +
+        '<p class="page-intro">' + t('customs.intro') + '</p>' +
+        FOC.ui.card(t('customs.handOver'), status + actions, 'customs-send') +
+        FOC.ui.card(t('customs.fromAppTitle'), fromApp) +
+        FOC.ui.card(t('customs.brokerTitle'), byBroker, 'is-muted') +
+        FOC.ui.card(t('customs.pathTitle'), path),
+      { narrow: true, back: '#/label/pack/' + s.id, backLabel: t('label.shipments.viewPack') }
+    );
+
+    var sendBtn = document.getElementById('btn-send-customs');
+    if (sendBtn) {
+      sendBtn.addEventListener('click', function () {
+        if (FOC.ui.showActionResult(FOC.actions.sendCustomsData(), t('customs.toastSent', { name: broker.name }))) {
+          FOC.router.rerender();
+        }
+      });
+    }
+    document.getElementById('btn-download-customs').addEventListener('click', downloadCustomsFile);
+  }
+
   function documentBlock(itemId) {
     var item = FOC.rules.item(itemId);
     if (!item || item.state !== 'complete') {
@@ -1136,6 +1320,7 @@ FOC.views.label = (function () {
     FOC.router.register('#/label/shipments', renderShipments);
     FOC.router.register('#/label/export/:id', renderExportCheck);
     FOC.router.register('#/label/pack/:id', renderPack);
+    FOC.router.register('#/label/customs/:id', renderCustoms);
   }
 
   return {

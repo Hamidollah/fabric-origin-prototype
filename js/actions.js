@@ -497,6 +497,27 @@ FOC.actions = (function () {
     return ok();
   }
 
+  /**
+   * The importer hands the data for the import declaration to its
+   * customs broker, so the broker does not type them in again. Only
+   * after the evidence pack exists: the data come from the same checked
+   * file. Simulated in the prototype - nothing leaves the browser, and
+   * the screen says so. The broker, not the app, files the declaration.
+   */
+  function sendCustomsData() {
+    var ship = demo().shipment;
+    if (!ship || !ship.packCreatedAt) {
+      return fail('error.noPack');
+    }
+    var broker = FOC.mockData.people[FOC.mockData.shipment.customsBroker];
+    ship.customsSentAt = FOC.state.addHistory('HX_customsSent', 'anna', {
+      shipmentId: FOC.mockData.shipment.id,
+      name: broker.name,
+      company: FOC.mockData.companies[broker.company].name
+    });
+    return ok();
+  }
+
   // ------------------------------------------------------- circles and misc
 
   /**
@@ -596,6 +617,7 @@ FOC.actions = (function () {
     confirmActualProduction: confirmActualProduction,
     createEvidencePack: createEvidencePack,
     recordClaimDate: recordClaimDate,
+    sendCustomsData: sendCustomsData,
 
     addPost: addPost,
     addThread: addThread,

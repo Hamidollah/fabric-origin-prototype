@@ -148,6 +148,8 @@ FOC.views.shared = (function () {
         (p === 'producer' ? approvalCard() : '') +
         '<h2 class="section-title">' + t('company.team') + '</h2>' +
         teamList +
+        '<p class="parties-link"><a href="#/' + p + '/parties">' + FOC.icon('users', 'icon-small') +
+        '<span>' + t('parties.nav') + '</span></a></p>' +
         '<div class="quiet-action">' +
         '<button type="button" class="btn btn-secondary btn-small" id="btn-switch-account">' +
         FOC.icon('logOut', 'icon-small') + '<span>' + t('shell.menu.switch') + '</span></button>' +
@@ -185,6 +187,111 @@ FOC.views.shared = (function () {
         '</label>' +
         '<p class="fine">' + t('company.ownerApprovalEffect') +
         (FOC.ui.isOwner() ? '' : ' ' + t('owner.switchOwnerOnly')) + '</p>'
+    );
+  }
+
+  // ----------------------------------------------------- who is involved
+
+  /**
+   * Every party of the order, not only the two accounts: who does what,
+   * who delivers what, who sees what and who does not. The page follows
+   * the same visibility rule as the rest of the app - the importer never
+   * learns the mill's name here either.
+   */
+  var CHAIN = ['mill', 'exporter', 'app', 'importer', 'broker', 'customs'];
+
+  function partyRows() {
+    var p = persona();
+    var owner = FOC.ui.isOwner();
+    return [
+      { key: 'label', person: 'anna', company: 'musterlabel', status: 'account', mine: p === 'label' },
+      { key: 'exporter', person: 'dewi', company: 'contohgarmen', status: 'account', mine: p === 'producer' && !owner },
+      { key: 'owner', person: 'budi', company: 'contohgarmen', status: 'secondUser', mine: p === 'producer' && owner },
+      { key: 'mill', person: 'rina', company: 'contohrajut', status: 'simulated', anonymous: p === 'label' },
+      { key: 'broker', person: 'thomas', company: 'beispielzoll', status: 'receives' },
+      { key: 'customs', icon: 'building', status: 'noAccess' },
+      { key: 'team', icon: 'users', status: 'moderates' }
+    ];
+  }
+
+  var PARTY_STATUS_ICON = {
+    account: 'user',
+    secondUser: 'shieldCheck',
+    simulated: 'clock',
+    receives: 'send',
+    noAccess: 'lock',
+    moderates: 'messageCircle'
+  };
+
+  function partyRow(row) {
+    var person = row.person ? md().people[row.person] : null;
+    var name;
+    var sub;
+    var mark;
+    if (row.anonymous) {
+      name = t('parties.millName');
+      sub = t('parties.millPerson', { exporter: esc(md().companies.contohgarmen.name) });
+      mark = '<span class="party-mark" aria-hidden="true">' + FOC.icon('factory') + '</span>';
+    } else if (person) {
+      name = esc(md().companies[row.company].name);
+      sub = esc(person.name) + ' · ' + t(person.roleKey);
+      mark = FOC.ui.avatar(person, 'party-avatar');
+    } else {
+      name = t('parties.' + row.key + '.name');
+      sub = t('parties.' + row.key + '.person');
+      mark = '<span class="party-mark" aria-hidden="true">' + FOC.icon(row.icon) + '</span>';
+    }
+    var facts = ['does', 'delivers', 'sees', 'hidden']
+      .map(function (f) {
+        return '<div class="party-fact"><dt>' + t('parties.' + f) + '</dt><dd>' + t('parties.' + row.key + '.' + f) + '</dd></div>';
+      })
+      .join('');
+    return (
+      '<li class="party' + (row.mine ? ' is-mine' : '') + '">' +
+      '<div class="party-head">' + mark +
+      '<div class="party-id"><h3 class="party-name">' + name +
+      (row.mine ? ' <span class="party-you">' + t('parties.you') + '</span>' : '') + '</h3>' +
+      '<p class="party-sub">' + sub + '</p></div>' +
+      '<span class="party-status">' + FOC.icon(PARTY_STATUS_ICON[row.status], 'icon-small') +
+      '<span>' + t('parties.status.' + row.status) + '</span></span>' +
+      '</div>' +
+      '<dl class="party-facts">' + facts + '</dl>' +
+      (row.key === 'mill'
+        ? FOC.ui.notice('<strong>' + t('parties.confidentialTitle') + '.</strong> ' + t('parties.confidentialText'), 'lock')
+        : '') +
+      '</li>'
+    );
+  }
+
+  function renderParties() {
+    var p = persona();
+    var mineStep = p === 'label' ? 'importer' : 'exporter';
+    var chain =
+      '<ol class="thread">' +
+      CHAIN.map(function (k) {
+        var mine = k === mineStep;
+        return (
+          '<li class="thread-step' + (mine ? ' is-mine' : '') + '">' +
+          '<span class="thread-knot" aria-hidden="true"></span>' +
+          '<span class="thread-title">' + t('parties.chain.' + k + '.title') +
+          (mine ? ' <span class="party-you">' + t('parties.you') + '</span>' : '') + '</span>' +
+          '<span class="thread-text">' + t('parties.chain.' + k + '.text') + '</span>' +
+          '</li>'
+        );
+      }).join('') +
+      '</ol>';
+
+    FOC.ui.shell(
+      'parties',
+      FOC.ui.pageTitle(t('parties.title'), { sub: t('parties.sub') }) +
+        '<section class="foc-card thread-card" aria-labelledby="thread-title">' +
+        '<h2 id="thread-title">' + t('parties.chainTitle') + '</h2>' +
+        '<p class="fine thread-intro">' + t('parties.chainIntro') + '</p>' +
+        chain +
+        '</section>' +
+        '<h2 class="section-title">' + t('parties.listTitle') + '</h2>' +
+        '<ul class="list-card party-list">' + partyRows().map(partyRow).join('') + '</ul>',
+      {}
     );
   }
 
@@ -805,6 +912,7 @@ FOC.views.shared = (function () {
   function registerRoutes() {
     ['label', 'producer'].forEach(function (p) {
       FOC.router.register('#/' + p + '/company', renderCompany);
+      FOC.router.register('#/' + p + '/parties', renderParties);
       FOC.router.register('#/' + p + '/courses', renderCourses);
       FOC.router.register('#/' + p + '/courses/:id', renderCourse);
       FOC.router.register('#/' + p + '/learn', renderLearnList);

@@ -376,6 +376,7 @@ FOC.lang.id = {
     HX_withdraw: '{user} menarik kembali {document} untuk memeriksanya lagi.',
     HX_approvalSetting: '{user} mengubah persetujuan pemilik menjadi {state}.',
     HX_export: '{user} mengekspor catatan sendiri.',
+    HX_customsSent: '{user} mengirim data deklarasi impor untuk {shipmentId} kepada {name} ({company}).',
     // REVIEW - importer's view: the mill is never named
     H7Label: '{user} meminta laporan produksi rajut kepada pabrik kain.',
     H9Label: 'Pabrik kain mengirimkan laporan produksi rajut. Terlihat oleh: {visibility}.',
@@ -1278,10 +1279,160 @@ FOC.lang.id = {
     helpful: 'Membantu ({count})',
   },
 
+  // ----------------------------------- siapa yang terlibat (semua pihak)
+  // Draf oleh Claude Code, belum ditinjau penutur asli (lihat kepala berkas).
+
+  parties: {
+    nav: 'Siapa yang terlibat',
+    title: 'Siapa yang terlibat',
+    sub: 'Satu pesanan, enam pihak. Setiap pihak melihat apa yang dibutuhkan langkahnya, tidak lebih.',
+    chainTitle: 'Perjalanan bukti',
+    chainIntro: 'Dari mesin rajut sampai deklarasi impor, sesuai urutan kejadiannya.',
+    chain: {
+      mill: { title: 'Pabrik kain', text: 'Merajut kain dan mengirim laporan produksi rajut.' },
+      exporter: { title: 'Eksportir', text: 'Mengumpulkan dokumen. Pemilik menyetujui apa yang keluar dari perusahaan.' },
+      app: { title: 'WeaveBridge', text: 'Memeriksa aturan serta menyimpan berkas bersama dan riwayatnya.' },
+      importer: { title: 'Importir', text: 'Membuat paket bukti dan data untuk deklarasi.' },
+      broker: { title: 'Agen kepabeanan', text: 'Mengajukan deklarasi impor dengan klaim tarif preferensi.' },
+      customs: { title: 'Bea cukai Jerman', text: 'Menerima deklarasi di ATLAS dan memutuskan soal preferensi.' }
+    },
+    listTitle: 'Siapa melihat apa',
+    you: 'Anda',
+    does: 'Peran',
+    delivers: 'Menyerahkan',
+    sees: 'Melihat',
+    hidden: 'Tidak melihat',
+    status: {
+      account: 'Akun sendiri dalam demo',
+      secondUser: 'Masuk sendiri di akun eksportir',
+      simulated: 'Disimulasikan dalam demo',
+      receives: 'Menerima tautan dan berkas data',
+      noAccess: 'Tidak punya akses ke WeaveBridge',
+      moderates: 'Memoderasi kelompok belajar'
+    },
+    label: {
+      does: 'Memeriksa apakah sebuah model bisa memakai preferensi CEPA dan mengklaim bea masuk yang lebih rendah.',
+      delivers: 'Model, rencana kain, permintaan bukti, dan paket bukti.',
+      sees: 'Hasil aturan, status setiap dokumen, dan dokumen yang dibagikan eksportir.',
+      hidden: 'Nama pabrik kain dan dokumen yang disimpan eksportir untuk dirinya sendiri.'
+    },
+    exporter: {
+      does: 'Mengisi data produksi, mengunggah dokumen, dan membuat pernyataan asal barang.',
+      delivers: 'Data produksi, faktur pembelian kain, konfirmasi pesanan produksi, dan faktur komersial dengan pernyataan asal barang.',
+      sees: 'Seluruh pesanan, termasuk nama pabrik kain.',
+      hidden: 'Model dan pemasok lain milik importir.'
+    },
+    owner: {
+      does: 'Menyetujui dokumen sebelum keluar dari perusahaan. Hanya pemilik yang bisa mematikan langkah ini.',
+      delivers: 'Persetujuan, atau pengembalian dengan komentar.',
+      sees: 'Semua yang dilihat eksportir, ditambah daftar persetujuan.',
+      hidden: 'Tidak ada dalam pesanan ini.'
+    },
+    mill: {
+      does: 'Merajut kain dan menjawab permintaan eksportir untuk laporan produksi rajut.',
+      delivers: 'Laporan produksi rajut dan faktur pembelian kain.',
+      sees: 'Hanya permintaan dari eksportir.',
+      hidden: 'Importir dan bagian lain dari pesanan.'
+    },
+    millName: 'Pabrik kain',
+    millPerson: 'Nama dan lokasi tetap di {exporter}',
+    broker: {
+      does: 'Mengajukan deklarasi impor di ATLAS atas nama importir dan mengklaim preferensi CEPA.',
+      delivers: 'Deklarasi impor dan tanggalnya, yaitu tanggal klaim.',
+      sees: 'Paket bukti dan data untuk deklarasi, setelah importir mengirimnya.',
+      hidden: 'Dokumen yang disimpan eksportir untuk dirinya sendiri dan riwayat berkas model.'
+    },
+    customs: {
+      name: 'Bea cukai Jerman (Zoll)',
+      person: 'Kantor pabean impor',
+      does: 'Memutuskan apakah preferensi berlaku. Dapat meminta pernyataan asal barang dan memulai pemeriksaan dengan Indonesia.',
+      delivers: 'Keputusan atas deklarasi.',
+      sees: 'Apa yang dideklarasikan agen kepabeanan di ATLAS. Atas permintaan: pernyataan asal barang dan buktinya.',
+      hidden: 'WeaveBridge sendiri. Bea cukai bukan pengguna aplikasi ini.'
+    },
+    team: {
+      name: 'WeaveBridge',
+      person: 'Manajer komunitas dan penasihat FTA',
+      does: 'Memverifikasi setiap perusahaan sebelum bergabung dan memoderasi kelompok belajar.',
+      delivers: 'Pemeriksaan perusahaan, kartu belajar, dan jawaban di kelompok belajar.',
+      sees: 'Kelompok belajar.',
+      hidden: 'Berkas model dan dokumennya.'
+    },
+    confidentialTitle: 'Nama pabrik kain tetap di eksportir',
+    confidentialText:
+      'Banyak produsen Indonesia melindungi pemasok kainnya. Musterlabel melihat bahwa laporan produksi rajut ada ' +
+      'dan memenuhi aturan, tetapi tidak tahu siapa yang membuat kainnya. Eksportir dapat menunjukkan dokumen itu ' +
+      'kepada bea cukai atas permintaan.'
+  },
+
+  // ------------------------------------------------ data untuk deklarasi impor
+
+  customs: {
+    open: 'Data untuk deklarasi impor',
+    title: 'Data untuk deklarasi impor',
+    intro:
+      'WeaveBridge menyerahkan data ini kepada agen kepabeanan Anda, sehingga tidak ada yang mengetik ulang. Agen ' +
+      'memeriksanya dan mengajukan deklarasi impor di ATLAS. WeaveBridge tidak mengajukan apa pun ke bea cukai.',
+    statusNotSent: 'Belum dikirim ke agen kepabeanan.',
+    statusSent: 'Dikirim kepada {name} ({company}) pada {date}.',
+    simulatedNote: 'Disimulasikan: dalam prototipe tidak ada yang keluar dari peramban ini.',
+    fromAppTitle: 'Dari WeaveBridge, diperiksa dalam pesanan ini',
+    brokerTitle: 'Dilengkapi oleh agen kepabeanan',
+    row: {
+      importer: 'Importir',
+      exporter: 'Eksportir',
+      goods: 'Barang',
+      commodity: 'Kode komoditas (CN)',
+      quantity: 'Jumlah',
+      origin: 'Negara asal',
+      preference: 'Preferensi yang diminta',
+      proof: 'Bukti asal barang',
+      invoiceValue: 'Nilai faktur',
+      selfCheck: 'Pemeriksaan mandiri aturan',
+      evidence: 'Paket bukti',
+      customsValue: 'Nilai pabean',
+      netMass: 'Berat bersih dan kemasan',
+      documentCode: 'Kode untuk bukti asal barang',
+      exporterRef: 'Nomor referensi eksportir',
+      transport: 'Pengangkutan dan kedatangan'
+    },
+    value: {
+      preference: 'CEPA UE–Indonesia, preferensi tarif (kode 300, dikonfirmasi oleh agen)',
+      proof: 'Pernyataan asal barang pada faktur komersial {invoice} tanggal {date}',
+      evidence: '{id}, dibuat {date}',
+      customsValue: 'Nilai faktur ditambah ongkos angkut dan asuransi sampai perbatasan UE. Syaratnya FOB, jadi biaya ini ditambahkan.',
+      netMass: 'Dari daftar kemasan (packing list).',
+      documentCode: 'Ditetapkan bea cukai Jerman setelah CEPA berlaku. Agen memasukkan kode yang berlaku.',
+      exporterRef: 'Seperti tertulis pada pernyataan asal barang. Nomor mana yang dipakai eksportir Indonesia di bawah CEPA masih terbuka.',
+      transport: 'Dari forwarder: bill of lading, kapal, dan pelabuhan kedatangan.'
+    },
+    duty: 'Bea masuk atas nilai faktur: {without} tanpa preferensi, {with} dengan preferensi (perkiraan).',
+    handOver: 'Penyerahan',
+    send: 'Kirim ke agen kepabeanan',
+    sendHint: 'Disimulasikan dalam prototipe. Data tetap di peramban ini.',
+    download: 'Unduh berkas data',
+    downloadHint: 'Berkas JSON yang dapat dibaca perangkat lunak kepabeanan agen. Formatnya draf kami sendiri.',
+    sent: 'Dikirim ke agen kepabeanan',
+    pathTitle: 'Bagaimana data sampai ke bea cukai',
+    path: {
+      app: { title: 'WeaveBridge', text: 'Paket bukti dan data, diperiksa dalam pesanan ini.' },
+      broker: { title: 'Agen kepabeanan', text: 'Saat ini berkas atau tautan aman. Direncanakan: antarmuka langsung ke perangkat lunak kepabeanan agen.' },
+      atlas: { title: 'ATLAS, bea cukai Jerman', text: 'Deklarasi impor dengan klaim tarif preferensi.' },
+      back: { title: 'Kembali ke WeaveBridge', text: 'Agen melaporkan tanggal klaim, dan Anda mencatatnya di sini.' }
+    },
+    hub:
+      'Nanti: dengan reformasi kepabeanan UE, data kepabeanan akan dikirim ke satu EU Customs Data Hub. Penggunaan ' +
+      'sukarela direncanakan mulai 2031. WeaveBridge akan mengirim data yang sama ke sana.',
+    asOf: 'Per November 2026. Kode dan tanggal harus diperiksa ulang setelah CEPA berlaku.',
+    toastSent: 'Terkirim kepada {name}. Terima kasih.',
+    toastDownloaded: 'Berkas data diunduh.'
+  },
+
   demo: {
     title: 'Demo',
     chapters: 'Bab cerita demo',
     people: 'Orang',
+    parties: 'Siapa yang terlibat',
     close: 'Sembunyikan bilah demo',
     chapter: {
       A: 'Mulai',

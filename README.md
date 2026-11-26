@@ -44,7 +44,7 @@ the current stage and whose turn it is:
 | 1 | Check fabric | importer | create the style file → self-check → change the fabric plan → request evidence |
 | 2 | Collect evidence | exporter | production data → fabric invoice → knitting record from the mill → production order confirmation → owner approval |
 | 3 | Shipment | exporter | register the shipment → confirm actual production → statement on origin → commercial invoice |
-| 4 | Evidence pack | importer | export check → confirm use for a duty claim → evidence pack |
+| 4 | Evidence pack | importer | export check → confirm use for a duty claim → evidence pack → data for the import declaration to the customs broker |
 | 5 | Duty claim | importer | record the claim date → retention period |
 
 Every home screen leads with **one next step** — a sentence and a
@@ -60,6 +60,26 @@ button — and keeps the full list right below it.
   (export staff) or Budi (owner). Only Budi sees *Approvals* and can
   approve or return a document; Dewi sees "Waiting for Bapak Budi". Only
   the owner can switch the approval step off in the company profile.
+
+### All parties of the order
+
+*Who is involved* (account menu, company profile, demo bar) shows every
+party, not only the two accounts: the importer, the exporter's staff
+and owner, the fabric mill, the customs broker, German customs and the
+WeaveBridge moderators. For each: role, what it delivers, what it sees
+and what it does not see, and how it appears in the demo. The page
+follows the visibility rules: the importer sees "the fabric mill", never
+its name.
+
+### Data for the import declaration
+
+From the evidence pack (and from *Shipments*) the importer opens *Data
+for the import declaration*: what the app has checked, ready for the
+customs broker, and apart from it what only the broker can add (customs
+value, mass, current codes). *Download data file* makes a real JSON
+file in the browser; *Send to customs broker* is simulated. The broker,
+not the app, files the declaration in ATLAS. Background and sources:
+`docs/eu-systems-concept.md`.
 
 ### Showing it (demo bar, two windows)
 
@@ -81,10 +101,12 @@ page. It clears the progress of both accounts.
 **Really working:** sign-in flow, navigation, three languages, the rule
 engine (R1–R6), the consistency check, all status changes, forms,
 approval and return, visibility rules, the evidence pack, printing,
-the demo clock, storage in the browser.
+the demo clock, storage in the browser, the data file for the import
+declaration (made in the browser).
 
 **Simulated and labelled as such:** reading a document ("AI"), machine
-translation, the fabric mill's answer, the share link, the fee.
+translation, the fabric mill's answer, the share link, sending the
+declaration data to the customs broker, the fee.
 
 **Not part of the prototype:** real authentication, any backend or sync
 between devices, real OCR/AI/translation services, real uploads,
@@ -173,6 +195,8 @@ afterwards, on the product owner's decision:
 | two-step sign-in screen | one sign-in screen with a note | less friction in a test |
 | language tied to the persona; no Indonesian by Claude Code | all three languages everywhere | product owner's decision |
 | desktop view for the label, phone frame for the others | one responsive layout with a country layer per account (`css/country-de.css`, `css/country-id.css`) | must work on a phone and a laptop for either company; each country still gets its own design |
+| the evidence pack ends the importer's flow; no interfaces | plus *Data for the import declaration*: a real data file and a simulated hand-over to the customs broker; still no backend and no interface | lecturer's feedback (Nov 2026): show how the data reach the EU systems without double entry |
+| the customs broker and customs appear only inside content | *Who is involved* lists all six parties with what each sees, without new accounts | lecturer's feedback (Nov 2026): different views for different stakeholders |
 
 ## Open points for the team
 
@@ -183,6 +207,8 @@ afterwards, on the product owner's decision:
 | Two glossary questions: *pernyataan asal barang* vs. *DAB*; *agen kepabeanan* vs. *PPJK* | `data/mock-data.js` glossary |
 | Indonesian team's design decisions (`brief/spec/09`) | still empty |
 | Rule texts are provisional until the CEPA text is in the Official Journal | `data/mock-data.js`, `legal` |
+| Preference code 300, the document code for the CEPA statement on origin and the REX question: confirm with a customs broker once the CEPA applies | `lang/*.js` (`customs`), `docs/eu-systems-concept.md` |
+| Native-speaker review of the new texts for *Who is involved* and the customs page (German and Indonesian drafts) | `lang/de.js`, `lang/id.js` (`parties`, `customs`) |
 
 ## Checks run on this build
 
@@ -207,6 +233,13 @@ The 15 November design revision is documented in
 `docs/design-guidelines.md`; current desktop and mobile reference images
 are in `docs/screenshots/redesign/`. Older screenshots show the previous
 design.
+
+- 26 Nov 2026 (feedback round): *Who is involved* and *Data for the
+  import declaration* checked in English, German, Indonesian and the
+  pseudo-language without horizontal scrolling at 320 px; every new
+  string key resolves in all three languages; sending writes the
+  history for both accounts; the data file downloads; the importer
+  never sees the mill's name on the new page.
 
 Not checked here: a screen-reader pass, real devices, and the user test
 itself (Task 9).

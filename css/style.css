@@ -3100,3 +3100,232 @@ body[data-demo-bar='yes'] {
     grid-template-columns: 2fr 3fr;
   }
 }
+
+/* ------------------------------------- who is involved, customs hand-over */
+
+/* The thread: parties and systems in the order the evidence passes them,
+   joined by a stitched seam in the brand's copper. A real sequence, so
+   it is an ordered list; across on wide screens, down on phones. */
+.thread-intro {
+  margin: calc(-1 * var(--s2)) 0 var(--s5);
+  color: var(--text-muted);
+}
+
+.thread {
+  display: grid;
+  gap: var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thread-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+  padding: 0 0 var(--s2) var(--s6);
+}
+
+.thread-knot {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--brand-copper);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.thread-step.is-mine .thread-knot {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+
+/* The seam runs from this knot to the next one. */
+.thread-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.5rem;
+  bottom: calc(-1 * var(--s4) + 0.25rem);
+  left: calc(0.625rem - 1px);
+  width: 2px;
+  background: repeating-linear-gradient(180deg, var(--brand-copper) 0 6px, transparent 6px 10px);
+}
+
+.thread-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.thread-text {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+@media (min-width: 900px) {
+  .thread:not(.is-vertical) {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .thread:not(.is-vertical) .thread-step {
+    padding: var(--s6) 0 0;
+  }
+
+  .thread:not(.is-vertical) .thread-knot {
+    top: 0;
+    left: 0;
+  }
+
+  .thread:not(.is-vertical) .thread-step:not(:last-child)::after {
+    top: calc(0.5rem - 1px);
+    bottom: auto;
+    left: 1.25rem;
+    right: calc(-1 * var(--s4) + 0.25rem);
+    width: auto;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--brand-copper) 0 6px, transparent 6px 10px);
+  }
+}
+
+.party-you {
+  display: inline-block;
+  margin-left: var(--s1);
+  padding: 0 var(--s2);
+  border-radius: 999px;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  line-height: 1.6;
+  vertical-align: 0.125em;
+}
+
+.party {
+  padding: var(--s5);
+}
+
+.party-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+}
+
+.party-mark,
+.party-avatar {
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.party-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-muted);
+}
+
+.party-mark .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.party-id {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.party-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.party-sub {
+  margin: 0.125rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.party-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s1) var(--s3);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+.party-facts {
+  display: grid;
+  gap: var(--s3) var(--s6);
+  margin: var(--s4) 0 0;
+}
+
+.party-fact dt {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.party-fact dd {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.party .notice {
+  margin-top: var(--s4);
+  padding: var(--s3);
+}
+
+@media (min-width: 760px) {
+  .party-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 559px) {
+  .party {
+    padding: var(--s4);
+  }
+}
+
+.parties-link {
+  margin: var(--s4) 0;
+}
+
+.parties-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 2.75rem;
+}
+
+.page-intro {
+  max-width: 62ch;
+  margin: calc(-1 * var(--s3)) 0 var(--s5);
+}
+
+.customs-send > p + p {
+  margin-top: var(--s2);
+}
+
+.customs-send .fine {
+  margin-top: var(--s3);
+  color: var(--text-muted);
+}

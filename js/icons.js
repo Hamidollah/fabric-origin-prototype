@@ -91,6 +91,8 @@ FOC.iconPaths = {
 FOC.iconPaths.globe = '<circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" />';
 FOC.iconPaths.logOut = '<path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />';
 FOC.iconPaths.arrowRight = '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />';
+/* Added for the customs data file and the stakeholder page. */
+FOC.iconPaths.download = '<path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" />';
 FOC.iconPaths.chevronsUpDown = '<path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" />';
 
 /* Names used in the code that point at an existing drawing. */

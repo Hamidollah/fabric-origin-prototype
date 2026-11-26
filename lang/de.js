@@ -445,6 +445,7 @@ FOC.lang.de = {
     HX_withdraw: '{user} hat die {document} zur erneuten Prüfung zurückgezogen.',
     HX_approvalSetting: '{user} hat die Freigabe durch den Inhaber {state}geschaltet.',
     HX_export: '{user} hat eigene Unterlagen exportiert.',
+    HX_customsSent: '{user} hat die Daten für die Einfuhranmeldung von {shipmentId} an {name} ({company}) gesendet.',
     // Sicht des Einführers: Der Stoffhersteller wird nie beim Namen genannt.
     H7Label: '{user} hat den Stoffhersteller um das Strickprotokoll gebeten.',
     H9Label: 'Der Stoffhersteller hat das Strickprotokoll abgesendet. Sichtbar für: {visibility}.',
@@ -1361,10 +1362,159 @@ FOC.lang.de = {
     helpful: 'Hilfreich ({count})',
   },
 
+  // --------------------------------------- wer ist beteiligt (alle Parteien)
+
+  parties: {
+    nav: 'Wer ist beteiligt',
+    title: 'Wer ist beteiligt',
+    sub: 'Ein Auftrag, sechs Beteiligte. Jeder sieht, was sein Schritt braucht, und nicht mehr.',
+    chainTitle: 'So wandern die Nachweise',
+    chainIntro: 'Von der Strickmaschine bis zur Einfuhranmeldung, in der Reihenfolge des Ablaufs.',
+    chain: {
+      mill: { title: 'Stoffhersteller', text: 'Strickt den Stoff und schickt das Strickprotokoll.' },
+      exporter: { title: 'Ausführer', text: 'Sammelt die Dokumente. Der Inhaber gibt frei, was das Unternehmen verlässt.' },
+      app: { title: 'WeaveBridge', text: 'Prüft die Regel und führt die gemeinsame Akte mit Verlauf.' },
+      importer: { title: 'Einführer', text: 'Erstellt das Nachweispaket und die Daten für die Anmeldung.' },
+      broker: { title: 'Zollagent', text: 'Gibt die Einfuhranmeldung mit dem Präferenzantrag ab.' },
+      customs: { title: 'Deutscher Zoll', text: 'Erhält die Anmeldung in ATLAS und entscheidet über die Präferenz.' }
+    },
+    listTitle: 'Wer sieht was',
+    you: 'Sie',
+    does: 'Aufgabe',
+    delivers: 'Liefert',
+    sees: 'Sieht',
+    hidden: 'Sieht nicht',
+    status: {
+      account: 'Eigenes Konto in der Demo',
+      secondUser: 'Eigene Anmeldung im Konto des Ausführers',
+      simulated: 'In der Demo simuliert',
+      receives: 'Erhält einen Link und eine Datendatei',
+      noAccess: 'Kein Zugang zu WeaveBridge',
+      moderates: 'Moderiert die Lernkreise'
+    },
+    label: {
+      does: 'Prüft, ob ein Artikel die CEPA-Präferenz nutzen kann, und beantragt den niedrigeren Zoll.',
+      delivers: 'Den Artikel, den Stoffplan, die Anfrage nach Nachweisen und das Nachweispaket.',
+      sees: 'Das Prüfergebnis, den Stand jedes Dokuments und die Dokumente, die der Ausführer freigibt.',
+      hidden: 'Den Namen des Stoffherstellers und Dokumente, die der Ausführer für sich behält.'
+    },
+    exporter: {
+      does: 'Erfasst die Produktionsdaten, lädt die Dokumente hoch und gibt die Erklärung zum Ursprung ab.',
+      delivers: 'Produktionsdaten, Stoff-Einkaufsrechnung, Produktionsauftragsbestätigung und die Handelsrechnung mit der Erklärung zum Ursprung.',
+      sees: 'Den ganzen Auftrag, auch den Namen des Stoffherstellers.',
+      hidden: 'Andere Artikel und Lieferanten des Einführers.'
+    },
+    owner: {
+      does: 'Gibt Dokumente frei, bevor sie das Unternehmen verlassen. Nur der Inhaber kann diesen Schritt abschalten.',
+      delivers: 'Freigabe oder Rückgabe mit Kommentar.',
+      sees: 'Alles, was der Ausführer sieht, dazu die Liste der Freigaben.',
+      hidden: 'Nichts in diesem Auftrag.'
+    },
+    mill: {
+      does: 'Strickt den Stoff und beantwortet die Anfrage des Ausführers nach dem Strickprotokoll.',
+      delivers: 'Das Strickprotokoll und die Stoff-Einkaufsrechnung.',
+      sees: 'Nur die Anfrage des Ausführers.',
+      hidden: 'Den Einführer und den übrigen Auftrag.'
+    },
+    millName: 'Der Stoffhersteller',
+    millPerson: 'Name und Ort bleiben bei {exporter}',
+    broker: {
+      does: 'Gibt für den Einführer die Einfuhranmeldung in ATLAS ab und beantragt die CEPA-Präferenz.',
+      delivers: 'Die Einfuhranmeldung und ihr Datum, das Antragsdatum.',
+      sees: 'Das Nachweispaket und die Daten für die Anmeldung, sobald der Einführer sie sendet.',
+      hidden: 'Dokumente, die der Ausführer für sich behält, und den Verlauf der Artikelakte.'
+    },
+    customs: {
+      name: 'Deutscher Zoll',
+      person: 'Zollstelle der Einfuhr',
+      does: 'Entscheidet, ob die Präferenz gilt. Kann die Erklärung zum Ursprung anfordern und eine Prüfung mit Indonesien einleiten.',
+      delivers: 'Die Entscheidung über die Anmeldung.',
+      sees: 'Was der Zollagent in ATLAS anmeldet. Auf Anfrage: die Erklärung zum Ursprung und die Nachweise.',
+      hidden: 'WeaveBridge selbst. Der Zoll nutzt die App nicht.'
+    },
+    team: {
+      name: 'WeaveBridge',
+      person: 'Community-Managerin und FTA-Berater',
+      does: 'Prüft jedes Unternehmen vor der Aufnahme und moderiert die Lernkreise.',
+      delivers: 'Unternehmensprüfungen, Lernkarten und Antworten in den Lernkreisen.',
+      sees: 'Die Lernkreise.',
+      hidden: 'Die Artikelakten und ihre Dokumente.'
+    },
+    confidentialTitle: 'Der Name des Stoffherstellers bleibt beim Ausführer',
+    confidentialText:
+      'Viele indonesische Hersteller schützen ihre Stofflieferanten. Musterlabel sieht, dass das Strickprotokoll ' +
+      'vorliegt und die Regel erfüllt, aber nicht, wer den Stoff hergestellt hat. Der Ausführer kann das Dokument ' +
+      'dem Zoll auf Anfrage zeigen.'
+  },
+
+  // --------------------------------------- Daten für die Einfuhranmeldung
+
+  customs: {
+    open: 'Daten für die Einfuhranmeldung',
+    title: 'Daten für die Einfuhranmeldung',
+    intro:
+      'WeaveBridge übergibt diese Daten an Ihren Zollagenten, damit niemand sie doppelt eintippt. Der Zollagent ' +
+      'prüft sie und gibt die Einfuhranmeldung in ATLAS ab. WeaveBridge meldet selbst nichts beim Zoll an.',
+    statusNotSent: 'Noch nicht an den Zollagenten gesendet.',
+    statusSent: 'Am {date} an {name} ({company}) gesendet.',
+    simulatedNote: 'Simuliert: Im Prototyp verlässt nichts diesen Browser.',
+    fromAppTitle: 'Aus WeaveBridge, in diesem Auftrag geprüft',
+    brokerTitle: 'Ergänzt der Zollagent',
+    row: {
+      importer: 'Einführer',
+      exporter: 'Ausführer',
+      goods: 'Ware',
+      commodity: 'Warennummer (KN)',
+      quantity: 'Menge',
+      origin: 'Ursprungsland',
+      preference: 'Beantragte Präferenz',
+      proof: 'Präferenznachweis',
+      invoiceValue: 'Rechnungswert',
+      selfCheck: 'Selbstprüfung der Regel',
+      evidence: 'Nachweispaket',
+      customsValue: 'Zollwert',
+      netMass: 'Eigenmasse und Packstücke',
+      documentCode: 'Codierung des Präferenznachweises',
+      exporterRef: 'Referenznummer des Ausführers',
+      transport: 'Transport und Ankunft'
+    },
+    value: {
+      preference: 'CEPA EU–Indonesien, Zollpräferenz (Code 300, der Zollagent bestätigt ihn)',
+      proof: 'Erklärung zum Ursprung auf Handelsrechnung {invoice} vom {date}',
+      evidence: '{id}, erstellt am {date}',
+      customsValue: 'Rechnungswert plus Fracht und Versicherung bis zur EU-Grenze. Die Lieferbedingung ist FOB, diese Kosten kommen also hinzu.',
+      netMass: 'Aus der Packliste.',
+      documentCode: 'Legt der deutsche Zoll fest, sobald CEPA gilt. Der Zollagent trägt die aktuelle Codierung ein.',
+      exporterRef: 'Wie in der Erklärung zum Ursprung angegeben. Welche Nummer indonesische Ausführer unter CEPA nutzen, ist noch offen.',
+      transport: 'Vom Spediteur: Konnossement, Schiff und Ankunftshafen.'
+    },
+    duty: 'Zoll auf den Rechnungswert: {without} ohne Präferenz, {with} mit Präferenz (Schätzung).',
+    handOver: 'Übergabe',
+    send: 'An Zollagenten senden',
+    sendHint: 'Im Prototyp simuliert. Die Daten bleiben in diesem Browser.',
+    download: 'Datendatei herunterladen',
+    downloadHint: 'Eine JSON-Datei, die die Zollsoftware des Zollagenten lesen könnte. Das Format ist unser eigener Entwurf.',
+    sent: 'An den Zollagenten gesendet',
+    pathTitle: 'So kommen die Daten zum Zoll',
+    path: {
+      app: { title: 'WeaveBridge', text: 'Nachweispaket und Daten, in diesem Auftrag geprüft.' },
+      broker: { title: 'Zollagent', text: 'Heute eine Datei oder ein sicherer Link. Geplant: eine direkte Schnittstelle zur Zollsoftware des Zollagenten.' },
+      atlas: { title: 'ATLAS, deutscher Zoll', text: 'Einfuhranmeldung mit dem Präferenzantrag.' },
+      back: { title: 'Zurück zu WeaveBridge', text: 'Der Zollagent meldet das Antragsdatum, und Sie erfassen es hier.' }
+    },
+    hub:
+      'Später: Mit der EU-Zollreform sollen Zolldaten an einen gemeinsamen EU-Zolldatenknoten (EU Customs Data Hub) ' +
+      'gehen. Die freiwillige Nutzung ist ab 2031 geplant. WeaveBridge würde dieselben Daten dann dorthin liefern.',
+    asOf: 'Stand November 2026. Codierungen und Termine müssen neu geprüft werden, sobald CEPA gilt.',
+    toastSent: 'An {name} gesendet. Vielen Dank.',
+    toastDownloaded: 'Datendatei heruntergeladen.'
+  },
+
   demo: {
     title: 'Demo',
     chapters: 'Kapitel der Demo-Geschichte',
     people: 'Person',
+    parties: 'Wer ist beteiligt',
     close: 'Demo-Leiste ausblenden',
     chapter: {
       A: 'Start',
