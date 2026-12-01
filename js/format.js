@@ -17,8 +17,12 @@
  *
  * Expected output per locale (brief spec/06 section 7):
  *
- *   Date          en 15/09/2028   de 15.09.2028   id 15/09/2028
- *   Weekday+date  Fri 15/09/2028  Fr 15.09.2028   Jum 15/09/2028
+ *   Date          en 15/09/2028   de 15.09.2028   id 15-09-2028
+ *   Weekday+date  Fri 15/09/2028  Fr 15.09.2028   Jum 15-09-2028
+ *
+ * Indonesian dates use hyphens (DD-MM-YYYY), as on the Indonesian
+ * identity card (KTP) and in official documents. Intl's id-ID data
+ * gives slashes, so numericDate() puts the hyphens in.
  *   Time          17:00           17:00           17.00
  *   Euro          EUR 38,400.00   38.400,00 EUR   EUR 38.400,00
  *   Rupiah        IDR 122,500,000 122.500.000 IDR Rp122.500.000
@@ -39,14 +43,25 @@ FOC.format = (function () {
     return value instanceof Date ? value : new Date(value);
   }
 
-  /** Date only, e.g. "15.09.2028" in German. */
+  /**
+   * Day, month and year as digits in the given zone. Indonesian is
+   * always DD-MM-YYYY; the other languages keep their Intl format.
+   */
+  function numericDate(value, zone) {
+    var opts = { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: zone };
+    if (FOC.i18n.current === 'id') {
+      var parts = {};
+      new Intl.DateTimeFormat('id-ID', opts).formatToParts(toDate(value)).forEach(function (p) {
+        parts[p.type] = p.value;
+      });
+      return parts.day + '-' + parts.month + '-' + parts.year;
+    }
+    return new Intl.DateTimeFormat(locale(), opts).format(toDate(value));
+  }
+
+  /** Date only, e.g. "15.09.2028" in German, "15-09-2028" in Indonesian. */
   function date(value) {
-    return new Intl.DateTimeFormat(locale(), {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      timeZone: 'UTC'
-    }).format(toDate(value));
+    return numericDate(value, 'UTC');
   }
 
   /**
@@ -55,12 +70,7 @@ FOC.format = (function () {
    * it" depends on the reader's zone.
    */
   function dateInZone(value, zone) {
-    return new Intl.DateTimeFormat(locale(), {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      timeZone: zone
-    }).format(toDate(value));
+    return numericDate(value, zone);
   }
 
   /**
